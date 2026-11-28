@@ -9,6 +9,8 @@
     @apply has-disabled:cursor-not-allowed has-disabled:opacity-50;
     direction: ltr;
     gap: var(--input-otp-gap);
+    /* Keeps the hidden input, which reaches past the last box, from widening the page. */
+    contain: layout;
 
     /* WebKit's ch doesn't match the advance it renders mono digits with. */
     @supports (font: -apple-system-body) {

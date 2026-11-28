@@ -63,13 +63,15 @@ export const InputOtp = define({
       this._frame = requestAnimationFrame(watch);
     };
 
-    this.on(input, "focus", () => {
+    const onFocus = () => {
       const size = input.value.length;
       input.setSelectionRange(Math.min(size, max() - 1), size);
       sync();
       seen = input.value;
       this._frame = requestAnimationFrame(watch);
-    });
+    };
+
+    this.on(input, "focus", onFocus);
     this.on(input, "blur", () => {
       cancelAnimationFrame(this._frame);
       sync();
@@ -94,6 +96,9 @@ export const InputOtp = define({
       else input.setSelectionRange(Math.min(size, max() - 1), size);
       sync();
     });
+
+    // Autofocus can land before the component starts, like on a reload.
+    if (document.activeElement === input) onFocus();
   },
 
   destroy(this: SpInstance) {

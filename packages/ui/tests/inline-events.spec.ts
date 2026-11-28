@@ -54,6 +54,30 @@ test("runs when a component fires the event", async ({ page }) => {
   await expect.poll(() => log(page)).toEqual(["shown"]);
 });
 
+test("runs for an input OTP's complete event", async ({ page }) => {
+  await mount(
+    page,
+    `<label class="input-otp" data-sp-on-complete="(window._log ??= []).push(event.detail.value)">
+      <span></span><span></span>
+      <input id="code" maxlength="2" aria-label="Code" />
+    </label>`,
+  );
+  await page.focus("#code");
+  await page.keyboard.type("12");
+  await expect.poll(() => log(page)).toEqual(["12"]);
+});
+
+test("runs for a resizable's resize events", async ({ page }) => {
+  await mount(
+    page,
+    `<div id="group" data-sp-on-resize="(window._log ??= []).push('resize')"
+      data-sp-on-resized="(window._log ??= []).push('resized')"></div>`,
+  );
+  await dispatch(page, "#group", "sp-resize");
+  await dispatch(page, "#group", "sp-resized");
+  await expect.poll(() => log(page)).toEqual(["resize", "resized"]);
+});
+
 test("multiple attributes on one element each fire for their event", async ({ page }) => {
   await mount(page, DIALOG);
   await page.click("#trigger");

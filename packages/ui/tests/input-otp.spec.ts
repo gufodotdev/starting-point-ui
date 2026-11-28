@@ -35,6 +35,18 @@ test("activates the first box with a caret on focus", async ({ page }) => {
   expect(await boxes(page, "caret")).toEqual([0]);
 });
 
+test("activates the first box when the input was focused before it started", async ({ page }) => {
+  await page.evaluate(async (markup) => {
+    document.body.innerHTML = markup.replace('class="input-otp"', 'class="pending"');
+    (document.getElementById("code") as HTMLInputElement).focus();
+    await new Promise((r) => setTimeout(r, 50));
+    document.getElementById("otp")!.className = "input-otp";
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+  }, otp());
+  expect(await boxes(page, "active")).toEqual([0]);
+  expect(await boxes(page, "caret")).toEqual([0]);
+});
+
 test("moves the active box as the code is typed", async ({ page }) => {
   await mount(page, otp());
   await page.focus("#code");
