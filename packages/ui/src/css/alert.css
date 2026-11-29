@@ -34,6 +34,16 @@
   }
 }
 
+@utility alert-tinted {
+  @layer l1 {
+    @apply border-transparent bg-muted;
+
+    &.alert-destructive {
+      @apply bg-destructive/8 dark:bg-destructive/20;
+    }
+  }
+}
+
 @utility alert-title {
   @layer l1.l2 {
     @apply font-medium;

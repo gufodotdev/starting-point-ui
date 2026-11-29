@@ -30,13 +30,14 @@ Use the alert component to show a message that stays in place on the page, like 
 
 Add the `alert` class to a container with a title and description inside. An svg icon as the first child sits beside the text. Add [`role="alert"`](https://www.w3.org/TR/wai-aria-1.2/#alert) when the message appears dynamically, like a form error after a submit, so screen readers announce it.
 
-| Class               | Description                                       |
-| ------------------- | ------------------------------------------------- |
-| `alert`             | Add to the callout container                      |
-| `alert-destructive` | Add to `alert` for errors and destructive notices |
-| `alert-title`       | Add to the heading line                           |
-| `alert-description` | Add to the supporting text                        |
-| `alert-action`      | Add to a wrapper holding a trailing action        |
+| Class               | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| `alert`             | Add to the callout container                            |
+| `alert-destructive` | Add to `alert` for errors and destructive notices       |
+| `alert-tinted`      | Add to `alert` for a tinted background without a border |
+| `alert-title`       | Add to the heading line                                 |
+| `alert-description` | Add to the supporting text                              |
+| `alert-action`      | Add to a wrapper holding a trailing action              |
 
 ```html
 <div class="alert">
@@ -74,6 +75,23 @@ Add `alert-destructive` for errors and other messages that need stronger attenti
   <div class="alert-description">
     Your payment could not be processed. Please check your payment method and
     try again.
+  </div>
+</div>
+```
+
+### Tinted alert
+
+Add `alert-tinted` for a borderless muted background, or a tinted destructive one together with `alert-destructive`.
+
+```html preview preset=base
+<div class="grid w-full max-w-md gap-4">
+  <div class="alert alert-tinted">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    <div class="alert-title">Check your email for a reset link</div>
+  </div>
+  <div class="alert alert-destructive alert-tinted">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+    <div class="alert-title">Invalid email or password</div>
   </div>
 </div>
 ```
