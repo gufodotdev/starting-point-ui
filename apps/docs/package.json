@@ -3,10 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "tsx scripts/render-examples.mts",
     "dev": "next dev --webpack",
-    "prebuild": "tsx scripts/generate-search-index.ts",
+    "prebuild": "tsx scripts/generate-search-index.ts && tsx scripts/render-examples.mts",
     "build": "next build",
     "generate-search": "tsx scripts/generate-search-index.ts",
+    "examples": "tsx scripts/render-examples.mts",
+    "examples:watch": "tsx watch --clear-screen=false scripts/render-examples.mts",
     "start": "next start",
     "lint": "eslint"
   },
@@ -33,6 +36,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
+    "html-validate": "^10.9.0",
     "prettier-plugin-svg-oneline": "*",
     "tailwindcss": "^4.2.2",
     "tsx": "^4.21.0",

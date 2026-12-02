@@ -12,6 +12,7 @@ export const discordUrl = "https://discord.gg/EFqGKyQ3tQ";
 
 export const mainNav: NavItem[] = [
   { title: "Documentation", href: "/guides/introduction" },
+  { title: "Examples", href: "/examples" },
 ];
 
 export const docsNav: NavGroup[] = [
@@ -94,6 +95,18 @@ export const docsNav: NavGroup[] = [
       { title: "Toast", href: "/components/toast" },
       { title: "Tooltip", href: "/components/tooltip" },
       { title: "Tray", href: "/components/tray" },
+    ],
+  },
+  {
+    title: "Auth Pages",
+    items: [
+      { title: "Login", href: "/examples/auth/login" },
+      { title: "Sign Up", href: "/examples/auth/sign-up" },
+      { title: "Forgot Password", href: "/examples/auth/forgot-password" },
+      { title: "Reset Password", href: "/examples/auth/reset-password" },
+      { title: "Email Verification", href: "/examples/auth/email-verification" },
+      { title: "Two-Factor", href: "/examples/auth/two-factor" },
+      { title: "Two-Factor Setup", href: "/examples/auth/two-factor-setup" },
     ],
   },
 ];

@@ -43,3 +43,6 @@ next-env.d.ts
 # Generated search index
 /public/search-index.json
 
+# Examples rendered from examples/
+/content/examples/
+

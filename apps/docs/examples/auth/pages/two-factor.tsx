@@ -1,0 +1,30 @@
+import { OtpInput } from "../../shared/components/fields";
+import { AuthHeader, SignOutForm } from "../components/components";
+import { AuthPage } from "../layouts/auth";
+
+export { styles } from "../layouts/auth";
+export const title = "Two-factor authentication";
+
+export default function TwoFactor() {
+  return (
+    <AuthPage>
+      <AuthHeader>Check your authenticator</AuthHeader>
+      <form
+        className="field-group"
+        action="/two-factor-challenge"
+        method="post"
+      >
+        <div className="field">
+          <label className="label" htmlFor="code">
+            Enter the code from your app
+          </label>
+          <OtpInput autoFocus />
+        </div>
+        <button type="submit" className="btn">
+          Continue
+        </button>
+      </form>
+      <SignOutForm>Wrong account?</SignOutForm>
+    </AuthPage>
+  );
+}

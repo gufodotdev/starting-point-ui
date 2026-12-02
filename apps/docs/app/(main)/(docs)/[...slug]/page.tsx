@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getDocBySlug, getAllDocSlugs } from "@/lib/mdx";
 import { CustomMDX } from "@/components/mdx";
 import { CopyContextButton } from "@/components/copy-context-button";
+import { expandExamples } from "@/lib/examples";
 import type { Metadata } from "next";
 
 type Props = {
@@ -57,7 +58,7 @@ export default async function DocPage({ params }: Props) {
         <h1 id="introduction" className="text-3xl font-bold tracking-tight scroll-mt-18">
           {doc.metadata.title}
         </h1>
-        <CopyContextButton content={doc.content} />
+        <CopyContextButton content={expandExamples(doc.content)} />
       </div>
       <CustomMDX source={doc.content} />
     </>

@@ -19,7 +19,6 @@ const nextConfig: NextConfig = {
       { source: "/examples/dialogs/:path*", destination: "/components/dialog", permanent: true },
       { source: "/examples/dropdowns/:path*", destination: "/components/dropdown", permanent: true },
       { source: "/examples/tables/:path*", destination: "/components/table", permanent: true },
-      { source: "/examples/:path*", destination: "/components", permanent: true },
     ];
   },
 };

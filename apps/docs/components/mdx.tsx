@@ -2,6 +2,8 @@ import Link from "next/link";
 import { MDXRemote, type MDXRemoteProps } from "next-mdx-remote/rsc";
 import { docsNav } from "@/lib/navigation";
 import { getDocBySlug } from "@/lib/mdx";
+import { ExampleViewer } from "@/components/example-viewer";
+import { highlightExample, readExampleFile } from "@/lib/examples";
 import { CodeBlock } from "@/components/code-block";
 import { Callout } from "@/components/callout";
 import { AvatarsList } from "@/components/avatars-list";
@@ -106,13 +108,28 @@ async function NavGroupList({
   );
 }
 
+function dropUseIt(blurb: string) {
+  return blurb.replace(/^Use it to /, "").replace(/^./, (c) => c.toUpperCase());
+}
+
 function ComponentsList() {
+  return <NavGroupList group="Components" transformBlurb={dropUseIt} />;
+}
+
+function ExamplesList({ group }: { group: string }) {
+  return <NavGroupList group={group} transformBlurb={dropUseIt} />;
+}
+
+async function Example({ category, style, page, height }: { category: string; style: string; page: string; height?: string }) {
+  const code = readExampleFile(category, style, page);
+  if (code === null) throw new Error(`Missing example ${category}/${style}/${page}, run npm run examples`);
   return (
-    <NavGroupList
-      group="Components"
-      transformBlurb={(blurb) =>
-        blurb.replace(/^Use it to /, "").replace(/^./, (c) => c.toUpperCase())
-      }
+    <ExampleViewer
+      category={category}
+      style={style}
+      page={{ slug: page, name: page.replaceAll("-", " "), height: height ? Number(height) : undefined }}
+      code={code}
+      html={await highlightExample(code)}
     />
   );
 }
@@ -124,6 +141,8 @@ function ResourcesList() {
 const components = {
   Callout,
   ComponentsList,
+  Example,
+  ExamplesList,
   ResourcesList,
   AvatarsList,
   h2: ({ children, ...props }: React.ComponentProps<"h2">) => (
