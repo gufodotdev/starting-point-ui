@@ -8,7 +8,11 @@ import { AuthPage } from "../layouts/auth";
 export { styles } from "../layouts/auth";
 export const title = "Reset password";
 
-export default function ResetPassword() {
+export default function ResetPassword({
+  errors = {},
+}: {
+  errors?: { password?: string; passwordConfirmation?: string };
+}) {
   return (
     <AuthPage>
       <AuthHeader>Reset your password</AuthHeader>
@@ -26,6 +30,7 @@ export default function ResetPassword() {
           label="New password"
           placeholder="Create a new password"
           autoComplete="new-password"
+          error={errors.password}
         />
         <PasswordField
           id="password-confirmation"
@@ -33,6 +38,7 @@ export default function ResetPassword() {
           label="Confirm new password"
           placeholder="Enter your new password again"
           autoComplete="new-password"
+          error={errors.passwordConfirmation}
         />
         <button type="submit" className="btn">
           Reset password

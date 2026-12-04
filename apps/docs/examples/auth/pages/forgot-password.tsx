@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { TextField } from "../../shared/components/fields";
 import { AuthFooter, AuthHeader, PageLink } from "../components/components";
 import { AuthPage } from "../layouts/auth";
@@ -5,10 +6,17 @@ import { AuthPage } from "../layouts/auth";
 export { styles } from "../layouts/auth";
 export const title = "Forgot password";
 
-export default function ForgotPassword() {
+export default function ForgotPassword({
+  alert,
+  email,
+}: {
+  alert?: ReactNode;
+  email?: string;
+}) {
   return (
     <AuthPage>
       <AuthHeader>Forgot your password?</AuthHeader>
+      {alert}
       <form className="field-group" action="/forgot-password" method="post">
         <TextField
           id="email"
@@ -16,7 +24,8 @@ export default function ForgotPassword() {
           type="email"
           placeholder="email@example.com"
           autoComplete="email"
-          autoFocus
+          autoFocus={!alert}
+          value={email}
         />
         <button type="submit" className="btn">
           Send reset instructions

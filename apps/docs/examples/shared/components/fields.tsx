@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
 
+function describedBy(id: string, error?: string, description?: string) {
+  if (error) return `${id}-error`;
+  if (description) return `${id}-description`;
+  return undefined;
+}
+
 export function TextField({
   id,
   label,
@@ -7,6 +13,8 @@ export function TextField({
   placeholder,
   autoComplete,
   autoFocus,
+  value,
+  error,
 }: {
   id: string;
   label: string;
@@ -14,6 +22,8 @@ export function TextField({
   placeholder: string;
   autoComplete: string;
   autoFocus?: boolean;
+  value?: string;
+  error?: string;
 }) {
   return (
     <div className="field">
@@ -29,7 +39,15 @@ export function TextField({
         required
         autoFocus={autoFocus}
         name={id}
+        defaultValue={value}
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={describedBy(id, error)}
       />
+      {error && (
+        <p className="field-error" id={`${id}-error`}>
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -43,6 +61,7 @@ export function PasswordField({
   autoFocus,
   action,
   description,
+  error,
 }: {
   id: string;
   name?: string;
@@ -52,6 +71,7 @@ export function PasswordField({
   autoFocus?: boolean;
   action?: ReactNode;
   description?: string;
+  error?: string;
 }) {
   const labelElement = (
     <label className="label" htmlFor={id}>
@@ -76,7 +96,8 @@ export function PasswordField({
           type="password"
           placeholder={placeholder}
           autoComplete={autoComplete}
-          aria-describedby={description ? `${id}-description` : undefined}
+          aria-describedby={describedBy(id, error, description)}
+          aria-invalid={error ? "true" : undefined}
           required
           autoFocus={autoFocus}
           name={name}
@@ -94,10 +115,16 @@ export function PasswordField({
           </button>
         </div>
       </div>
-      {description && (
-        <p className="field-description" id={`${id}-description`}>
-          {description}
+      {error ? (
+        <p className="field-error" id={`${id}-error`}>
+          {error}
         </p>
+      ) : (
+        description && (
+          <p className="field-description" id={`${id}-description`}>
+            {description}
+          </p>
+        )
       )}
     </div>
   );
@@ -121,26 +148,44 @@ export function PasswordToggleScript() {
   return <script dangerouslySetInnerHTML={{ __html: passwordToggle }} />;
 }
 
-export function OtpInput({ autoFocus }: { autoFocus?: boolean }) {
+export function OtpInput({
+  autoFocus,
+  value,
+  error,
+}: {
+  autoFocus?: boolean;
+  value?: string;
+  error?: string;
+}) {
   return (
-    <label className="input-otp input-otp-separated text-base [--input-otp-gap:--spacing(3)] [--input-otp-size:--spacing(11.75)]">
-      <span></span>
-      <span></span>
-      <span></span>
-      <span></span>
-      <span></span>
-      <span></span>
-      <input
-        id="code"
-        type="text"
-        name="code"
-        maxLength={6}
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        pattern="[0-9]{6}"
-        required
-        autoFocus={autoFocus}
-      />
-    </label>
+    <>
+      <label className="input-otp input-otp-separated text-base [--input-otp-gap:--spacing(3)] [--input-otp-size:--spacing(11.75)]">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <input
+          id="code"
+          type="text"
+          name="code"
+          maxLength={6}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]{6}"
+          required
+          autoFocus={autoFocus}
+          defaultValue={value}
+          aria-invalid={error ? "true" : undefined}
+          aria-describedby={error ? "code-error" : undefined}
+        />
+      </label>
+      {error && (
+        <p className="field-error" id="code-error">
+          {error}
+        </p>
+      )}
+    </>
   );
 }

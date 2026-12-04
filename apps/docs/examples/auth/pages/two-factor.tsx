@@ -5,7 +5,13 @@ import { AuthPage } from "../layouts/auth";
 export { styles } from "../layouts/auth";
 export const title = "Two-factor authentication";
 
-export default function TwoFactor() {
+export default function TwoFactor({
+  code,
+  error,
+}: {
+  code?: string;
+  error?: string;
+}) {
   return (
     <AuthPage>
       <AuthHeader>Check your authenticator</AuthHeader>
@@ -18,7 +24,7 @@ export default function TwoFactor() {
           <label className="label" htmlFor="code">
             Enter the code from your app
           </label>
-          <OtpInput autoFocus />
+          <OtpInput autoFocus value={code} error={error} />
         </div>
         <button type="submit" className="btn">
           Continue

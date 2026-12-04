@@ -16,7 +16,15 @@ import { AuthPage } from "../layouts/auth";
 export { styles } from "../layouts/auth";
 export const title = "Sign up";
 
-export default function SignUp() {
+export default function SignUp({
+  values = {},
+  errors = {},
+  focus = "name",
+}: {
+  values?: { name?: string; email?: string };
+  errors?: { name?: string; email?: string; password?: string };
+  focus?: "name" | "email" | "password";
+}) {
   return (
     <AuthPage
       footer={
@@ -34,7 +42,9 @@ export default function SignUp() {
           label="Name"
           placeholder="Full name"
           autoComplete="name"
-          autoFocus
+          autoFocus={focus === "name"}
+          value={values.name}
+          error={errors.name}
         />
         <TextField
           id="email"
@@ -42,13 +52,18 @@ export default function SignUp() {
           type="email"
           placeholder="email@example.com"
           autoComplete="email"
+          autoFocus={focus === "email"}
+          value={values.email}
+          error={errors.email}
         />
         <PasswordField
           id="password"
           label="Password"
           placeholder="Create a password"
           autoComplete="new-password"
+          autoFocus={focus === "password"}
           description="Must be at least 8 characters long."
+          error={errors.password}
         />
         <button type="submit" className="btn">
           Create account

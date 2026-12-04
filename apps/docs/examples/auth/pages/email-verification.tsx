@@ -5,7 +5,13 @@ import { AuthPage } from "../layouts/auth";
 export { styles } from "../layouts/auth";
 export const title = "Verify email";
 
-export default function EmailVerification() {
+export default function EmailVerification({
+  code,
+  error,
+}: {
+  code?: string;
+  error?: string;
+}) {
   return (
     <AuthPage>
       <AuthHeader>Verify your email</AuthHeader>
@@ -18,7 +24,7 @@ export default function EmailVerification() {
                 emily.carter@example.com
               </span>
             </label>
-            <OtpInput autoFocus />
+            <OtpInput autoFocus value={code} error={error} />
           </div>
           <button type="submit" className="btn">
             Verify email

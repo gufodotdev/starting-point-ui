@@ -11,7 +11,13 @@ import { QrCode } from "../components/qr-code";
 export { styles } from "../layouts/auth";
 export const title = "Set up two-factor authentication";
 
-export default function TwoFactorSetup() {
+export default function TwoFactorSetup({
+  code,
+  error,
+}: {
+  code?: string;
+  error?: string;
+}) {
   return (
     <AuthPage>
       <AuthHeader>Set up an authenticator</AuthHeader>
@@ -75,7 +81,7 @@ export default function TwoFactorSetup() {
           <label className="label" htmlFor="code">
             Enter the code from your app
           </label>
-          <OtpInput />
+          <OtpInput value={code} error={error} />
         </div>
         <button type="submit" className="btn">
           Enable two-factor
