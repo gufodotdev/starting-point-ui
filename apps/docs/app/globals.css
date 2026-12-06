@@ -101,35 +101,6 @@ html:has([data-no-scrollbar-gutter]) {
   background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
 }
 
-.docs-toc {
-  @apply overflow-hidden;
-}
-
-.docs-toc-list {
-  @apply flex flex-col gap-2;
-}
-
-.docs-toc-list-item {
-  @apply flex min-w-0 flex-col gap-2;
-}
-
-.docs-toc-link {
-  @apply block truncate text-[0.8rem] text-muted-foreground no-underline transition-colors;
-  @apply hover:text-foreground;
-}
-
-.docs-toc-link.node-name--H3 {
-  @apply pl-4;
-}
-
-.docs-toc-link.node-name--H4 {
-  @apply pl-6;
-}
-
-.docs-toc-link.is-active-link {
-  @apply font-medium text-foreground;
-}
-
 /* Syntax highlighting - shiki dual theme */
 code[data-theme],
 code[data-theme] span {
