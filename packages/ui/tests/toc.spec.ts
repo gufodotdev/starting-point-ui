@@ -225,6 +225,14 @@ test("restores the current link after the list is re-rendered in place", async (
   expect(await page.evaluate(() => (window as unknown as { changes: string[] }).changes)).toEqual(["link-b"]);
 });
 
+test("ignores a followed link scrolled off the top at the end of the page", async ({ page }) => {
+  await mount(page, TOC + SECTIONS);
+  await page.evaluate(() => (location.hash = "#a"));
+  await page.waitForTimeout(300);
+  await scrollTo(page, 99999);
+  await expect(page.locator("#link-d")).toHaveClass(/active/);
+});
+
 test("follows sections inside a scrolling container", async ({ page }) => {
   await mount(
     page,

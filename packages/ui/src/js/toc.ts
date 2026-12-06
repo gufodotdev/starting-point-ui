@@ -140,7 +140,8 @@ export const Toc = define({
       const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
       if (atEnd && (scroller.scrollTop > 0 || !scrollable)) {
         const linked = entries.find(({ link }) => link.hash === this._followed);
-        const inView = linked && linked.target.getBoundingClientRect().top < bottom;
+        const linkedTop = linked?.target.getBoundingClientRect().top ?? -Infinity;
+        const inView = linked && linkedTop >= top && linkedTop < bottom;
         if (inView) current = linked;
         else if (scrollable) current = positioned[positioned.length - 1].entry;
       }
