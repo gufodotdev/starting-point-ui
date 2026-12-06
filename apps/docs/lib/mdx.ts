@@ -7,6 +7,7 @@ export type DocMetadata = {
   title: string;
   seoTitle?: string;
   description: string;
+  layout?: "guide" | "component" | "wide";
 };
 
 type DocFile = {

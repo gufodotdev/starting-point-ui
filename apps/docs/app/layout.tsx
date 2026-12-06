@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { StartingPointUI } from "@/components/starting-point-ui";
-import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],

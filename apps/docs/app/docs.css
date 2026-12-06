@@ -1,0 +1,5 @@
+@import "./globals.css";
+
+@theme inline {
+  --breakpoint-sidebar: theme(--breakpoint-lg);
+}
