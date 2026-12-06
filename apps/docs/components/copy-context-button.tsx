@@ -16,16 +16,16 @@ export function CopyContextButton({ content }: { content: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="btn btn-secondary btn-sm text-xs [&>svg]:size-3.5 h-7 px-2.5! hidden sm:inline-flex"
+      className="btn btn-secondary btn-sm h-8 md:h-7 md:text-[0.8rem]"
     >
       {copied ? (
         <>
-          <Check className="size-4" />
+          <Check />
           Copied
         </>
       ) : (
         <>
-          <Copy className="size-4" />
+          <Copy />
           Copy for AI
         </>
       )}

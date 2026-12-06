@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
+import { docToMarkdown } from "@/lib/doc-markdown";
 import { getDocBySlug, getAllDocSlugs } from "@/lib/mdx";
 import { CustomMDX } from "@/components/mdx";
-import { CopyContextButton } from "@/components/copy-context-button";
-import { expandExamples } from "@/lib/examples";
+import { PageActions } from "@/components/page-actions";
 import type { Metadata } from "next";
 
 type Props = {
@@ -52,15 +52,25 @@ export default async function DocPage({ params }: Props) {
     notFound();
   }
 
+  const content = doc.content.trim();
+  const split = content.search(/\n\s*\n/);
+  const intro = split === -1 ? content : content.slice(0, split);
+  const body = split === -1 ? "" : content.slice(split);
+
   return (
     <>
-      <div className="flex items-end justify-between gap-4 mb-4 sm:mb-6">
-        <h1 id="introduction" className="scroll-mt-18 text-[1.75rem] leading-normal font-semibold text-foreground">
-          {doc.metadata.title}
-        </h1>
-        <CopyContextButton content={expandExamples(doc.content)} />
-      </div>
-      <CustomMDX source={doc.content} />
+      <header className="mb-10">
+        <div className="flex items-center justify-between gap-4">
+          <h1 id="introduction" className="scroll-mt-18 text-[1.75rem] leading-normal font-semibold text-foreground">
+            {doc.metadata.title}
+          </h1>
+          <PageActions slug={slug} markdown={docToMarkdown(doc)} />
+        </div>
+        <div className="mt-3 max-w-3xl text-lg text-muted-foreground">
+          <CustomMDX source={intro} />
+        </div>
+      </header>
+      <CustomMDX source={body} />
     </>
   );
 }

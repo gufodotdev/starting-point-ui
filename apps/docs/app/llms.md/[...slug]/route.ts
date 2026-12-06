@@ -1,5 +1,5 @@
+import { docToMarkdown } from "@/lib/doc-markdown";
 import { getAllDocSlugs, getDocBySlug } from "@/lib/mdx";
-import { expandExamples } from "@/lib/examples";
 
 export const dynamic = "force-static";
 
@@ -14,18 +14,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     return new Response("Not found", { status: 404 });
   }
 
-  const content = expandExamples(doc.content)
-    .replace(/^```(\w+) .*heading="([^"]+)".*$/gm, "## $2\n\n```$1")
-    .replace(/^```(\w+) .*$/gm, "```$1");
-
-  const body = [
-    `# ${doc.metadata.title}`,
-    "",
-    `> ${doc.metadata.description}`,
-    "",
-    content.trim(),
-    "",
-  ].join("\n");
+  const body = docToMarkdown(doc);
 
   return new Response(body, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
