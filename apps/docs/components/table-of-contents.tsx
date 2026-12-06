@@ -9,7 +9,10 @@ export function TableOfContents() {
 
   useEffect(() => {
     tocbot.init({
-      tocSelector: ".toc",
+      tocSelector: ".docs-toc",
+      listClass: "docs-toc-list",
+      listItemClass: "docs-toc-list-item",
+      linkClass: "docs-toc-link",
       contentSelector: "#content",
       headingSelector: "#introduction, #content > h2, #content > h3",
       headingsOffset: 72,
@@ -27,5 +30,5 @@ export function TableOfContents() {
     return () => tocbot.destroy();
   }, [pathname]);
 
-  return <nav className="toc min-w-0" aria-label="Table of contents" />;
+  return <nav className="docs-toc min-w-0" aria-label="Table of contents" />;
 }

@@ -101,32 +101,32 @@ html:has([data-no-scrollbar-gutter]) {
   background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
 }
 
-.toc {
+.docs-toc {
   @apply overflow-hidden;
 }
 
-.toc-list {
+.docs-toc-list {
   @apply flex flex-col gap-2;
 }
 
-.toc-list-item {
+.docs-toc-list-item {
   @apply flex min-w-0 flex-col gap-2;
 }
 
-.toc-link {
+.docs-toc-link {
   @apply block truncate text-[0.8rem] text-muted-foreground no-underline transition-colors;
   @apply hover:text-foreground;
 }
 
-.toc-link.node-name--H3 {
+.docs-toc-link.node-name--H3 {
   @apply pl-4;
 }
 
-.toc-link.node-name--H4 {
+.docs-toc-link.node-name--H4 {
   @apply pl-6;
 }
 
-.toc-link.is-active-link {
+.docs-toc-link.is-active-link {
   @apply font-medium text-foreground;
 }
 

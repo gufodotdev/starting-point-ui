@@ -1,0 +1,131 @@
+---
+title: Tailwind CSS Table of Contents
+description: Beautiful, modern table of contents component for Tailwind CSS. Use it to link to the sections of a long page, like in docs, guides or articles. Easily customizable.
+---
+
+Use the table of contents component to link to the sections of a long page and highlight the one being read, like in docs, guides or articles. For navigation between pages, use a [sidebar](/components/sidebar).
+
+```html preview preset=base
+<div class="flex w-full max-w-2xl gap-10">
+  <div class="scrollbar h-72 flex-1 overflow-y-auto scroll-smooth pe-4">
+    <h2 id="toc-demo-introduction" class="text-base font-semibold">Introduction</h2>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">Starting Point UI is a set of components for Tailwind CSS. Every component is a class you add to your markup, with a small script for the interactive ones.</p>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">It works with any stack that renders HTML, from static sites to server frameworks.</p>
+    <h2 id="toc-demo-installation" class="text-base font-semibold mt-8">Installation</h2>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">Install the package from npm and import its stylesheet after Tailwind.</p>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">Load the script once on every page. Components set themselves up as they appear in the document.</p>
+    <h2 id="toc-demo-configuration" class="text-base font-semibold mt-8">Configuration</h2>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">Themes and dark mode are set with CSS variables, so a change applies to every component at once.</p>
+    <h3 id="toc-demo-themes" class="text-sm font-semibold mt-6">Themes</h3>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">Pick a base color and a radius, then override any variable on the root element or a single section.</p>
+    <h3 id="toc-demo-dark-mode" class="text-sm font-semibold mt-6">Dark mode</h3>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">Add the dark class to the root element to switch every component to its dark colors.</p>
+    <h2 id="toc-demo-deployment" class="text-base font-semibold mt-8">Deployment</h2>
+    <p class="mt-2 text-sm leading-6 text-muted-foreground">The styles compile with the rest of your Tailwind build.</p>
+  </div>
+  <nav class="toc w-44 shrink-0 max-sm:hidden">
+    <p class="toc-title">On this page</p>
+    <ul class="toc-list">
+      <li><a href="#toc-demo-introduction" class="toc-link active">Introduction</a></li>
+      <li><a href="#toc-demo-installation" class="toc-link">Installation</a></li>
+      <li>
+        <a href="#toc-demo-configuration" class="toc-link">Configuration</a>
+        <ul class="toc-list">
+          <li><a href="#toc-demo-themes" class="toc-link">Themes</a></li>
+          <li><a href="#toc-demo-dark-mode" class="toc-link">Dark mode</a></li>
+        </ul>
+      </li>
+      <li><a href="#toc-demo-deployment" class="toc-link">Deployment</a></li>
+    </ul>
+  </nav>
+</div>
+```
+
+## Usage
+
+Add the `toc` class to a `<nav>` and point a `toc-link` at each heading you want listed, by its id. Mark the first link `active`. When a sticky header covers the top of the page, give the headings a `scroll-mt-*` utility or the page a `scroll-pt-*` utility.
+
+| Class       | Description                                          |
+| ----------- | ---------------------------------------------------- |
+| `toc`       | Add to the `<nav>` holding the links                 |
+| `toc-title` | Add to the heading above the links                   |
+| `toc-list`  | Add to a `<ul>` of links, nest one for subsections   |
+| `toc-link`  | Add to each `<a>`, with `active` on the current one  |
+
+```html
+<nav class="toc">
+  <p class="toc-title">On this page</p>
+  <ul class="toc-list">
+    <li><a href="#introduction" class="toc-link active">Introduction</a></li>
+    <li>
+      <a href="#configuration" class="toc-link">Configuration</a>
+      <ul class="toc-list">
+        <li><a href="#themes" class="toc-link">Themes</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+```
+
+## Examples
+
+### Showing the current section
+
+Listen for `sp-change` to use the current section elsewhere, like in a reading bar.
+
+```html preview preset=base
+<div class="flex w-full max-w-2xl flex-col gap-4">
+  <p class="text-sm text-muted-foreground">
+    Reading: <span id="toc-current" class="font-medium text-foreground">Introduction</span>
+  </p>
+  <div class="flex gap-10">
+    <div class="scrollbar h-64 flex-1 overflow-y-auto scroll-smooth pe-4">
+      <h2 id="toc-change-introduction" class="text-base font-semibold">Introduction</h2>
+      <p class="mt-2 text-sm leading-6 text-muted-foreground">Starting Point UI is a set of components for Tailwind CSS. Every component is a class you add to your markup, with a small script for the interactive ones.</p>
+      <p class="mt-2 text-sm leading-6 text-muted-foreground">It works with any stack that renders HTML, from static sites to server frameworks.</p>
+      <h2 id="toc-change-installation" class="text-base font-semibold mt-8">Installation</h2>
+      <p class="mt-2 text-sm leading-6 text-muted-foreground">Install the package from npm and import its stylesheet after Tailwind.</p>
+      <p class="mt-2 text-sm leading-6 text-muted-foreground">Load the script once on every page. Components set themselves up as they appear in the document.</p>
+      <h2 id="toc-change-configuration" class="text-base font-semibold mt-8">Configuration</h2>
+      <p class="mt-2 text-sm leading-6 text-muted-foreground">Themes and dark mode are set with CSS variables, so a change applies to every component at once.</p>
+      <h3 id="toc-change-themes" class="text-sm font-semibold mt-6">Themes</h3>
+      <p class="mt-2 text-sm leading-6 text-muted-foreground">Pick a base color and a radius, then override any variable on the root element or a single section.</p>
+      <h3 id="toc-change-dark-mode" class="text-sm font-semibold mt-6">Dark mode</h3>
+      <p class="mt-2 text-sm leading-6 text-muted-foreground">Add the dark class to the root element to switch every component to its dark colors.</p>
+      <h2 id="toc-change-deployment" class="text-base font-semibold mt-8">Deployment</h2>
+      <p class="mt-2 text-sm leading-6 text-muted-foreground">The styles compile with the rest of your Tailwind build.</p>
+    </div>
+    <nav class="toc w-44 shrink-0 max-sm:hidden" data-sp-on-change="document.getElementById('toc-current').textContent = event.detail.link.textContent">
+      <p class="toc-title">On this page</p>
+      <ul class="toc-list">
+        <li><a href="#toc-change-introduction" class="toc-link active">Introduction</a></li>
+        <li><a href="#toc-change-installation" class="toc-link">Installation</a></li>
+        <li>
+          <a href="#toc-change-configuration" class="toc-link">Configuration</a>
+          <ul class="toc-list">
+            <li><a href="#toc-change-themes" class="toc-link">Themes</a></li>
+            <li><a href="#toc-change-dark-mode" class="toc-link">Dark mode</a></li>
+          </ul>
+        </li>
+        <li><a href="#toc-change-deployment" class="toc-link">Deployment</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+```
+
+## JavaScript
+
+### Events
+
+The event fires on the `toc` element and carries the current link in `detail.link`.
+
+| Event       | When                          |
+| ----------- | ----------------------------- |
+| `sp-change` | A new section became current  |
+
+```js
+toc.addEventListener("sp-change", (e) => {
+  console.log(e.detail.link.textContent);
+});
+```

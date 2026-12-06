@@ -23,6 +23,7 @@ import { Collapsible } from "./collapsible";
 import { Accordion } from "./accordion";
 import { ActionBar } from "./action-bar";
 import { InputOtp } from "./input-otp";
+import { Toc } from "./toc";
 
 import { toast, ToastTrigger } from "./toast";
 import { Slider, SliderRange } from "./slider";
@@ -55,6 +56,7 @@ const components: ComponentFactory[] = [
   Accordion,
   ActionBar,
   InputOtp,
+  Toc,
   ToastTrigger,
   Avatar,
   Breadcrumb,
@@ -88,6 +90,7 @@ const collapsible = (el: HTMLElement): SpInstance | null => getInstance(el, Coll
 const accordion = (el: HTMLElement): SpInstance | null => getInstance(el, Accordion);
 const actionBar = (el: HTMLElement): SpInstance | null => getInstance(el, ActionBar);
 const inputOtp = (el: HTMLElement): SpInstance | null => getInstance(el, InputOtp);
+const toc = (el: HTMLElement): SpInstance | null => getInstance(el, Toc);
 const slider = (el: HTMLElement): SpInstance | null => getInstance(el, Slider);
 const sliderRange = (el: HTMLElement): SpInstance | null => getInstance(el, SliderRange);
 const avatar = (el: HTMLElement): SpInstance | null => getInstance(el, Avatar);
@@ -121,6 +124,7 @@ export {
   Accordion,
   ActionBar,
   InputOtp,
+  Toc,
   Slider,
   SliderRange,
   Sidebar,
@@ -147,6 +151,7 @@ export {
   accordion,
   actionBar,
   inputOtp,
+  toc,
   slider,
   sliderRange,
   avatar,
@@ -184,6 +189,7 @@ declare global {
       accordion: typeof accordion;
       actionBar: typeof actionBar;
       inputOtp: typeof inputOtp;
+      toc: typeof toc;
       slider: typeof slider;
       sliderRange: typeof sliderRange;
       avatar: typeof avatar;
@@ -220,6 +226,7 @@ if (typeof document !== "undefined") {
     accordion,
     actionBar,
     inputOtp,
+    toc,
     slider,
   sliderRange,
     avatar,

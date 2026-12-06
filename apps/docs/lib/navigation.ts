@@ -90,6 +90,7 @@ export const docsNav: NavGroup[] = [
       { title: "Slider", href: "/components/slider" },
       { title: "Switch", href: "/components/switch" },
       { title: "Table", href: "/components/table" },
+      { title: "Table of Contents", href: "/components/toc" },
       { title: "Tabs", href: "/components/tabs" },
       { title: "Textarea", href: "/components/textarea" },
       { title: "Toast", href: "/components/toast" },

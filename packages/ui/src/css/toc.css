@@ -1,0 +1,38 @@
+@utility toc {
+  @layer l1.l2 {
+    @apply flex flex-col gap-2 text-sm;
+  }
+}
+
+@utility toc-title {
+  @layer l1.l2 {
+    @apply flex h-6 items-center text-xs font-medium text-muted-foreground;
+  }
+}
+
+@utility toc-list {
+  @layer l1.l2 {
+    @apply flex flex-col gap-2;
+
+    & > li {
+      @apply flex min-w-0 flex-col gap-2;
+    }
+
+    & .toc-list {
+      @apply ps-4;
+    }
+  }
+}
+
+@utility toc-link {
+  @layer l1.l2 {
+    @apply rounded-xs text-[0.8rem] text-pretty text-muted-foreground no-underline transition-colors outline-none;
+    @apply hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50;
+
+    /* The authored .active marks the section on first paint; the JS moves it
+       while scrolling and mirrors it onto aria-current. */
+    &.active {
+      @apply font-medium text-foreground;
+    }
+  }
+}
