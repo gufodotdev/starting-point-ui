@@ -213,6 +213,7 @@ const components = {
   pre: ({
     children,
     "data-code": code = "",
+    "data-language": language,
     "data-preview": preview,
     "data-label": label,
     "data-heading": heading,
@@ -222,6 +223,7 @@ const components = {
     "data-frame-h": frameH,
   }: React.ComponentProps<"pre"> & {
     "data-code"?: string;
+    "data-language"?: string;
     "data-preview"?: string;
     "data-label"?: string;
     "data-heading"?: string;
@@ -245,14 +247,11 @@ const components = {
         </CodeBlock>
       );
     }
-    if (label) {
-      return (
-        <CodeBlock code={code} header="label" label={label}>
-          {children}
-        </CodeBlock>
-      );
-    }
-    return <CodeBlock code={code}>{children}</CodeBlock>;
+    return (
+      <CodeBlock code={code} language={language} title={label}>
+        {children}
+      </CodeBlock>
+    );
   },
   table: ({ children }: React.ComponentProps<"table">) => (
     <div className="scrollbar-thin my-6 w-full overflow-y-auto rounded-xl border">

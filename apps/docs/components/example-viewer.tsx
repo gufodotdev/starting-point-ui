@@ -151,12 +151,10 @@ export function ExampleViewer({
         </div>
       </div>
 
-      <div hidden={view !== "code"} className="rounded-xl border bg-code p-1 text-sm">
-        <div className="overflow-hidden rounded-lg border bg-background">
-          <pre className="scrollbar-thin overflow-auto px-4 py-3.5" style={{ height: height - 10 }}>
-            <code data-theme="light dark" dangerouslySetInnerHTML={{ __html: html }} />
-          </pre>
-        </div>
+      <div hidden={view !== "code"} className="overflow-hidden rounded-2xl bg-code text-sm/[1.75] text-code-foreground">
+        <pre className="scrollbar-thin overflow-auto px-4 py-3.5" style={{ height: height + 2 }}>
+          <code data-theme="light dark" dangerouslySetInnerHTML={{ __html: html }} />
+        </pre>
       </div>
     </div>
   );

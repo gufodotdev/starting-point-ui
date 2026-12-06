@@ -7,6 +7,9 @@
 @theme inline {
   --breakpoint-xxs: 400px;
   --color-code: var(--code);
+  --color-code-foreground: var(--code-foreground);
+  --color-code-highlight: var(--code-highlight);
+  --color-code-number: var(--code-number);
   --breakpoint-xs: 540px;
 }
 
@@ -22,11 +25,15 @@
   --navbar-height: 3.5rem;
   --font-sans: var(--font-inter), sans-serif;
   --code: oklch(0.98 0 0);
+  --code-foreground: var(--foreground);
+  --code-highlight: oklch(0.96 0 0);
   --code-number: oklch(0.56 0 0);
 }
 
 .dark {
   --code: oklch(0.2 0 0);
+  --code-foreground: var(--muted-foreground);
+  --code-highlight: oklch(0.27 0 0);
   --code-number: oklch(0.72 0 0);
 }
 
@@ -114,8 +121,81 @@ code[data-theme] span {
   background-color: transparent;
 }
 
-pre {
-  @apply text-sm/6;
+@layer base {
+  pre {
+    font-size: var(--text-sm);
+    line-height: 1.75;
+  }
+
+  pre code {
+    font-variant-ligatures: none;
+    font-feature-settings:
+      "liga" 0,
+      "calt" 0;
+  }
+
+  code:has(> [data-line]) {
+    display: grid;
+    min-width: 100%;
+  }
+
+  [data-line] {
+    display: inline-block;
+    width: 100%;
+    min-height: calc(var(--spacing) * 0.875);
+    padding-block: calc(var(--spacing) * 0.25);
+  }
+
+  code[data-line-numbers] {
+    counter-reset: line;
+
+    > [data-line]::before {
+      position: sticky;
+      left: 0;
+      display: inline-block;
+      width: calc(var(--spacing) * 16);
+      padding-right: calc(var(--spacing) * 6);
+      font-size: var(--text-sm);
+      text-align: right;
+      color: var(--color-code-number);
+      background-color: var(--color-code);
+      counter-increment: line;
+      content: counter(line);
+    }
+
+    > [data-highlighted-line]::before {
+      background-color: var(--color-code-highlight);
+    }
+  }
+
+  code:not([data-line-numbers]) > [data-line] {
+    pre:has([data-highlighted-line]) & {
+      padding-inline: calc(var(--spacing) * 4);
+    }
+  }
+
+  [data-highlighted-line],
+  [data-highlighted-chars] {
+    position: relative;
+    background-color: var(--color-code-highlight);
+  }
+
+  [data-highlighted-line]::after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2px;
+    height: 100%;
+    background-color: color-mix(in oklab, var(--color-muted-foreground) 50%, transparent);
+    content: "";
+  }
+
+  [data-highlighted-chars] {
+    border-radius: var(--radius-sm);
+    padding: 0.1rem 0.3rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
 }
 
 /* Lock page scroll while the mobile nav is open */
