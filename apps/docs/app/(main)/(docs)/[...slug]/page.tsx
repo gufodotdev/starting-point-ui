@@ -55,7 +55,7 @@ export default async function DocPage({ params }: Props) {
   return (
     <>
       <div className="flex items-end justify-between gap-4 mb-4 sm:mb-6">
-        <h1 id="introduction" className="text-3xl font-bold tracking-tight scroll-mt-18">
+        <h1 id="introduction" className="scroll-mt-18 text-[1.75rem] leading-normal font-semibold text-foreground">
           {doc.metadata.title}
         </h1>
         <CopyContextButton content={expandExamples(doc.content)} />

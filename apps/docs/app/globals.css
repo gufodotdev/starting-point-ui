@@ -202,3 +202,179 @@ code[data-theme] span {
 body:has(#mobile-nav:popover-open) {
   @apply overflow-hidden;
 }
+
+.docs-prose {
+  color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
+  font-size: var(--text-base);
+  line-height: 1.75rem;
+  overflow-wrap: break-word;
+
+  > :is(p, ul, ol, h3, h4, blockquote) {
+    max-width: 48rem;
+  }
+
+  > :is(p, ul, ol) {
+    margin-block: calc(var(--spacing) * 4);
+  }
+
+  > figure {
+    margin-block: calc(var(--spacing) * 5);
+  }
+
+  > :is(figure:has(> .\@container), .\@container) {
+    margin-block: calc(var(--spacing) * 8);
+  }
+
+  > :is(h2, h3, h4) {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  > h2 {
+    margin-top: calc(var(--spacing) * 10);
+    margin-bottom: calc(var(--spacing) * 3);
+    font-size: var(--text-2xl);
+    line-height: 2rem;
+
+    &::before {
+      display: block;
+      height: 2px;
+      margin-bottom: calc(var(--spacing) * 10);
+      background: radial-gradient(circle, var(--color-border) 1px, transparent 1px) 0 0 / 6px 2px repeat-x;
+      content: "";
+    }
+
+    &:not(:has(+ :is(p, ul, ol))) {
+      margin-bottom: calc(var(--spacing) * 8);
+    }
+
+    @variant md {
+      margin-top: calc(var(--spacing) * 12);
+
+      &::before {
+        margin-bottom: calc(var(--spacing) * 12);
+      }
+    }
+  }
+
+  > :not(header, p, ul, ol, h3, h4, blockquote) + h2 {
+    margin-top: calc(var(--spacing) * 12);
+
+    @variant md {
+      margin-top: calc(var(--spacing) * 14);
+    }
+  }
+
+  > h3 {
+    margin-top: calc(var(--spacing) * 8);
+    margin-bottom: calc(var(--spacing) * 2);
+    font-size: var(--text-xl);
+    line-height: 2rem;
+  }
+
+  > h4 {
+    margin-top: calc(var(--spacing) * 6);
+    margin-bottom: calc(var(--spacing) * 2);
+    font-size: var(--text-base);
+    line-height: 1.5rem;
+  }
+
+  > :is(h2, h3, h4) + * {
+    margin-top: 0;
+  }
+
+  a:not([class], .not-prose *) {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-medium);
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-primary);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3.5px;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 80%;
+    }
+  }
+
+  strong:not(.not-prose *) {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-medium);
+  }
+
+  ul:not(.not-prose *) {
+    padding-inline-start: 23px;
+    list-style-type: disc;
+  }
+
+  ol:not(.not-prose *) {
+    padding-inline-start: 23px;
+    list-style-type: decimal;
+
+    > li {
+      padding-inline-start: 1px;
+    }
+  }
+
+  :is(ul, ol):not(.not-prose *) {
+    > li::marker {
+      color: var(--color-muted-foreground);
+    }
+
+    :is(ul, ol) {
+      margin-block: 0;
+    }
+  }
+
+  :not(pre) > code:not(.not-prose *) {
+    padding: 3px;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .docs-table {
+    margin-block: calc(var(--spacing) * 8);
+    overflow-x: auto;
+  }
+
+  .docs-table table {
+    width: 100%;
+    font-size: var(--text-sm);
+    line-height: calc(24 / 14);
+    font-variant-numeric: tabular-nums;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .docs-table thead th {
+    padding: 0 0.5rem 0.5rem;
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    text-align: start;
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+
+  .docs-table :is(tbody, tfoot) :is(td, th) {
+    padding: 0.5rem;
+    text-align: start;
+    vertical-align: baseline;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .docs-table :is(th, td):first-child {
+    padding-inline-start: 0;
+  }
+
+  .docs-table :is(th, td):last-child {
+    padding-inline-end: 0;
+  }
+
+  .docs-table code {
+    white-space: nowrap;
+  }
+}

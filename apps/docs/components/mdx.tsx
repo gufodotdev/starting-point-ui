@@ -87,7 +87,7 @@ async function NavGroupList({
     items.map((item) => getDocBySlug(item.href.slice(1).split("/"))),
   );
   return (
-    <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item, index) => {
         const raw = docs[index]?.metadata.description.split(". ").slice(1).join(". ") ?? "";
         const blurb = transformBlurb ? transformBlurb(raw) : raw;
@@ -147,7 +147,7 @@ const components = {
   AvatarsList,
   h2: ({ children, ...props }: React.ComponentProps<"h2">) => (
     <h2
-      className="mt-10 lg:mt-12 first:mt-0 scroll-mt-18 text-xl font-medium tracking-tight [&+h3]:mt-6! [&+p]:mt-4!"
+      className="scroll-mt-18"
       {...props}
     >
       {children}
@@ -155,7 +155,7 @@ const components = {
   ),
   h3: ({ children, ...props }: React.ComponentProps<"h3">) => (
     <h3
-      className="mt-12 scroll-mt-18 text-lg font-medium tracking-tight [&+p]:mt-4!"
+      className="scroll-mt-18"
       {...props}
     >
       {children}
@@ -163,34 +163,14 @@ const components = {
   ),
   h4: ({ children, ...props }: React.ComponentProps<"h4">) => (
     <h4
-      className="mt-8 scroll-mt-18 text-base font-medium tracking-tight"
+      className="scroll-mt-18"
       {...props}
     >
       {children}
     </h4>
   ),
-  p: ({ children }: React.ComponentProps<"p">) => (
-    <p className="max-w-3xl leading-relaxed not-first:mt-6">{children}</p>
-  ),
-  a: ({ children, ...props }: React.ComponentProps<"a">) => (
-    <a className="font-medium underline underline-offset-4" {...props}>
-      {children}
-    </a>
-  ),
-  strong: ({ children }: React.ComponentProps<"strong">) => (
-    <strong className="font-medium">{children}</strong>
-  ),
   blockquote: ({ children }: React.ComponentProps<"blockquote">) => (
     <blockquote className="mt-6 border-l-2 pl-6 italic">{children}</blockquote>
-  ),
-  ul: ({ children }: React.ComponentProps<"ul">) => (
-    <ul className="my-6 ml-6 list-disc">{children}</ul>
-  ),
-  ol: ({ children }: React.ComponentProps<"ol">) => (
-    <ol className="my-6 ml-6 list-decimal">{children}</ol>
-  ),
-  li: ({ children }: React.ComponentProps<"li">) => (
-    <li className="mt-2">{children}</li>
   ),
   hr: () => <hr className="my-4 md:my-8" />,
   code: ({
@@ -204,11 +184,7 @@ const components = {
     if (isCodeBlock) {
       return <code {...props}>{children}</code>;
     }
-    return (
-      <code className="relative rounded-md bg-muted px-[0.3rem] py-[0.2rem] font-mono text-[0.8rem] break-words outline-none">
-        {children}
-      </code>
-    );
+    return <code>{children}</code>;
   },
   pre: ({
     children,
@@ -253,21 +229,10 @@ const components = {
       </CodeBlock>
     );
   },
-  table: ({ children }: React.ComponentProps<"table">) => (
-    <div className="scrollbar-thin my-6 w-full overflow-y-auto rounded-xl border">
-      <table className="relative w-full overflow-hidden border-none text-sm [&_tbody_tr:last-child]:border-b-0">
-        {children}
-      </table>
+  table: (props: React.ComponentProps<"table">) => (
+    <div className="docs-table scroll-fade-x scrollbar-none">
+      <table {...props} />
     </div>
-  ),
-  tr: ({ children }: React.ComponentProps<"tr">) => (
-    <tr className="m-0 border-b">{children}</tr>
-  ),
-  th: ({ children }: React.ComponentProps<"th">) => (
-    <th className="px-4 py-2 text-left font-bold">{children}</th>
-  ),
-  td: ({ children }: React.ComponentProps<"td">) => (
-    <td className="px-4 py-2 text-left whitespace-nowrap">{children}</td>
   ),
 };
 

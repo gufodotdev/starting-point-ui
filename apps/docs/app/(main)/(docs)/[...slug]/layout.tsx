@@ -17,7 +17,7 @@ export default async function DocSectionLayout({
     <div className="flex items-start px-4 pt-16 pb-24 lg:px-8 2xl:pt-20">
       <article
         id="content"
-        className={`mx-auto w-full min-w-0 ${{ guide: "max-w-180", component: "max-w-304", wide: "max-w-376" }[width]}`}
+        className={`docs-prose mx-auto w-full min-w-0 ${{ guide: "max-w-180", component: "max-w-304", wide: "max-w-376" }[width]}`}
       >
         {children}
       </article>
