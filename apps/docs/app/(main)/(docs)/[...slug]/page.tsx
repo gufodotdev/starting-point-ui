@@ -66,7 +66,7 @@ export default async function DocPage({ params }: Props) {
           </h1>
           <PageActions slug={slug} markdown={docToMarkdown(doc)} />
         </div>
-        <div className="mt-3 max-w-3xl text-lg text-muted-foreground">
+        <div className="mt-3 max-w-3xl">
           <CustomMDX source={intro} />
         </div>
       </header>
