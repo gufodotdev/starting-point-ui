@@ -222,7 +222,7 @@ export function PreviewBlock({
   const codeId = `code-${frameId}-${uid}`;
 
   return (
-    <div className={`@container ${heading ? "mt-12 mb-12 md:mb-24" : "my-6"}`}>
+    <div className={`@container ${heading ? "mt-12 mb-12 md:mb-24" : ""}`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <div className="tab-list h-8 shrink-0 rounded-md">

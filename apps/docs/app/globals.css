@@ -218,11 +218,13 @@ body:has(#mobile-nav:popover-open) {
   }
 
   > figure {
-    margin-block: calc(var(--spacing) * 5);
+    margin-top: calc(var(--spacing) * 4);
+    margin-bottom: calc(var(--spacing) * 5);
   }
 
   > :is(figure:has(> .\@container), .\@container) {
-    margin-block: calc(var(--spacing) * 8);
+    margin-top: calc(var(--spacing) * 6);
+    margin-bottom: calc(var(--spacing) * 8);
   }
 
   > :is(h2, h3, h4) {
@@ -231,50 +233,34 @@ body:has(#mobile-nav:popover-open) {
   }
 
   > h2 {
-    margin-top: calc(var(--spacing) * 10);
+    margin-top: calc(var(--spacing) * 14);
     margin-bottom: calc(var(--spacing) * 3);
     font-size: 1.25em;
     line-height: 1.4;
 
-    &::before {
-      display: block;
-      height: 2px;
-      margin-bottom: calc(var(--spacing) * 10);
-      background: radial-gradient(circle, var(--color-border) 1px, transparent 1px) 0 0 / 6px 2px repeat-x;
-      content: "";
-    }
-
-    &:not(:has(+ :is(p, ul, ol))) {
-      margin-bottom: calc(var(--spacing) * 8);
+    &:has(+ :is(h3, h4)) {
+      margin-bottom: calc(var(--spacing) * 6);
     }
 
     @variant md {
-      margin-top: calc(var(--spacing) * 12);
-
-      &::before {
-        margin-bottom: calc(var(--spacing) * 12);
-      }
-    }
-  }
-
-  > :not(header, p, ul, ol, h3, h4, blockquote) + h2 {
-    margin-top: calc(var(--spacing) * 12);
-
-    @variant md {
-      margin-top: calc(var(--spacing) * 14);
+      margin-top: calc(var(--spacing) * 16);
     }
   }
 
   > h3 {
-    margin-top: calc(var(--spacing) * 8);
-    margin-bottom: calc(var(--spacing) * 2);
+    margin-top: calc(var(--spacing) * 10);
+    margin-bottom: calc(var(--spacing) * 3);
     font-size: 1.125em;
     line-height: 1.45;
+
+    @variant md {
+      margin-top: calc(var(--spacing) * 12);
+    }
   }
 
   > h4 {
     margin-top: calc(var(--spacing) * 6);
-    margin-bottom: calc(var(--spacing) * 2);
+    margin-bottom: calc(var(--spacing) * 3);
     font-size: 1em;
     line-height: 1.5;
   }

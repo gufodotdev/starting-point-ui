@@ -74,7 +74,7 @@ export function ExampleViewer({
   const height = page.height ?? DEFAULT_HEIGHT;
 
   return (
-    <div ref={rootRef} className="@container my-6">
+    <div ref={rootRef} className="@container">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div className="tab-list h-8 rounded-md" aria-label="View">
           {(["preview", "code"] as const).map((item) => (
