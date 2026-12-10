@@ -205,8 +205,8 @@ body:has(#mobile-nav:popover-open) {
 
 .docs-prose {
   color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
-  font-size: var(--text-base);
-  line-height: 1.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.75;
   overflow-wrap: break-word;
 
   > :is(p, ul, ol, h3, h4, blockquote) {
@@ -233,8 +233,8 @@ body:has(#mobile-nav:popover-open) {
   > h2 {
     margin-top: calc(var(--spacing) * 10);
     margin-bottom: calc(var(--spacing) * 3);
-    font-size: var(--text-2xl);
-    line-height: 2rem;
+    font-size: 1.25em;
+    line-height: 1.4;
 
     &::before {
       display: block;
@@ -268,15 +268,15 @@ body:has(#mobile-nav:popover-open) {
   > h3 {
     margin-top: calc(var(--spacing) * 8);
     margin-bottom: calc(var(--spacing) * 2);
-    font-size: var(--text-xl);
-    line-height: 2rem;
+    font-size: 1.125em;
+    line-height: 1.45;
   }
 
   > h4 {
     margin-top: calc(var(--spacing) * 6);
     margin-bottom: calc(var(--spacing) * 2);
-    font-size: var(--text-base);
-    line-height: 1.5rem;
+    font-size: 1em;
+    line-height: 1.5;
   }
 
   > :is(h2, h3, h4) + * {

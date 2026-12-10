@@ -61,12 +61,12 @@ export default async function DocPage({ params }: Props) {
     <>
       <header className="mb-10">
         <div className="flex items-center justify-between gap-4">
-          <h1 id="introduction" className="scroll-mt-18 text-[1.75rem] leading-normal font-semibold text-foreground">
+          <h1 id="introduction" className="scroll-mt-18 text-3xl font-semibold tracking-tight text-foreground">
             {doc.metadata.title}
           </h1>
           <PageActions slug={slug} markdown={docToMarkdown(doc)} />
         </div>
-        <div className="mt-3 max-w-3xl">
+        <div className="mt-3 max-w-3xl text-base/7">
           <CustomMDX source={intro} />
         </div>
       </header>
