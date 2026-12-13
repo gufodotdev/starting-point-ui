@@ -3,7 +3,7 @@ title: Popover
 description: Beautiful, modern popover component for Tailwind CSS. Use it to open a small panel next to a button, like for settings or a quick form. Easily customizable.
 ---
 
-Use the popover component to float a panel next to its trigger for rich content, like a settings form, a filter, or a profile card. For a simple text hint, reach for the [tooltip](/components/tooltip), and for a menu of actions, the [dropdown](/components/dropdown).
+A small panel that floats next to its trigger, for content richer than a [dropdown](/components/dropdown) menu.
 
 ```html preview preset=base align=top open=.popover
 <button id="popover-demo-trigger" class="btn btn-outline">Open popover</button>
@@ -44,13 +44,13 @@ Use the popover component to float a panel next to its trigger for rich content,
 
 ## Usage
 
-Add the `popover` class to the panel and point it at its trigger with `data-sp-toggle`. It opens on click, positions itself relative to the trigger, and closes on an outside click or Escape.
+Place a `<div class="popover">` after its trigger and point it at the trigger with `data-sp-toggle`.
 
 | Class                 | Description                                                      |
 | --------------------- | ---------------------------------------------------------------- |
 | `popover`             | Add to the floating panel, which carries the `data-sp-*` options |
 | `popover-header`      | Add to the block holding the title and description               |
-| `popover-title`       | Add to a heading element                                         |
+| `popover-title`       | Add to the title heading                                         |
 | `popover-description` | Add to a paragraph with supporting text                          |
 
 ```html
@@ -65,7 +65,7 @@ Add the `popover` class to the panel and point it at its trigger with `data-sp-t
 
 ### Basic popover
 
-A simple popover with a header, title, and description.
+Put a `popover-title` and `popover-description` in a `popover-header`.
 
 ```html preview preset=base align=top open=.popover
 <button id="popover-basic-trigger" class="btn btn-outline">Open Popover</button>
@@ -80,7 +80,7 @@ A simple popover with a header, title, and description.
 
 ### Popover placement
 
-Set where the panel opens relative to its trigger with `data-sp-placement`. It accepts any [Floating UI placement](https://floating-ui.com/docs/computeposition#placement), like `top`, `right`, or `bottom-end`, and the panel flips to the opposite side on its own when there isn't room.
+Set `data-sp-placement` to any [Floating UI placement](https://floating-ui.com/docs/computeposition#placement), like `top` or `bottom-end`.
 
 ```html preview preset=base align=top
 <div class="flex gap-6">
@@ -118,7 +118,7 @@ Set where the panel opens relative to its trigger with `data-sp-placement`. It a
 
 ### Popover with a form
 
-A popover holding a compact form, laid out with horizontal [fields](/components/field).
+Lay out a compact form with `field-horizontal` [fields](/components/field).
 
 ```html preview preset=base align=top open=.popover
 <button id="popover-form-trigger" class="btn btn-outline">Open Popover</button>
@@ -162,7 +162,7 @@ Add `data-sp-mode="hover"` to open on hover instead of click.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base align=top dir=rtl
 <div id="popover-rtl-demo" dir="rtl" class="flex flex-wrap justify-center gap-2">
@@ -238,7 +238,7 @@ Set each option with its own `data-sp-*` attribute on the `popover` element.
 ></div>
 ```
 
-With `data-sp-static` the popover skips anchored positioning entirely and you position it yourself with utility classes. The toggle wiring, dismissal, and top layer behavior stay. Use it for panels that are viewport-relative instead of trigger-relative, like a full-screen mobile menu:
+Add `data-sp-static` to skip anchoring and place the panel yourself, like a full-screen mobile menu:
 
 ```html
 <div
