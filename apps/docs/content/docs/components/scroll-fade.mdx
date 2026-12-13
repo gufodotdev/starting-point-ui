@@ -3,7 +3,7 @@ title: Scroll Fade
 description: Beautiful, modern scroll fade utility for Tailwind CSS. Use it to fade scrollable content at its edges, like a long list or a chat feed. Easily customizable.
 ---
 
-Use the scroll fade utility to mask the edges of a scroller so content fades out instead of clipping, like in a long list, a chat feed, or a horizontal row of tags. For styling the scrollbar itself, use the [scrollbar](/components/scrollbar) utility.
+A utility that fades the edges of a scroller while there is more content to scroll to.
 
 ```html preview preset=base
 <div class="w-full max-w-xs overflow-hidden rounded-2xl border">
@@ -28,21 +28,21 @@ Use the scroll fade utility to mask the edges of a scroller so content fades out
 
 ## Usage
 
-Add `scroll-fade` to any vertical scroller, or a directional variant for horizontal scrollers and single edges. The fades follow the scroll position, so an edge only fades while more content lies in that direction. Size the fade with utilities like `scroll-fade-16` or `scroll-fade-[15%]`. Browsers without scroll-driven animations fade the edges statically instead.
+Add `scroll-fade` to a vertical scroller or `scroll-fade-x` to a horizontal one. An edge fades only while more content lies beyond it. Browsers without scroll-driven animations fade both edges at all times.
 
-| Class                           | Description                                     |
-| ------------------------------- | ----------------------------------------------- |
-| `scroll-fade` / `scroll-fade-y` | Add to a vertical scroller to fade both edges   |
-| `scroll-fade-x`                 | Add to a horizontal scroller to fade both edges |
-| `scroll-fade-t`                 | Fade only the top edge                          |
-| `scroll-fade-b`                 | Fade only the bottom edge                       |
-| `scroll-fade-s`                 | Fade only the reading-direction start edge      |
-| `scroll-fade-e`                 | Fade only the reading-direction end edge        |
-| `scroll-fade-l`                 | Fade only the physical left edge                |
-| `scroll-fade-r`                 | Fade only the physical right edge               |
-| `scroll-fade-{n}`               | Fade size, spacing scale or arbitrary value     |
-| `scroll-fade-t-{n}`             | Fade size for one edge, also `b`, `s`, and `e`  |
-| `scroll-fade-none`              | Remove the fade, for example at a breakpoint    |
+| Class                           | Description                                                           |
+| ------------------------------- | --------------------------------------------------------------------- |
+| `scroll-fade` / `scroll-fade-y` | Add to a vertical scroller to fade both edges                         |
+| `scroll-fade-x`                 | Add to a horizontal scroller to fade both edges                       |
+| `scroll-fade-t`                 | Add to a scroller to fade only the top edge                           |
+| `scroll-fade-b`                 | Add to a scroller to fade only the bottom edge                        |
+| `scroll-fade-s`                 | Add to a scroller to fade only the start edge, left in LTR            |
+| `scroll-fade-e`                 | Add to a scroller to fade only the end edge, right in LTR             |
+| `scroll-fade-l`                 | Add to a scroller to fade only the left edge in any direction         |
+| `scroll-fade-r`                 | Add to a scroller to fade only the right edge in any direction        |
+| `scroll-fade-{n}`               | Add to set the fade size, like `scroll-fade-8` or `scroll-fade-[20%]` |
+| `scroll-fade-t-{n}`             | Add to set the size of one edge, also `b`, `s`, and `e`               |
+| `scroll-fade-none`              | Add to remove the fade, for example at a breakpoint                   |
 
 ```html
 <div class="scroll-fade h-64 overflow-y-auto">
@@ -54,7 +54,7 @@ Add `scroll-fade` to any vertical scroller, or a directional variant for horizon
 
 ### No overflow, no fade
 
-The fades are driven by the scroll position, so a scroller whose content fits shows no fade at all.
+A scroller whose content fits shows no fade.
 
 ```html preview preset=sm
 <div class="w-full max-w-xs overflow-hidden rounded-2xl border">
@@ -111,7 +111,7 @@ Add `scroll-fade-x` to a horizontal scroller. The fades follow the reading direc
 
 ### Single edge fade
 
-Fade a single edge with the directional variants: `scroll-fade-t` and `scroll-fade-b` for vertical scrollers, `scroll-fade-s` and `scroll-fade-e` for horizontal ones.
+Fade one edge with `scroll-fade-t`, `scroll-fade-b`, `scroll-fade-s`, or `scroll-fade-e`.
 
 ```html preview preset=lg h=44rem
 <div class="flex w-full max-w-xs min-w-0 flex-col gap-6">
@@ -232,7 +232,7 @@ Fade a single edge with the directional variants: `scroll-fade-t` and `scroll-fa
 
 ### Fade size
 
-Size utilities change how far the fade reaches: `scroll-fade-{n}` takes a spacing-scale value or an arbitrary length, and the per-edge forms like `scroll-fade-b-8` size one edge on its own.
+Set the fade size with `scroll-fade-{n}`, or size one edge with forms like `scroll-fade-b-8`.
 
 ```html preview preset=lg
 <div class="flex w-full max-w-xs flex-col gap-6">
@@ -283,7 +283,7 @@ Size utilities change how far the fade reaches: `scroll-fade-{n}` takes a spacin
 
 ### Disabling the fade
 
-Add `scroll-fade-none` to remove the fade, for example at a breakpoint where the layout no longer scrolls.
+Add `scroll-fade-none` to remove the fade, for example at a breakpoint.
 
 ```html preview preset=lg
 <div class="flex w-full max-w-xs min-w-0 flex-col gap-6">
@@ -328,7 +328,7 @@ Add `scroll-fade-none` to remove the fade, for example at a breakpoint where the
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. The inline fades of `scroll-fade-x`, `scroll-fade-s`, and `scroll-fade-e` mirror automatically. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). The horizontal fades mirror automatically.
 
 ```html preview preset=sm dir=rtl
 <div
@@ -457,14 +457,14 @@ window.addEventListener("message", (e) => {
 
 ## CSS variables
 
-Override the variables per element with an arbitrary property, or for the whole app with a CSS rule.
+Override the variables per element with an arbitrary property, or app-wide with a CSS rule.
 
 | Variable               | Default                               | Description                                             |
 | ---------------------- | ------------------------------------- | ------------------------------------------------------- |
-| `--scroll-fade-size`   | `min(12%, calc(var(--spacing) * 10))` | Depth of the fade at each edge                          |
-| `--scroll-fade-t-size` | `--scroll-fade-size`                  | Depth for one edge, also `b`, `s`, and `e`              |
+| `--scroll-fade-size`   | `min(12%, calc(var(--spacing) * 10))` | Size of the fade at each edge                           |
+| `--scroll-fade-t-size` | `--scroll-fade-size`                  | Size for one edge, also `b`, `s`, and `e`               |
 | `--scroll-fade-reveal` | `calc(var(--spacing) * 24)`           | Scroll distance over which a fade eases in near an edge |
-| `--scroll-fade-mask`   | The built-in gradient                 | The mask itself, set to `none` to disable               |
+| `--scroll-fade-mask`   | The built-in gradient                 | The mask image, set to `none` to remove the fade        |
 
 ```html
 <div class="scroll-fade [--scroll-fade-reveal:8rem] h-72 overflow-y-auto">
