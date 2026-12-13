@@ -3,7 +3,7 @@ title: Action Bar
 description: Beautiful, modern action bar component for Tailwind CSS. Use it to run bulk actions on selected rows, like exporting or deleting them. Easily customizable.
 ---
 
-Use the action bar component to float the bulk actions for a selection at the bottom of the screen, like export and delete for the rows checked in a table. For a message that goes away on its own, use a [toast](/components/toast).
+A bar of actions that floats at the bottom of the screen while items are selected.
 
 ```html preview preset=sm
 <div class="action-bar shown" aria-label="Selection actions">
@@ -29,14 +29,17 @@ Use the action bar component to float the bulk actions for a selection at the bo
 
 ## Usage
 
-Add the `action-bar` class to a `<div>` and fill it with buttons. Show it from your own code with `sp.actionBar(el).show()` when the selection changes, or give a trigger an id and point the bar at it with `data-sp-toggle`. Close it with `data-sp-dismiss` on a button inside or the Escape key. Give the bar an `aria-label`, put it right after the content it acts on so it comes next in the tab order, and add `shown` to have it open on load.
+Place a `<div class="action-bar">` of buttons right after the content it acts on. Point it at a trigger with `data-sp-toggle`, or show it from your code with `sp.actionBar(el).show()`.
 
-| Class        | Description                                            |
-| ------------ | ------------------------------------------------------ |
+| Class        | Description                                           |
+| ------------ | ----------------------------------------------------- |
 | `action-bar` | Add to a `<div>` of buttons to float it at the bottom |
+| `shown`      | Add to show the bar on load                           |
 
 ```html
-<div class="action-bar" id="my-bar" aria-label="Selection actions">
+<button class="btn btn-outline" id="my-trigger">Select</button>
+
+<div class="action-bar" data-sp-toggle="#my-trigger" aria-label="Selection actions">
   <button class="btn btn-ghost btn-sm" data-sp-dismiss>3 selected</button>
   <div class="separator separator-vertical"></div>
   <button class="btn btn-ghost btn-sm">Export</button>
@@ -47,7 +50,7 @@ Add the `action-bar` class to a `<div>` and fill it with buttons. Show it from y
 
 ### Action bar for selected rows
 
-Call `show()` and `hide()` as the checkboxes change, and listen for `sp-hide` to clear the selection when the bar is dismissed.
+Call `show()` and `hide()` as the checkboxes change, and clear the selection on `sp-hide`.
 
 ```html preview preset=base
 <div class="table-container w-full max-w-md" id="action-bar-table">
@@ -131,7 +134,7 @@ Call `show()` and `hide()` as the checkboxes change, and listen for `sp-hide` to
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="action-bar-rtl-demo" dir="rtl" class="action-bar shown" aria-label="إجراءات التحديد">
@@ -188,7 +191,7 @@ Set each option with its own `data-sp-*` attribute on the `action-bar` element.
 
 ### Events
 
-Lifecycle events fire on the action bar element and bubble, so a tooltip or menu inside the bar reaches the same listener. Check `e.target` to handle only the action bar. The `before*` events are cancelable.
+Lifecycle events fire on the action bar and bubble, so events from a tooltip or menu inside the bar reach the same listener. Check `e.target` to handle only the bar. The `before*` events are cancelable.
 
 | Event           | When                        |
 | --------------- | --------------------------- |
@@ -210,14 +213,14 @@ el.addEventListener("sp-hide", (e) => {
 
 Get the instance with `sp.actionBar(el)`, then call its methods:
 
-| Method     | Description                  |
-| ---------- | ---------------------------- |
-| `show()`   | Show the bar                 |
-| `hide()`   | Hide the bar                 |
-| `toggle()` | Show if hidden, else hide    |
+| Method     | Description               |
+| ---------- | ------------------------- |
+| `show()`   | Show the bar              |
+| `hide()`   | Hide the bar              |
+| `toggle()` | Show if hidden, else hide |
 
 ```js
-const bar = sp.actionBar(document.querySelector("#my-bar"));
+const bar = sp.actionBar(document.querySelector(".action-bar"));
 
 bar.show();
 ```
