@@ -3,7 +3,7 @@ title: Breadcrumbs
 description: Beautiful, modern breadcrumb component for Tailwind CSS. Use it to show where a page sits on your site, like in docs or a store. Easily customizable.
 ---
 
-Use the breadcrumb component to show where the current page sits on your site, like a docs section or a product category, with links back up to each level. For a long path, collapse the middle into an ellipsis or a [dropdown](/components/dropdown).
+A trail of navigation links showing where the current page sits on your site.
 
 ```html preview preset=sm
 <nav class="breadcrumb">
@@ -43,7 +43,7 @@ Use the breadcrumb component to show where the current page sits on your site, l
 
 ## Usage
 
-Add the `breadcrumb` class to a `<nav>` and put one `breadcrumb-item` link per level inside, with separators between them. Mark the current page's item with the `active` class.
+Add the `breadcrumb` class to a `<nav>` of `breadcrumb-item` links with separators between them.
 
 | Class                  | Description                                               |
 | ---------------------- | --------------------------------------------------------- |
@@ -66,7 +66,7 @@ Add the `breadcrumb` class to a `<nav>` and put one `breadcrumb-item` link per l
 
 ### Basic breadcrumb
 
-A trail of links ending in the current page.
+A trail of links ending in the current page, marked `active`.
 
 ```html preview preset=sm
 <nav class="breadcrumb">
@@ -84,7 +84,7 @@ A trail of links ending in the current page.
 
 ### Breadcrumb separator
 
-Put any icon inside the separators.
+Put any icon inside `breadcrumb-separator`.
 
 ```html preview preset=sm
 <nav class="breadcrumb">
@@ -102,7 +102,7 @@ Put any icon inside the separators.
 
 ### Breadcrumb with a dropdown
 
-An item can open a [dropdown](/components/dropdown) with sibling pages.
+Make an item a button that opens a [dropdown](/components/dropdown) of sibling pages.
 
 ```html preview preset=sm
 <nav class="breadcrumb">
@@ -136,7 +136,7 @@ An item can open a [dropdown](/components/dropdown) with sibling pages.
 
 ### Collapsed breadcrumb
 
-Stand in for collapsed middle items with a `breadcrumb-ellipsis`.
+Replace the middle items with a `breadcrumb-ellipsis`.
 
 ```html preview preset=sm
 <nav class="breadcrumb">
@@ -161,7 +161,7 @@ Stand in for collapsed middle items with a `breadcrumb-ellipsis`.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="breadcrumb-rtl-demo" dir="rtl">
