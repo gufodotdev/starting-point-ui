@@ -3,7 +3,7 @@ title: Tray
 description: Beautiful, modern tray component for Tailwind CSS. Use it to group related content on a tinted surface, like a dashboard section or a settings list. Easily customizable.
 ---
 
-Use the tray component to group related content on a tinted surface, like a dashboard section, a settings list, or a table. For a single surface with its own header and footer, use a [card](/components/card).
+A tinted surface that groups related content, like a dashboard section or a settings list.
 
 ```html preview preset=lg
 <div class="tray w-full max-w-3xl">
@@ -75,18 +75,18 @@ Use the tray component to group related content on a tinted surface, like a dash
 
 ## Usage
 
-Add the `tray` class to a wrapper and put the cards, list, or table you want to group in a `tray-content`. Add a `tray-header` above it for a title and actions, and a `tray-footer` below it for a note or a link.
+Add `tray` to a wrapper, and put the cards, list, or table it groups in a `tray-content`.
 
-| Class              | Description                                                                 |
-| ------------------ | --------------------------------------------------------------------------- |
-| `tray`             | Add to the wrapper, a tinted surface                                        |
-| `tray-sm`          | Add to `tray` for a smaller title and a tighter header and footer           |
-| `tray-header`      | Add to the row above the content, holding a title and actions               |
-| `tray-title`       | Add to a heading in the header                                              |
-| `tray-description` | Add to a paragraph under the title                                          |
-| `tray-icon`        | Add to an element before the title text to frame an icon                    |
-| `tray-content`     | Add to the section holding cards, an item group, a table, or a dialog panel |
-| `tray-footer`      | Add to the row below the content, for a note or a link                      |
+| Class              | Description                                                       |
+| ------------------ | ----------------------------------------------------------------- |
+| `tray`             | Add to the wrapper, a tinted surface                              |
+| `tray-sm`          | Add to `tray` for a smaller title and a tighter header and footer |
+| `tray-header`      | Add to the row above the content, holding a title and actions     |
+| `tray-title`       | Add to a heading in the header                                    |
+| `tray-description` | Add to a paragraph under the title                                |
+| `tray-icon`        | Add to an element before the title text to frame an icon          |
+| `tray-content`     | Add to the section holding the grouped content                    |
+| `tray-footer`      | Add to the row below the content, for a note or a link            |
 
 ```html
 <div class="tray">
@@ -104,7 +104,7 @@ Add the `tray` class to a wrapper and put the cards, list, or table you want to 
 
 ### Tray with a list
 
-Put an `item-group` in the `tray-content` to join its items into one surface with a line between each, like a settings section.
+Put an `item-group` in the `tray-content` to join its items into one surface.
 
 ```html preview preset=base
 <div class="tray w-full max-w-2xl">
@@ -163,7 +163,7 @@ Put an `item-group` in the `tray-content` to join its items into one surface wit
 
 ### Tray with a card
 
-Put a card in the `tray-content` to lift it. Add a `tray-footer` below for a note or a link, like a sign up link under a sign in form.
+Put a card in the `tray-content` to lift it, and a `tray-footer` below for a link.
 
 ```html preview preset=base
 <div class="tray w-full max-w-sm">
@@ -217,7 +217,7 @@ Put a card in the `tray-content` to lift it. Add a `tray-footer` below for a not
 
 ### Tray sizes
 
-Add `tray-sm` for a smaller title and a tighter header and footer. Pair it with `card-sm` for compact stats.
+Add `tray-sm` for a smaller title and a tighter header and footer, and pair it with `card-sm`.
 
 ```html preview preset=base
 <div class="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
@@ -280,7 +280,7 @@ Add `tray-sm` for a smaller title and a tighter header and footer. Pair it with 
 
 ### Tray with a table
 
-Put a table in the `tray-content` and its rows lift onto one surface while the headings stay on the tint.
+Put a table in the `tray-content` and its rows lift onto one surface below the headings.
 
 ```html preview preset=base
 <div class="tray w-full max-w-2xl">
@@ -422,7 +422,7 @@ Put a tray in the `dialog` and the `dialog-panel` in its `tray-content` to frame
 
 ### Customize the tray
 
-Change the background and border with utilities, and the spacing, ring, and shadow with the `--tray-*` variables. A translucent white frame suits a light gray page, and a tint without a border gives a flatter look.
+Set the background and border with utilities, and the rest with the `--tray-*` variables.
 
 ```html preview preset=base
 <div class="grid w-full max-w-3xl gap-6 md:grid-cols-2">
@@ -465,7 +465,7 @@ Change the background and border with utilities, and the spacing, ring, and shad
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="tray-rtl-demo" class="tray w-full max-w-xs" dir="rtl">
