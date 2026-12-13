@@ -3,7 +3,7 @@ title: Select
 description: Beautiful, modern select component for Tailwind CSS. Use it to pick one option from a native dropdown, like a category or a timezone. Easily customizable.
 ---
 
-Use the select component to pick one option from the browser's native dropdown, like a category, a status, or a timezone. Pair it with a [field](/components/field) for a label and description, and for a searchable list, reach for the [combobox](/components/combobox).
+A native select dropdown for picking one option. For a searchable list, use a [combobox](/components/combobox).
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -24,12 +24,12 @@ Use the select component to pick one option from the browser's native dropdown, 
 
 ## Usage
 
-Add the `select` class to a `<select>` element. Options and groups are the native `<option>` and `<optgroup>` elements.
+Add `select` to a native `<select>` with its `<option>` and `<optgroup>` elements.
 
-| Class       | Description                         |
-| ----------- | ----------------------------------- |
-| `select`    | Add to a `<select>` element         |
-| `select-sm` | Add to `select` for a compact field |
+| Class       | Description                        |
+| ----------- | ---------------------------------- |
+| `select`    | Add to a `<select>` element        |
+| `select-sm` | Add to `select` for a smaller size |
 
 ```html
 <select class="select">
@@ -43,7 +43,7 @@ Add the `select` class to a `<select>` element. Options and groups are the nativ
 
 ### Basic select
 
-A bare select with only a placeholder option.
+Use the select on its own, with an empty first option as the placeholder.
 
 ```html preview preset=sm
 <select class="select w-full max-w-sm">
@@ -85,7 +85,7 @@ Organize options into categories with `<optgroup>`.
 
 ### Disabled
 
-Add `disabled` and the select mutes itself and blocks interaction.
+Add `disabled` to dim the select and its label and block interaction.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -119,7 +119,7 @@ Set `aria-invalid` on the select for the error state.
 
 ### Inline select
 
-Put the label beside the select with a horizontal field, like a rows per page control.
+Add `field-horizontal` to put the label beside the select, like in a rows per page control.
 
 ```html preview preset=sm
 <div class="field field-horizontal w-fit">
@@ -135,7 +135,7 @@ Put the label beside the select with a horizontal field, like a rows per page co
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="select-rtl-demo" dir="rtl" class="field w-full max-w-sm">
