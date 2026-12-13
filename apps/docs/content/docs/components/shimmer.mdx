@@ -3,7 +3,7 @@ title: Text Shimmer
 description: Beautiful, modern text shimmer utility for Tailwind CSS. Use it to sweep a highlight across text, like a thinking indicator. Easily customizable.
 ---
 
-Use the shimmer utility to sweep a soft highlight across text, like a thinking indicator, a streaming status line, or anywhere a spinner would be too loud. In a chat, pair it with the [marker](/components/marker) component.
+A shimmer effect that sweeps a highlight across text, like a thinking indicator.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -21,9 +21,9 @@ Add the `shimmer` class to any text element.
 | --------------------------- | ---------------------------------------------------------------- |
 | `shimmer`                   | Add to the text element                                          |
 | `shimmer-color-<color>`     | Add to set the highlight color, like `shimmer-color-blue-500/60` |
-| `shimmer-duration-<number>` | Add to set one sweep's length in milliseconds                    |
-| `shimmer-spread-<number>`   | Add to set the highlight band's width on the spacing scale       |
-| `shimmer-angle-<number>`    | Add to set the band's tilt in degrees                            |
+| `shimmer-duration-<number>` | Add to set one sweep's duration in milliseconds                  |
+| `shimmer-spread-<number>`   | Add to set the highlight's width on the spacing scale            |
+| `shimmer-angle-<number>`    | Add to set the highlight's tilt in degrees                       |
 | `shimmer-reverse`           | Add to sweep in the opposite direction                           |
 | `shimmer-once`              | Add to play a single sweep instead of looping                    |
 | `shimmer-none`              | Add to turn the effect off                                       |
@@ -36,7 +36,7 @@ Add the `shimmer` class to any text element.
 
 ### Shimmer on a marker
 
-Compose shimmer with a [marker](/components/marker) for chat status lines.
+Add `shimmer` to the `marker-content` of a [marker](/components/marker) for chat status lines.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -54,7 +54,7 @@ Compose shimmer with a [marker](/components/marker) for chat status lines.
 
 ### Shimmer color
 
-`shimmer-color-<color>` sets the highlight color: theme colors with an opacity modifier, or any arbitrary value.
+Add `shimmer-color-<color>` to set the highlight color, with an opacity modifier or an arbitrary value.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -65,7 +65,7 @@ Compose shimmer with a [marker](/components/marker) for chat status lines.
 
 ### Shimmer duration
 
-`shimmer-duration-<number>` sets one sweep's length in milliseconds. The default is `2000`.
+Add `shimmer-duration-<number>` to set one sweep's duration in milliseconds. The default is `2000`.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -76,7 +76,7 @@ Compose shimmer with a [marker](/components/marker) for chat status lines.
 
 ### Shimmer spread
 
-`shimmer-spread-<number>` sets the highlight band's width on the spacing scale. Use an arbitrary length or percentage for one-off values.
+Add `shimmer-spread-<number>` to set the highlight's width on the spacing scale, or an arbitrary length.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -87,7 +87,7 @@ Compose shimmer with a [marker](/components/marker) for chat status lines.
 
 ### Shimmer angle
 
-`shimmer-angle-<number>` tilts the highlight band in degrees. The default is `20`.
+Add `shimmer-angle-<number>` to tilt the highlight in degrees. The default is `20`.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -97,7 +97,7 @@ Compose shimmer with a [marker](/components/marker) for chat status lines.
 
 ### Reverse shimmer
 
-`shimmer-reverse` sweeps the highlight in the opposite direction.
+Add `shimmer-reverse` to sweep the highlight in the opposite direction.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -107,7 +107,7 @@ Compose shimmer with a [marker](/components/marker) for chat status lines.
 
 ### Play once
 
-`shimmer-once` plays a single sweep instead of looping. Pair it with `shimmer-duration-<number>` to control how long the sweep takes.
+Add `shimmer-once` to play a single sweep instead of looping.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -117,7 +117,7 @@ Compose shimmer with a [marker](/components/marker) for chat status lines.
 
 ### Disabling the shimmer
 
-`shimmer-none` turns the effect off, so the text renders normally at a breakpoint or state.
+Add `shimmer-none` to turn the effect off, for example at a breakpoint.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -127,7 +127,7 @@ Compose shimmer with a [marker](/components/marker) for chat status lines.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="shimmer-rtl-demo" dir="rtl" class="flex w-full max-w-sm flex-col gap-6">
@@ -166,9 +166,9 @@ window.addEventListener("message", (e) => {
 
 ## CSS variables
 
-| Variable             | Default               | Description                        |
-| -------------------- | --------------------- | ---------------------------------- |
-| `--shimmer-color`    | `currentColor` at 20% | Highlight color of the sweep       |
-| `--shimmer-duration` | `2s`                  | Time for one sweep across the text |
-| `--shimmer-spread`   | `calc(3ch + 40px)`    | Width of the moving highlight      |
-| `--shimmer-angle`    | `20deg`               | Tilt of the moving highlight       |
+| Variable             | Default               | Description                           |
+| -------------------- | --------------------- | ------------------------------------- |
+| `--shimmer-color`    | `currentColor` at 20% | Highlight color, lighter in dark mode |
+| `--shimmer-duration` | `2s`                  | Time for one sweep across the text    |
+| `--shimmer-spread`   | `calc(3ch + 40px)`    | Width of the moving highlight         |
+| `--shimmer-angle`    | `20deg`               | Tilt of the moving highlight          |
