@@ -3,7 +3,7 @@ title: Carousel
 description: Beautiful, modern carousel component for Tailwind CSS. Use it to slide through content, like an image gallery or a product showcase. Easily customizable.
 ---
 
-Use the carousel component to slide through a series of slides in place, like an image gallery, a product showcase, or a hero section. For sections readers pick by name instead of browsing, reach for [tabs](/components/tabs).
+A content slider for paging through slides, like an image gallery or a product showcase.
 
 ```html preview preset=base
 <div class="carousel w-full max-w-48 sm:max-w-xs">
@@ -77,19 +77,19 @@ Use the carousel component to slide through a series of slides in place, like an
 
 ## Usage
 
-Add the `carousel` class to a container. Inside it, add a `carousel-content` element with one `carousel-item` per slide. For controls, put `carousel-previous` and `carousel-next` on [buttons](/components/button) anywhere inside the container.
+Add the `carousel` class to a container. Put each slide in a `carousel-item` inside `carousel-content`, and the previous and next buttons anywhere inside the `carousel` element.
 
-| Class                  | Description                                         |
-| ---------------------- | --------------------------------------------------- |
-| `carousel`             | Add to the container                                |
-| `carousel-vertical`    | Add to `carousel` to scroll vertically              |
-| `carousel-fade`        | Add to `carousel` to crossfade slides in place      |
-| `carousel-content`     | Add to the element holding the slides               |
-| `carousel-item`        | Add to each slide, full width by default            |
-| `carousel-item-*`      | Add to `carousel-item` to fit that many slides per view, like `carousel-item-3` |
-| `carousel-previous`    | Add to a `button` that pages backward               |
-| `carousel-next`        | Add to a `button` that pages forward                |
-| `carousel-pagination`  | Add to an element whose children page to their slide by position |
+| Class                 | Description                                                   |
+| --------------------- | ------------------------------------------------------------- |
+| `carousel`            | Add to the container                                          |
+| `carousel-vertical`   | Add to `carousel` to scroll vertically                        |
+| `carousel-fade`       | Add to `carousel` to crossfade slides in place                |
+| `carousel-content`    | Add to the element holding the slides                         |
+| `carousel-item`       | Add to each slide, full width by default                      |
+| `carousel-item-*`     | Add to `carousel-item` to fit that many slides in view        |
+| `carousel-previous`   | Add to a `button` that pages backward                         |
+| `carousel-next`       | Add to a `button` that pages forward                          |
+| `carousel-pagination` | Add to a wrapper whose children each go to the matching slide |
 
 ```html
 <div class="carousel">
@@ -105,7 +105,7 @@ Add the `carousel` class to a container. Inside it, add a `carousel-content` ele
 
 ### Slide sizes
 
-`carousel-item-<number>` sets how many slides share the view. Use plain `basis-*` utilities instead when the next slide should peek in at the edge.
+Add `carousel-item-<number>` to fit that many slides in view, or `basis-*` to let the next slide peek in.
 
 ```html preview preset=base
 <div class="carousel w-full max-w-48 sm:max-w-sm md:max-w-lg lg:max-w-2xl xl:max-w-4xl">
@@ -253,7 +253,7 @@ Set the gap between slides with the `--carousel-gap` variable on `carousel-conte
 
 ### Vertical carousel
 
-Add `carousel-vertical` to scroll vertically and give `carousel-content` a height.
+Add `carousel-vertical` to scroll vertically, and give `carousel-content` a fixed height.
 
 ```html preview preset=base
 <div class="carousel carousel-vertical w-full max-w-xs">
@@ -369,7 +369,7 @@ Add `carousel-fade` to crossfade slides in place, and mark the starting slide wi
 
 ### Slide counter
 
-Listen for `sp-change` to track the current slide.
+Listen for `sp-change` and read `index` and `count` from its `detail` to show the current slide.
 
 ```html preview preset=base
 <div>
@@ -459,7 +459,7 @@ counterCarousel.addEventListener("sp-change", (e) => {
 
 ### Carousel pagination
 
-Children of a `carousel-pagination` container page to their slide by position, and the current one carries `active`.
+Each child of `carousel-pagination` goes to the slide at its position and gets `active` when current.
 
 ```html preview preset=base
 <div class="carousel w-full max-w-48 sm:max-w-xs">
@@ -557,7 +557,7 @@ Children of a `carousel-pagination` container page to their slide by position, a
 
 ### Carousel progress bar
 
-The `--sp-carousel-index` and `--sp-carousel-count` variables render a display-only position bar with pure CSS.
+Use the `--sp-carousel-index` and `--sp-carousel-count` variables in CSS to size and move a bar.
 
 ```html preview preset=base
 <div class="carousel w-full max-w-48 sm:max-w-xs">
@@ -638,7 +638,7 @@ The `--sp-carousel-index` and `--sp-carousel-count` variables render a display-o
 
 ### Looping carousel
 
-Add `data-sp-loop` to wrap around at the ends.
+Add `data-sp-loop` to wrap around between the last and first slides.
 
 ```html preview preset=base
 <div class="carousel w-full max-w-48 sm:max-w-xs" data-sp-loop>
@@ -794,7 +794,7 @@ Add `data-sp-autoplay` with a delay in milliseconds to rotate the slides automat
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details. Flip directional icons with `rtl:rotate-180`.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Flip directional icons with `rtl:rotate-180`.
 
 ```html preview preset=base dir=rtl
 <div dir="rtl" class="carousel w-full max-w-48 sm:max-w-xs">
@@ -846,9 +846,11 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ## CSS variables
 
-| Variable         | Default | Description                                    |
-| ---------------- | ------- | ---------------------------------------------- |
-| `--carousel-gap` | `1rem`  | Gap between slides, which the fitted sizes follow |
+Set it on the `carousel-content` element.
+
+| Variable         | Default | Description                                             |
+| ---------------- | ------- | ------------------------------------------------------- |
+| `--carousel-gap` | `1rem`  | Gap between slides, included in `carousel-item-*` sizes |
 
 ## Options
 
@@ -863,11 +865,13 @@ Set each option with its own `data-sp-*` attribute on the `carousel` element.
 <div class="carousel" data-sp-loop data-sp-autoplay="4000">...</div>
 ```
 
-With `data-sp-loop` the buttons stop disabling at the ends and paging wraps from the last slide back to the first. `data-sp-autoplay` advances to the next slide every given number of milliseconds. It pauses while the carousel is hovered or focused, and stays off for users who prefer reduced motion.
+With `data-sp-loop`, the buttons never disable and paging wraps around. `data-sp-autoplay` pauses on hover and focus, and stays off for users who prefer reduced motion.
+
+Mouse drags scroll the track, except on form fields and on elements with `data-sp-no-drag`.
 
 ## JavaScript
 
-The carousel mirrors its state onto `--sp-carousel-index` and `--sp-carousel-count` CSS variables on the container, so indicators like progress bars or dots can be styled with plain CSS and no script.
+The carousel sets `--sp-carousel-index` and `--sp-carousel-count` on itself for CSS indicators.
 
 ### Events
 
