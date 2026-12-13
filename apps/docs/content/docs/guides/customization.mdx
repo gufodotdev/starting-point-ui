@@ -3,7 +3,7 @@ title: Customization
 description: Learn how to theme and customize Starting Point UI components with CSS variables for colors, radius, and fonts, utility classes, and your own CSS.
 ---
 
-Every component is a semantic class built on theme variables: override the variables for colors, radius, and fonts, add utilities for one-off tweaks, or restyle the classes to build your own design system.
+Components are classes built on theme variables. Change the variables for colors, radius, and fonts, add utilities for one-off tweaks, or restyle the classes into your own design system.
 
 ```html preview preset=lg
 <style>
@@ -218,22 +218,22 @@ Every component is a semantic class built on theme variables: override the varia
 
 ## Theme variables
 
-We use a simple `background` and `foreground` convention for colors. The `background` variable is used for the background color of the component and the `foreground` variable is used for the text color.
+Colors come in pairs: the base variable sets a background, and `-foreground` the text on it.
 
-Given the following CSS variables:
+For example, with these variables:
 
 ```css
 --primary: oklch(0.205 0 0);
 --primary-foreground: oklch(0.985 0 0);
 ```
 
-The `background` color of the following component will be `var(--primary)` and the `foreground` color will be `var(--primary-foreground)`:
+This element gets a `--primary` background and `--primary-foreground` text:
 
 ```html
 <div class="bg-primary text-primary-foreground">Hello</div>
 ```
 
-The variables are exactly the ones [shadcn/ui themes](https://ui.shadcn.com/docs/theming) use, so any shadcn-compatible theme works unchanged: paste it into your stylesheet and every component follows.
+Any [shadcn/ui theme](https://ui.shadcn.com/docs/theming) works unchanged, since it uses the same variables.
 
 | Token                                | Used for                                        |
 | ------------------------------------ | ----------------------------------------------- |
@@ -251,7 +251,7 @@ The variables are exactly the ones [shadcn/ui themes](https://ui.shadcn.com/docs
 | `--radius`                           | Base radius the whole radius scale derives from |
 | `--font-sans`                        | The font every component uses                   |
 
-This is the full default theme the package ships, including the base styles that apply it to the page:
+This is the default theme the package ships, with the base styles that apply it to the page:
 
 ```css
 :root {
@@ -274,11 +274,11 @@ This is the full default theme the package ships, including the base styles that
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --chart-1: var(--color-blue-300);
+  --chart-2: var(--color-blue-500);
+  --chart-3: var(--color-blue-600);
+  --chart-4: var(--color-blue-700);
+  --chart-5: var(--color-blue-800);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -308,11 +308,11 @@ This is the full default theme the package ships, including the base styles that
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --chart-1: var(--color-blue-300);
+  --chart-2: var(--color-blue-500);
+  --chart-3: var(--color-blue-600);
+  --chart-4: var(--color-blue-700);
+  --chart-5: var(--color-blue-800);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
@@ -355,7 +355,7 @@ Override any of them after importing the library styles:
 
 ## Radius
 
-Change the single `--radius` variable to reshape every component consistently. The whole radius scale is derived from it multiplicatively, so `rounded-sm` through `rounded-4xl` all follow along:
+Every radius in the scale is a multiple of `--radius`, so one change reshapes every component:
 
 ```css
 --radius-sm: calc(var(--radius) * 0.6);
@@ -377,7 +377,7 @@ Set it to `0` for square corners, or larger for a rounder look:
 
 ## Fonts
 
-Set `--font-sans` to change the font. It is Tailwind's default font token, so every component follows it:
+Set Tailwind's `--font-sans` token to change the font of every component:
 
 ```css
 :root {
@@ -385,7 +385,7 @@ Set `--font-sans` to change the font. It is Tailwind's default font token, so ev
 }
 ```
 
-There is no separate heading token, but adding one yourself is a few lines: define it, apply it to headings, and extend any component titles you want it on, like the card title (see [Restyling components](#restyling-components)):
+For a heading font, define a token, apply it to headings, and add it to titles like `card-title`:
 
 ```css label="app/globals.css"
 :root {
@@ -405,7 +405,7 @@ There is no separate heading token, but adding one yourself is a few lines: defi
 
 ## Adding new tokens
 
-To add new tokens, define the variables on `:root` and `.dark`, then register them with `@theme inline` to get the matching Tailwind utilities:
+To add tokens, define them on `:root` and `.dark`, then register them with `@theme inline` for utilities:
 
 ```css label="app/globals.css"
 :root {
@@ -430,7 +430,7 @@ To add new tokens, define the variables on `:root` and `.dark`, then register th
 
 ## Utility classes
 
-Components are utility classes, so one-off changes are just more Tailwind classes on the element. Later classes win:
+For a one-off change, add Tailwind utilities to the element. They override the component's styles:
 
 ```html preview preset=sm
 <button class="btn">Default</button>
@@ -450,7 +450,7 @@ Combine them freely for one-off designs:
 
 ## Restyling components
 
-To change a component everywhere, redefine its utility in your CSS after importing the library. Your styles are appended to the component's own, so they win by source order while utility classes in your markup still take precedence:
+To change a component everywhere, redefine its utility after importing the library. Your rules override the component's own, while utilities in your markup still take precedence over both:
 
 ```css label="app/globals.css"
 @import "tailwindcss";
@@ -461,7 +461,7 @@ To change a component everywhere, redefine its utility in your CSS after importi
 }
 ```
 
-This is how the styles in the demo at the top of this page are built, and how shadcn/ui's own alternative styles restyle the same components. For example, card footers as a separated strip:
+Card footers restyled as a separated strip, as in the demo at the top of this page:
 
 ```css
 @utility card {
@@ -473,7 +473,7 @@ This is how the styles in the demo at the top of this page are built, and how sh
 }
 ```
 
-You can also create new component variants. Define the color as a theme variable pair first, like the `warning` color from [Adding new tokens](#adding-new-tokens), then build the variant on it:
+For a new variant, define its color as a token pair, like [`warning`](#adding-new-tokens), then build on it:
 
 ```css
 @utility btn-warning {
