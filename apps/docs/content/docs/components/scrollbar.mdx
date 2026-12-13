@@ -3,7 +3,7 @@ title: Custom Scrollbar
 description: Beautiful, modern custom scrollbar utility for Tailwind CSS. Use it to style or hide the scrollbar of any element, like a sidebar. Easily customizable.
 ---
 
-Use the scrollbar utility to restyle or hide the native scrollbar of any scrollable element, like a sidebar, a code block, or a chat feed. For fading the edges of a scroller, use the [scroll fade](/components/scroll-fade) utility.
+A utility that restyles or hides the native scrollbar of a scrolling element.
 
 ```html preview preset=base
 <div
@@ -30,13 +30,13 @@ Use the scrollbar utility to restyle or hide the native scrollbar of any scrolla
 
 ## Usage
 
-Add the `scrollbar` class to an element that scrolls and its scrollbars are styled, vertical and horizontal alike. Add `scrollbar-sm` for a thinner thumb in tighter spaces.
+Add `scrollbar` to a scrolling element to style its vertical and horizontal scrollbars.
 
-| Class            | Description                                               |
-| ---------------- | --------------------------------------------------------- |
-| `scrollbar`      | Add to a scrollable element to style its scrollbar        |
-| `scrollbar-sm`   | Add to `scrollbar` for a thinner variant                  |
-| `scrollbar-none` | Add to hide the scrollbar while the element still scrolls |
+| Class            | Description                                                 |
+| ---------------- | ----------------------------------------------------------- |
+| `scrollbar`      | Add to a scrollable element to style its scrollbar          |
+| `scrollbar-sm`   | Add to `scrollbar` for a thinner scrollbar                  |
+| `scrollbar-none` | Add to hide the scrollbar while the element keeps scrolling |
 
 ```html
 <div class="scrollbar h-48 overflow-y-auto">Long content</div>
@@ -46,7 +46,7 @@ Add the `scrollbar` class to an element that scrolls and its scrollbars are styl
 
 ### Small scrollbar
 
-The small variant suits panels and popups where the default width feels heavy.
+Add `scrollbar-sm` to `scrollbar` for a thinner scrollbar in panels and popups.
 
 ```html preview preset=base
 <div
@@ -73,7 +73,7 @@ The small variant suits panels and popups where the default width feels heavy.
 
 ### Hide the scrollbar
 
-Add `scrollbar-none` to hide the scrollbar while the element keeps scrolling, like a row of chips that scrolls sideways.
+Add `scrollbar-none` to hide the scrollbar while the element keeps scrolling.
 
 ```html preview preset=base
 <div class="scrollbar-none flex w-full max-w-sm gap-2 overflow-x-auto">
@@ -94,7 +94,7 @@ Add `scrollbar-none` to hide the scrollbar while the element keeps scrolling, li
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="scrollbar-rtl-demo" dir="rtl">
@@ -222,14 +222,14 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ## CSS variables
 
-Override the variables per element with an arbitrary property, or for the whole app with a CSS rule.
+Override the variables per element with an arbitrary property, or app-wide in a `.scrollbar` rule.
 
-| Variable             | Default                                     | Description         |
-| -------------------- | ------------------------------------------- | ------------------- |
-| `--scrollbar-track`  | `transparent`                               | Track color         |
-| `--scrollbar-thumb`  | `var(--border)`                             | Thumb color         |
-| `--scrollbar-width`  | `0.625rem` (`0.375rem` with `scrollbar-sm`) | Scrollbar thickness |
-| `--scrollbar-radius` | `9999px`                                    | Thumb corner radius |
+| Variable             | Default                                     | Description                   |
+| -------------------- | ------------------------------------------- | ----------------------------- |
+| `--scrollbar-track`  | `transparent`                               | Track color                   |
+| `--scrollbar-thumb`  | `var(--border)`                             | Thumb color                   |
+| `--scrollbar-width`  | `0.625rem` (`0.375rem` with `scrollbar-sm`) | Scrollbar thickness in Safari |
+| `--scrollbar-radius` | `9999px`                                    | Thumb corner radius in Safari |
 
 ```html
 <div class="scrollbar [--scrollbar-thumb:var(--primary)] h-48 overflow-y-auto">
