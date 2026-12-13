@@ -3,7 +3,7 @@ title: Brand
 description: Beautiful, modern brand component for Tailwind CSS. Use it to show your logo and product name, like in a sidebar, a navbar, or a footer. Easily customizable.
 ---
 
-Use the brand component to show your logo and product name, like in a sidebar header, a navbar, or a footer. For a person's picture instead, use an [avatar](/components/avatar).
+A row with your logo and product name, usually linking home.
 
 ```html preview preset=sm
 <a href="#" class="brand">
@@ -16,7 +16,7 @@ Use the brand component to show your logo and product name, like in a sidebar he
 
 ## Usage
 
-Add the `brand` class to the link pointing home. Inside it, put the logo in a `brand-logo` box and the name in a `brand-name` span. The box takes a letter, an inline svg, or an `<img>`. Leave the image's `alt` empty when the name shows beside it, so screen readers do not [read it twice](https://www.w3.org/WAI/tutorials/images/functional/).
+Add the `brand` class to the link home, with the logo in a `brand-logo` box and the name in a `brand-name`. Leave the image's `alt` empty when the name shows beside it, so screen readers do not [read it twice](https://www.w3.org/WAI/tutorials/images/functional/).
 
 | Class            | Description                                                        |
 | ---------------- | ------------------------------------------------------------------ |
@@ -40,7 +40,7 @@ Add the `brand` class to the link pointing home. Inside it, put the logo in a `b
 
 ### Logo marks
 
-The box takes a letter or an inline svg. Give it `bg-transparent` when the svg is the whole mark.
+Put a letter or an inline svg in `brand-logo`. Add `bg-transparent` when the svg is the whole mark.
 
 ```html preview preset=sm
 <div class="flex flex-wrap items-center justify-center gap-8">
@@ -76,7 +76,7 @@ The box takes a letter or an inline svg. Give it `bg-transparent` when the svg i
 
 ### Image logo
 
-An `<img>` shows as it is, without the box. For dark mode, flip a monochrome mark with `dark:invert`, or pair a `dark:hidden` image with a `hidden dark:block` one.
+An `<img>` in `brand-logo` shows without the box. For dark mode, add `dark:invert` to a monochrome mark, or pair a `dark:hidden` image with a second image marked `hidden dark:block`.
 
 ```html preview preset=sm
 <a href="#" class="brand">
@@ -105,7 +105,7 @@ Pair `brand-logo-lg` with a `brand-text` stack to add a `brand-subtitle` under t
 
 ### Logo only
 
-Leave the name out of view but keep it in an `sr-only` span, so the link keeps its [accessible name](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html).
+Put the name in an `sr-only` span instead of `brand-name` so the link keeps its [accessible name](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html).
 
 ```html preview preset=sm
 <a href="#" class="brand">
@@ -118,7 +118,7 @@ Leave the name out of view but keep it in an `sr-only` span, so the link keeps i
 
 ### Brand in a sidebar
 
-In a [sidebar](/components/sidebar), make the brand a `sidebar-menu-button` holding the logo and name. The button is the row, so leave the `brand` class off.
+In a [sidebar](/components/sidebar), put the logo and name in a `sidebar-menu-button` instead of a `brand`.
 
 ```html preview
 <aside class="sidebar-static">
@@ -157,7 +157,7 @@ In a [sidebar](/components/sidebar), make the brand a `sidebar-menu-button` hold
 </aside>
 ```
 
-For a taller row with a subtitle, pair `sidebar-menu-button-lg` with `brand-logo-lg` and a `brand-text` stack.
+For a taller row with a subtitle, pair `sidebar-menu-button-lg` with `brand-logo-lg` and `brand-text`.
 
 ```html preview
 <aside class="sidebar-static">
@@ -201,7 +201,7 @@ For a taller row with a subtitle, pair `sidebar-menu-button-lg` with `brand-logo
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="brand-rtl-demo" dir="rtl" class="flex flex-wrap items-center justify-center gap-8">
