@@ -123,6 +123,53 @@ test("the action button runs its callback and dismisses", async ({ page }) => {
   await expect(toasts(page)).toHaveCount(0);
 });
 
+const focusedToast = (page: Page) =>
+  page.evaluate(() => document.activeElement?.closest(".toast")?.querySelector(".toast-title")?.textContent ?? document.activeElement?.id);
+
+test("closing a toast from the keyboard moves focus to a neighbour, then back", async ({ page }) => {
+  await page.evaluate(() => {
+    document.body.innerHTML = '<button id="start">Start</button>';
+    for (const title of ["One", "Two", "Three"]) (window as any).sp.toast(title, { duration: 0 });
+  });
+  await page.focus("#start");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  expect(await focusedToast(page)).toBe("Two");
+  await page.keyboard.press("Enter");
+  expect(await focusedToast(page)).toBe("One");
+  await page.keyboard.press("Enter");
+  expect(await focusedToast(page)).toBe("Three");
+  await page.keyboard.press("Enter");
+  expect(await focusedToast(page)).toBe("start");
+  await expect(toasts(page)).toHaveCount(0);
+});
+
+test("focus entering the toasts from nowhere has nothing to return to", async ({ page }) => {
+  await page.evaluate(() => {
+    document.body.innerHTML = '<button id="start">Start</button>';
+    (window as any).sp.toast("One", { duration: 0 });
+  });
+  await page.focus("#start");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement).blur();
+    document.querySelector<HTMLElement>(".toast-close")!.focus({ focusVisible: true } as FocusOptions);
+  });
+  await page.keyboard.press("Enter");
+  expect(await page.evaluate(() => document.activeElement?.id)).not.toBe("start");
+});
+
+test("closing a toast with the mouse leaves focus alone", async ({ page }) => {
+  await page.evaluate(() => {
+    (window as any).sp.toast("One", { duration: 0 });
+    (window as any).sp.toast("Two", { duration: 0 });
+  });
+  await page.locator(".toast-close").first().click();
+  await expect(toasts(page)).toHaveCount(1);
+  expect(await page.evaluate(() => !!document.activeElement?.closest(".toast"))).toBe(false);
+});
+
 test("renders the icon, content, action and close button in one row", async ({ page }) => {
   await page.evaluate(() =>
     (window as any).sp.toast.success("Saved", {

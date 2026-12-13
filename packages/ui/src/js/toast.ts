@@ -55,12 +55,15 @@ interface ToastEntry {
   position: string;
 }
 
+interface ToastContainer {
+  element: HTMLElement;
+  toasts: ToastEntry[];
+  returnFocus: HTMLElement | null;
+}
+
 let toastCounter = 0;
 
-const containers = new Map<
-  string,
-  { element: HTMLElement; toasts: ToastEntry[] }
->();
+const containers = new Map<string, ToastContainer>();
 const byId = new Map<string, ToastEntry>();
 
 // Toasts are not component instances, so they dispatch their lifecycle events
@@ -103,11 +106,23 @@ function getContainer(position: string) {
   container.addEventListener("pointerleave", resumeAll);
   container.addEventListener("focusin", pauseAll);
   container.addEventListener("focusout", resumeAll);
+  container.addEventListener("focusin", (e) => {
+    const from = e.relatedTarget;
+    if (from instanceof Node && container.contains(from)) return;
+    containers.get(position)!.returnFocus = from instanceof HTMLElement ? from : null;
+  });
 
-  entry = { element: container, toasts: [] };
+  entry = { element: container, toasts: [], returnFocus: null };
   containers.set(position, entry);
 
   return entry;
+}
+
+function moveFocus(container: ToastContainer, index: number) {
+  const rest = [...container.toasts.slice(index), ...container.toasts.slice(0, index).reverse()];
+  const next = rest.map((t) => t.element.querySelector<HTMLElement>("button")).find(Boolean);
+  const target = next ?? (container.returnFocus?.isConnected ? container.returnFocus : null);
+  target?.focus();
 }
 
 // Recalculate the stacking variables for all toasts in a container. CSS
@@ -277,6 +292,11 @@ export async function dismiss(id?: string) {
   const idx = container.toasts.indexOf(entry);
   if (idx !== -1) container.toasts.splice(idx, 1);
   byId.delete(id);
+
+  const active = document.activeElement;
+  if (active && entry.element.contains(active) && active.matches(":focus-visible")) {
+    moveFocus(container, idx);
+  }
 
   if (container.toasts.length > 0) {
     updateOffsets(entry.position);
