@@ -3,7 +3,7 @@ title: Chat Bubble
 description: Beautiful, modern chat bubble component for Tailwind CSS. Use it to show chat messages, like in a messaging app or an AI assistant. Easily customizable.
 ---
 
-Use the bubble component to draw one speech balloon of a chat, like in a messaging app or an AI assistant. Place bubbles inside [message](/components/message) rows to build the conversation.
+A speech balloon for one chat message, placed in [message](/components/message) rows to build a conversation.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -44,21 +44,21 @@ Use the bubble component to draw one speech balloon of a chat, like in a messagi
 
 ## Usage
 
-Add the `bubble` class to a container with a `bubble-content` element holding the text. Add `bubble-end` to align a balloon to your own side, and a variant class like `bubble-muted` for the other voice.
+Add the `bubble` class to a container with a `bubble-content` element holding the text.
 
 | Class                    | Description                                          |
 | ------------------------ | ---------------------------------------------------- |
-| `bubble`                 | Add to the container for one balloon                 |
-| `bubble-end`             | Add to `bubble` to align it to your side             |
+| `bubble`                 | Add to the container for one message                 |
+| `bubble-end`             | Add to `bubble` to align it to the end               |
 | `bubble-secondary`       | Add to `bubble` for the secondary color              |
 | `bubble-muted`           | Add to `bubble` for a low-emphasis color             |
 | `bubble-tinted`          | Add to `bubble` for a soft tint of the primary color |
-| `bubble-outline`         | Add to `bubble` for a bordered balloon               |
+| `bubble-outline`         | Add to `bubble` for a bordered bubble                |
 | `bubble-ghost`           | Add to `bubble` for frameless full-width content     |
 | `bubble-destructive`     | Add to `bubble` for errors                           |
-| `bubble-group`           | Add to a wrapper stacking consecutive balloons       |
+| `bubble-group`           | Add to a wrapper around consecutive bubbles          |
 | `bubble-content`         | Add to the element holding the text                  |
-| `bubble-reactions`       | Add to the reaction pill pinned to the corner        |
+| `bubble-reactions`       | Add to a reaction pill pinned to the bottom corner   |
 | `bubble-reactions-top`   | Add to `bubble-reactions` to pin it to the top       |
 | `bubble-reactions-start` | Add to `bubble-reactions` to pin it to the start     |
 
@@ -72,7 +72,7 @@ Add the `bubble` class to a container with a `bubble-content` element holding th
 
 ### Bubble variants
 
-Variant classes color the balloon. `bubble-ghost` drops the frame for full-width assistant text.
+Add a variant class to `bubble` to color it. `bubble-ghost` drops the frame for full-width assistant text.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -128,7 +128,7 @@ Variant classes color the balloon. `bubble-ghost` drops the frame for full-width
 
 ### Bubble alignment
 
-Balloons align to the start, and `bubble-end` moves one to your side.
+Bubbles align to the start. Add `bubble-end` to move one to the end, for your own messages.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -147,7 +147,7 @@ Balloons align to the start, and `bubble-end` moves one to your side.
 
 ### Bubble group
 
-Wrap consecutive balloons from the same voice in `bubble-group`.
+Wrap consecutive bubbles from the same sender in `bubble-group` to stack them closely.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -179,7 +179,7 @@ Wrap consecutive balloons from the same voice in `bubble-group`.
 
 ### Links and buttons
 
-Put `bubble-content` on a `button` or link to make the whole balloon interactive.
+Add `bubble-content` to a `<button>` or `<a>` to make the whole bubble clickable.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -202,7 +202,7 @@ Put `bubble-content` on a `button` or link to make the whole balloon interactive
 
 ### Bubble reactions
 
-`bubble-reactions` pins a pill to the balloon's corner. Move it with `bubble-reactions-top` or `bubble-reactions-start`.
+Add `bubble-reactions-top` or `bubble-reactions-start` to move the reaction pill to another corner.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -243,7 +243,7 @@ Put `bubble-content` on a `button` or link to make the whole balloon interactive
 
 ### Show more
 
-Compose a [collapsible](/components/collapsible) inside `bubble-content` to fold long messages.
+Put a [collapsible](/components/collapsible) inside `bubble-content` to fold a long message.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -286,7 +286,7 @@ Compose a [collapsible](/components/collapsible) inside `bubble-content` to fold
 
 ### Bubble with a tooltip
 
-A [tooltip](/components/tooltip) on a reaction button explains it on hover.
+Attach a [tooltip](/components/tooltip) to a button in `bubble-reactions` to explain it on hover.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -310,7 +310,7 @@ A [tooltip](/components/tooltip) on a reaction button explains it on hover.
 
 ### Bubble with a popover
 
-A [popover](/components/popover) on a reaction button carries details that don't fit in the balloon.
+Attach a [popover](/components/popover) to a button in `bubble-reactions` for details that don't fit in the bubble.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -339,7 +339,7 @@ A [popover](/components/popover) on a reaction button carries details that don't
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="bubble-rtl-demo" dir="rtl" class="flex w-full max-w-sm flex-col gap-6">
