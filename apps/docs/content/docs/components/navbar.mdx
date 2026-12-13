@@ -3,7 +3,7 @@ title: Navbar
 description: Beautiful, modern navbar component for Tailwind CSS. Use it to add site navigation, like a sticky header, a mega menu or a responsive menu. Easily customizable.
 ---
 
-Use the navbar component to put your brand, links and actions across the top of a page, like a site header with a mega menu or the header of a dashboard. For a vertical menu, use a [sidebar](/components/sidebar).
+A navigation bar across the top of a page, with your brand, links and actions.
 
 ```html preview preset=navbar
 <header class="navbar">
@@ -137,35 +137,33 @@ Use the navbar component to put your brand, links and actions across the top of 
 
 ## Usage
 
-Add the `navbar` class to a `<header>` element and fill it with what your site needs: your logo in a [brand](/components/brand), the links in a `navbar-nav`, each with `navbar-link` and `active` on the current page, and the buttons in a `navbar-actions` group. Wrap any logo in a brand, whether an image or your own svg, so the drawer can show it at the top.
+Add the `navbar` class to a `<header>` with a [brand](/components/brand), a `navbar-nav` of `navbar-link` elements, and a `navbar-actions` group. The bar has no border of its own, so add `border-b` for one.
 
-For a dropdown or a mega menu, put a `navbar-content` panel right after a `navbar-link` button and point it at the button with `data-sp-toggle`. Fill it with `navbar-link` rows and add a `navbar-link-description` inside a row for a line under its title. For a mega menu, lay the rows out in columns with a `grid` inside the panel, and start a column with a `navbar-label` to name it. Add a `navbar-feature` column for an announcement or a featured story, with a `navbar-feature-title` and a `navbar-feature-description` inside.
+For a dropdown, put a `navbar-content` panel after a `navbar-link` button and point it at the button with `data-sp-toggle`. Lay out a mega menu with a `grid` of columns inside the panel.
 
-To fold the menu away on small screens, wrap the `navbar-nav` and the actions in a `navbar-collapse`, and point that at an empty `navbar-toggle` button with an `aria-label`. Below the `md` breakpoint, or your own [`--breakpoint-navbar`](#css-variables), the wrapper becomes a drawer in the style of the [sidebar](/components/sidebar), with each panel as a sub-menu that shows only the link titles. Leave the `navbar-collapse` out to keep the menu in the bar on every screen size, scrolling sideways when it runs out of room.
+To fold the menu into a [sidebar](/components/sidebar)-style drawer below the [`navbar` breakpoint](#css-variables), wrap the links and actions in a `navbar-collapse` and point it at a `navbar-toggle` button with `data-sp-toggle`.
 
-The bar has no border of its own. Add `border-b` for one. On a sticky bar, including a sticky overlay, it fades in once the page scrolls.
-
-| Class                        | Description                                                                                   |
-| ---------------------------- | --------------------------------------------------------------------------------------------- |
-| `navbar`                     | Add to the `<header>` element                                                                 |
-| `navbar-sticky`              | Add to `navbar` to keep it in view. It gets `scrolled` once content passes under it           |
-| `navbar-overlay`             | Add to `navbar` to lay it see-through over a hero, with `navbar-sticky` to keep it in view    |
-| `navbar-start`               | Add to `navbar` to place the menu after the brand, the default, for example at a breakpoint   |
-| `navbar-center`              | Add to `navbar` to center the menu on the bar, with any extra buttons inside `navbar-actions` |
-| `navbar-end`                 | Add to `navbar` to move the menu next to the buttons at the end                               |
-| `navbar-sm`                  | Add to `navbar` for a shorter bar with smaller links                                          |
-| `navbar-nav`                 | Add to the `<nav>` element holding the links                                                  |
-| `navbar-nav-line`            | Add to `navbar-nav` for muted links and a line under the current one                          |
-| `navbar-link`                | Add to each link or button, with `active` on the current page                                 |
-| `navbar-link-description`    | Add to a `<span>` inside a panel link for a line under its title                              |
-| `navbar-content`             | Add to the panel, which carries `data-sp-toggle`                                              |
-| `navbar-label`               | Add to the heading of a column in a panel                                                     |
-| `navbar-feature`             | Add to a column in a panel for featured content, which the drawer leaves out                  |
-| `navbar-feature-title`       | Add to the title in a `navbar-feature`                                                        |
-| `navbar-feature-description` | Add to a line of supporting text in a `navbar-feature`                                        |
-| `navbar-collapse`            | Add to a wrapper around the links and the actions that folds on small screens                 |
-| `navbar-toggle`              | Add to the empty button that opens the drawer                                                 |
-| `navbar-actions`             | Add to the group of buttons at the end of the bar                                             |
+| Class                        | Description                                                              |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `navbar`                     | Add to the `<header>` element                                            |
+| `navbar-sticky`              | Add to `navbar` to keep it at the top as the page scrolls                |
+| `navbar-overlay`             | Add to `navbar` to lay it transparent over a hero                        |
+| `navbar-start`               | Add to `navbar` to restore the default menu position after the brand     |
+| `navbar-center`              | Add to `navbar` to center the menu, with all buttons in `navbar-actions` |
+| `navbar-end`                 | Add to `navbar` to move the menu to the end, next to the actions         |
+| `navbar-sm`                  | Add to `navbar` for a shorter bar with smaller links                     |
+| `navbar-nav`                 | Add to the `<nav>` element holding the links                             |
+| `navbar-nav-line`            | Add to `navbar-nav` for muted links and a line under the current one     |
+| `navbar-link`                | Add to each link or button, with `active` on the current page            |
+| `navbar-link-description`    | Add to a `<span>` in a panel link for a line under its title             |
+| `navbar-content`             | Add to a dropdown panel, which carries `data-sp-toggle`                  |
+| `navbar-label`               | Add to the heading of a column in a panel                                |
+| `navbar-feature`             | Add to a panel column for featured content, hidden in the drawer         |
+| `navbar-feature-title`       | Add to the title in a `navbar-feature`                                   |
+| `navbar-feature-description` | Add to a line of supporting text in a `navbar-feature`                   |
+| `navbar-collapse`            | Add to the wrapper that folds the links and actions into a drawer        |
+| `navbar-toggle`              | Add to the empty button that opens the drawer                            |
+| `navbar-actions`             | Add to the group of buttons at the end of the bar                        |
 
 ```html
 <header class="navbar">
@@ -198,7 +196,7 @@ The bar has no border of its own. Add `border-b` for one. On a sticky bar, inclu
 
 ### App navbar
 
-Give each icon button a hidden `sr-only` label to name it. With the actions after the `navbar-collapse`, they stay in the bar on small screens too.
+Put the actions after the `navbar-collapse` to keep them in the bar on small screens.
 
 ```html preview preset=navbar
 <header class="navbar border-b">
@@ -245,7 +243,7 @@ Give each icon button a hidden `sr-only` label to name it. With the actions afte
 
 ### App navbar with actions in the drawer
 
-Put the actions inside the `navbar-collapse` to move them into the drawer on small screens. There each icon button shows its `sr-only` label beside the icon as a row, and the avatar becomes a user row.
+Put the actions inside the `navbar-collapse` to move them into the drawer on small screens. In the drawer, icon buttons become rows that show their `sr-only` label, and an avatar button becomes a user row.
 
 ```html preview preset=navbar
 <header class="navbar border-b">
@@ -292,7 +290,7 @@ Put the actions inside the `navbar-collapse` to move them into the drawer on sma
 
 ### Navbar alignment
 
-By default the menu follows the brand and the buttons sit at the end. Add `navbar-center` to the bar to center the menu on it, whatever the width of the brand and the buttons, or `navbar-end` to move it next to the buttons. Prefix them with a breakpoint to change the layout from a screen size, like `navbar-end xl:navbar-center`, and use `navbar-start` to go back to the default.
+Add `navbar-center` or `navbar-end` to the bar to move the menu. Prefix either one with a breakpoint, like `xl:navbar-center`, to change the alignment only from that screen width and up.
 
 ```html preview preset=navbar
 <div class="flex flex-col gap-4">
@@ -361,7 +359,7 @@ By default the menu follows the brand and the buttons sit at the end. Add `navba
 
 ### Navbar with dropdown
 
-Put a `navbar-content` panel right after its `navbar-link` button. Use a single column for a dropdown, or a `grid` of columns for a mega menu, with `navbar-label` headings and `navbar-link-description` lines as needed.
+Lay out a panel's links in a `grid` of columns. Add `navbar-label` headings to the columns for a mega menu, and `navbar-link-description` for a line of supporting text under a link's title.
 
 ```html preview preset=navbar
 <header class="navbar">
@@ -458,7 +456,7 @@ Put a `navbar-content` panel right after its `navbar-link` button. Use a single 
 
 ### Mega menu with a feature
 
-Add a `navbar-feature` column beside the links for an announcement or a featured story. The drawer on small screens leaves it out.
+Add a `navbar-feature` column beside the links for an announcement or a featured story.
 
 ```html preview preset=navbar
 <header class="navbar">
@@ -539,7 +537,7 @@ Add a `navbar-feature` column beside the links for an announcement or a featured
 
 ### Sticky navbar
 
-Add `navbar-sticky` to keep the bar in view as the page scrolls. A `border-b` on a sticky bar fades in once content scrolls under it.
+Add `navbar-sticky` to keep the bar at the top of the page. Once content scrolls under it, the bar gets a `scrolled` class for your own styles, and any `border-b` on it fades in.
 
 ```html preview preset=navbar-scroll
 <header class="navbar navbar-sticky border-b">
@@ -601,7 +599,7 @@ Add `navbar-sticky` to keep the bar in view as the page scrolls. A `border-b` on
 
 ### Transparent navbar
 
-Add `navbar-overlay` to lay the bar see-through over a hero, and `navbar-sticky` too to keep it in view. It turns solid once content scrolls under it, and a `border-b` fades in with it. Over a dark image on a light page, add `dark` to the bar. Its links and buttons then switch to the dark theme while it sits on the image, and its panels and the drawer keep the theme of the page. Leave out `navbar-sticky` to let the bar scroll away with the hero.
+Add `navbar-overlay` to lay the bar over a hero, and `navbar-sticky` to turn it solid once content scrolls under it. Over a dark image, add `dark`, which applies to the bar alone until it turns solid.
 
 ```html preview preset=navbar-scroll
 <style>
@@ -696,7 +694,7 @@ Add `navbar-overlay` to lay the bar see-through over a hero, and `navbar-sticky`
 
 ### Navbar underline
 
-Add `navbar-nav-line` to the `navbar-nav` for muted links without a fill and a line under the current one. Add `border-b` to the bar for a track under the line, and give any wrapper between the bar and the menu `h-full` so the line reaches the bottom edge.
+Add `navbar-nav-line` to the `navbar-nav` for muted links with a line under the current one. Add `border-b` to the bar for the line to sit on, and `h-full` to any wrapper around the menu.
 
 ```html preview preset=navbar
 <header class="navbar border-b">
@@ -741,7 +739,7 @@ Add `navbar-nav-line` to the `navbar-nav` for muted links without a fill and a l
 
 ### Scrolling navbar
 
-Leave out the `navbar-collapse` and the menu stays in the bar on small screens, where it scrolls sideways with faded edges. Its panels then open across the full width under the bar.
+Leave out the `navbar-collapse` to keep the menu in the bar on small screens, where it scrolls sideways with faded edges. Its panels then open across the full width under the bar.
 
 ```html preview preset=navbar
 <header>
@@ -840,7 +838,7 @@ Leave out the `navbar-collapse` and the menu stays in the bar on small screens, 
 
 ### Navbar icons and badges
 
-Put an icon with `icon-start` before the text and a [badge](/components/badge) after it.
+Add an icon with `icon-start` before a link's text and a [badge](/components/badge) after it.
 
 ```html preview preset=navbar
 <header class="navbar">
@@ -875,7 +873,7 @@ Put an icon with `icon-start` before the text and a [badge](/components/badge) a
 
 ### Navbar with logo
 
-Put your [brand](/components/brand) first, as a wordmark, an image logo, a colored mark, a name with a subtitle or a logo on its own.
+Put your [brand](/components/brand) first, as a wordmark, an image logo, a colored mark or a logo on its own. On small screens, the drawer shows a copy of the brand in its header next to the close button.
 
 ```html preview preset=navbar
 <div class="flex flex-col gap-4">
@@ -985,7 +983,7 @@ Put your [brand](/components/brand) first, as a wordmark, an image logo, a color
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=navbar dir=rtl
 <div id="navbar-rtl-demo" dir="rtl" class="flex flex-1 flex-col">
@@ -1154,7 +1152,7 @@ The menu folds below the `navbar` breakpoint, `md` by default. Move it with `--b
 
 ## Options
 
-Set each option with its own `data-sp-*` attribute on the `navbar-content` panel. The `navbar-collapse` takes `data-sp-toggle` the same way.
+Set each option with its own `data-sp-*` attribute on the `navbar-content` panel. The `navbar-collapse` drawer takes `data-sp-toggle` too, set to the selector of its `navbar-toggle` button.
 
 | Attribute              | Values                | Default                                                         |
 | ---------------------- | --------------------- | --------------------------------------------------------------- |
@@ -1169,13 +1167,13 @@ Set each option with its own `data-sp-*` attribute on the `navbar-content` panel
 <div class="navbar-content" data-sp-toggle="#products" data-sp-placement="bottom"></div>
 ```
 
-In `hover` mode a panel opens while the pointer rests on its button and closes once the pointer leaves. A click on the button pins it open until you press elsewhere. Touch and the keyboard open it like `click` mode.
+In `hover` mode a panel opens while the pointer rests on its button and closes once it leaves. A click pins it open until you click outside it. Touch and the keyboard open it like `click` mode.
 
 ## JavaScript
 
 ### Events
 
-Lifecycle events fire on a panel and on the drawer. They bubble, so the panels inside the drawer reach a listener on the drawer too. Check `e.target` to handle only the drawer. The `before*` events are cancelable.
+Lifecycle events fire on each panel and on the drawer, and they bubble. Panels sit inside the drawer, so check `e.target` to handle only the drawer. The `before*` events are cancelable.
 
 | Event           | When                        |
 | --------------- | --------------------------- |
@@ -1197,7 +1195,7 @@ menu.addEventListener("sp-shown", (e) => {
 
 ### Methods
 
-Get a panel with `sp.navbarContent(el)` and the drawer with `sp.navbarCollapse(el)`, then call their methods:
+Get a panel with `sp.navbarContent(el)` and the drawer with `sp.navbarCollapse(el)`:
 
 | Method     | Description                   |
 | ---------- | ----------------------------- |
