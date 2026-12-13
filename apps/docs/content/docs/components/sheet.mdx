@@ -3,7 +3,7 @@ title: Offcanvas Sheet
 description: Beautiful, modern offcanvas sheet component for Tailwind CSS. Use it to slide a side panel in from the edge, like an edit form or a menu. Easily customizable.
 ---
 
-Use the sheet component to slide a modal panel in from a screen edge, like an edit form, a filter panel, a cart, or a mobile menu. For a centered window, reach for the [dialog](/components/dialog), and for a touch panel with drag to dismiss, the [drawer](/components/drawer).
+A modal side panel that slides in from a screen edge, unlike the centered [dialog](/components/dialog).
 
 ```html preview preset=lg open=.sheet
 <button id="sheet-1-trigger" class="btn btn-outline">Open</button>
@@ -45,18 +45,20 @@ Use the sheet component to slide a modal panel in from a screen edge, like an ed
 
 ## Usage
 
-Add the `sheet` class to a `<dialog>` element. Give your trigger an `id`, then point the sheet at it with `data-sp-toggle`. The trigger can be any element. Close the sheet with `data-sp-dismiss` on a button, a backdrop click, or the Escape key.
+Put a `sheet-panel` in a `<dialog class="sheet">` and point it at a trigger with `data-sp-toggle`.
 
-| Class                                                | Description                                                                                         |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `sheet`                                              | Add to the `<dialog>` element, which fills the viewport and dims the page                           |
-| `sheet-start` `sheet-end` `sheet-top` `sheet-bottom` | Add to `sheet` to pick the edge, end by default. `sheet-left` and `sheet-right` pin a physical edge |
-| `sheet-panel`                                        | Add to the child element that is the visible panel                                                  |
-| `sheet-header`                                       | Add to the block holding the title and description                                                  |
-| `sheet-title`                                        | Add to a heading element to create the sheet title                                                  |
-| `sheet-description`                                  | Add to a paragraph to create the supporting description                                             |
-| `sheet-content`                                      | Add to the body section between header and footer                                                   |
-| `sheet-footer`                                       | Add to the action block stuck to the bottom of the panel                                            |
+| Class                                                | Description                                                               |
+| ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| `sheet`                                              | Add to the `<dialog>` element, which fills the viewport and dims the page |
+| `sheet-start` `sheet-end` `sheet-top` `sheet-bottom` | Add to `sheet` to pick the edge it slides in from, `sheet-end` by default |
+| `sheet-left` `sheet-right`                           | Add to `sheet` to pin a physical edge in any text direction               |
+| `sheet-panel`                                        | Add to the child element that is the visible panel                        |
+| `sheet-header`                                       | Add to the block holding the title and description                        |
+| `sheet-title`                                        | Add to a heading element to create the sheet title                        |
+| `sheet-description`                                  | Add to a paragraph to create the supporting description                   |
+| `sheet-content`                                      | Add to the scrollable body between header and footer                      |
+| `sheet-footer`                                       | Add to the action block pinned to the bottom of the panel                 |
+| `shown`                                              | Add to `sheet` to show it on load                                         |
 
 ```html
 <!-- This is a button toggling the sheet -->
@@ -80,7 +82,7 @@ Add the `sheet` class to a `<dialog>` element. Give your trigger an `id`, then p
 
 ### Sheet side
 
-Pick the edge the sheet slides from with `sheet-start`, `sheet-end`, `sheet-top`, or `sheet-bottom`. Start and end follow the text direction, and `sheet-left` or `sheet-right` pin a physical edge.
+Add `sheet-start`, `sheet-end`, `sheet-top`, or `sheet-bottom` to pick the edge the sheet slides in from. Start and end follow the text direction, and `sheet-left` or `sheet-right` pin a physical edge.
 
 ```html preview preset=lg
 <!-- Start -->
@@ -146,7 +148,7 @@ Pick the edge the sheet slides from with `sheet-start`, `sheet-end`, `sheet-top`
 
 ### Mobile navigation
 
-Pair a start-side sheet with the [sidebar menu](/components/sidebar) classes for a simple mobile navigation drawer. For a full navigation layout with a desktop column, reach for the [sidebar](/components/sidebar) component instead.
+Put [sidebar menu](/components/sidebar#sidebar-menu) classes in a `sheet-start` sheet for a simple mobile menu.
 
 ```html preview preset=lg open=.sheet
 <button id="sheet-nav-trigger" class="btn btn-ghost btn-icon" aria-label="Open menu">
@@ -208,7 +210,7 @@ Pair a start-side sheet with the [sidebar menu](/components/sidebar) classes for
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=lg open=.sheet dir=rtl
 <div id="sheet-rtl-demo" dir="rtl">
@@ -269,14 +271,14 @@ Set each option with its own `data-sp-*` attribute on the `sheet` element.
 | `data-sp-static` | Boolean      | `false` |
 
 ```html
-<dialog class="sheet" data-sp-toggle="#my-trigger" data-sp-static>
+<dialog class="sheet" data-sp-toggle="#my-trigger" data-sp-static></dialog>
 ```
 
 ## JavaScript
 
 ### Events
 
-Lifecycle events fire on the sheet element and bubble, so a tooltip or menu inside the sheet reaches the same listener. Check `e.target` to handle only the sheet. The `before*` events are cancelable.
+Events fire on the sheet and bubble from tooltips or menus inside it, so check `e.target`.
 
 | Event              | When                                      |
 | ------------------ | ----------------------------------------- |
