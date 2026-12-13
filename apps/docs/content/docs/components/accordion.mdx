@@ -3,7 +3,7 @@ title: Accordion
 description: Beautiful, modern accordion component for Tailwind CSS. Use it to show and hide content sections, like an FAQ or a settings panel. Easily customizable.
 ---
 
-Use the accordion component to stack sections that expand and collapse in place, like the questions of an FAQ or the steps of a setup guide. For a single independent section, use a [collapsible](/components/collapsible).
+A stack of sections that expand and collapse in place. For a single section, use a [collapsible](/components/collapsible).
 
 ```html preview preset=base
 <div class="accordion w-full max-w-lg">
@@ -54,15 +54,15 @@ Use the accordion component to stack sections that expand and collapse in place,
 
 ## Usage
 
-Add the `accordion` class to the wrapper and compose each section from an item, a trigger, and a panel. The panel points at its trigger with `data-sp-toggle`. Opening a section closes the others.
+Wrap `accordion-item` sections in an `accordion`, give each trigger an id, and point its panel at that id with `data-sp-toggle`. Opening one section closes the others by default.
 
-| Class               | Description                                                    |
-| ------------------- | -------------------------------------------------------------- |
-| `accordion`         | Add to the wrapper, which carries the `data-sp-*` options      |
-| `accordion-item`    | Add to each section, drawing the divider to the next one       |
-| `accordion-trigger` | Add to the `<button>`, wrapped in a heading                    |
-| `accordion-panel`   | Add to the collapsing element, where `expanded` starts it open |
-| `accordion-content` | Add to the inner wrapper holding the section's content         |
+| Class               | Description                                                     |
+| ------------------- | --------------------------------------------------------------- |
+| `accordion`         | Add to the wrapper, which carries the `data-sp-*` options       |
+| `accordion-item`    | Add to each section, drawing the divider to the next one        |
+| `accordion-trigger` | Add to the `<button>`, wrapped in a heading                     |
+| `accordion-panel`   | Add to the collapsing element, with `expanded` to start it open |
+| `accordion-content` | Add to the inner wrapper holding the section's content          |
 
 ```html
 <div class="accordion">
@@ -77,7 +77,7 @@ Add the `accordion` class to the wrapper and compose each section from an item, 
 </div>
 ```
 
-You can include an icon in the trigger, most commonly a chevron as its last child, which is sized and styled for you. The trigger's `aria-expanded` follows the state, so `in-aria-expanded:rotate-180` rotates it while the section is open:
+A chevron as the trigger's last child is sized for you. Add `in-aria-expanded:rotate-180` to flip it:
 
 ```html
 <button id="section-1" class="accordion-trigger">
@@ -90,7 +90,7 @@ You can include an icon in the trigger, most commonly a chevron as its last chil
 
 ### Multiple open sections
 
-Add `data-sp-multiple` and sections open independently.
+Add `data-sp-multiple` to the accordion to let sections open independently.
 
 ```html preview preset=base
 <div class="accordion w-full max-w-lg" data-sp-multiple>
@@ -145,7 +145,7 @@ Add `data-sp-multiple` and sections open independently.
 
 ### Initially open
 
-Author the `expanded` class on a panel to start it open, and mirror `aria-expanded="true"` onto its trigger so state-driven styling, like the rotated chevron, paints correctly before JavaScript loads.
+Add `expanded` to the panel and `aria-expanded="true"` to its trigger to start the section open.
 
 ```html preview preset=base
 <div class="accordion w-full max-w-lg">
@@ -182,7 +182,7 @@ Author the `expanded` class on a panel to start it open, and mirror `aria-expand
 
 ### Accordion icons
 
-The chevron is plain markup, so swap it for another icon, move it in front of the title, or leave it out. Nothing moves on its own: `in-aria-expanded:rotate-180` on the svg is what turns it while the section is open.
+Swap the chevron for another icon, move it before the title, or leave it out.
 
 ```html preview preset=base
 <div class="accordion w-full max-w-lg">
@@ -312,7 +312,7 @@ Add `disabled` to a trigger to lock its section.
 
 ### Bordered accordion
 
-Wrap the accordion in a border and inset the items.
+Add `border` and `rounded-lg` to the accordion and `px-4` to each item.
 
 ```html preview preset=base
 <div class="accordion w-full max-w-lg rounded-lg border">
@@ -363,7 +363,7 @@ Wrap the accordion in a border and inset the items.
 
 ### Accordion in a card
 
-An accordion slots into a [card](/components/card) for a framed FAQ.
+Place an accordion in a [card](/components/card) for a framed FAQ.
 
 ```html preview preset=base
 <div class="card w-full max-w-lg">
@@ -424,7 +424,7 @@ An accordion slots into a [card](/components/card) for a framed FAQ.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="accordion-rtl-demo" class="accordion w-full max-w-lg" dir="rtl">
@@ -525,13 +525,13 @@ Set each option with its own `data-sp-*` attribute on the `accordion` element.
 | ------------------ | ------- | ------- |
 | `data-sp-multiple` | Boolean | `false` |
 
-Each `accordion-panel` points at its trigger with its own `data-sp-toggle` attribute.
+Each `accordion-panel` takes a `data-sp-toggle` selector that points at its trigger.
 
 ## JavaScript
 
 ### Events
 
-The panels are collapsibles, so their lifecycle events fire on each panel and bubble. The `before*` events are cancelable.
+Lifecycle events fire on each panel and bubble to the accordion. The `before*` events are cancelable.
 
 | Event               | When                           |
 | ------------------- | ------------------------------ |
@@ -550,7 +550,7 @@ accordion.addEventListener("sp-expand", (e) => {
 
 ### Methods
 
-Each panel is a collapsible, so drive one with `sp.collapsible(panel)`:
+Each panel is a collapsible. Get its instance with `sp.collapsible(panel)`, then call its methods:
 
 | Method       | Description                                         |
 | ------------ | --------------------------------------------------- |
@@ -559,5 +559,5 @@ Each panel is a collapsible, so drive one with `sp.collapsible(panel)`:
 | `toggle()`   | Expand if collapsed, else collapse                  |
 
 ```js
-sp.collapsible(document.querySelector("#section-1-panel")).expand();
+sp.collapsible(document.querySelector('[data-sp-toggle="#section-1"]')).expand();
 ```
