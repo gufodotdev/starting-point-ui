@@ -3,7 +3,7 @@ title: Message Scroller
 description: Beautiful, modern message scroller component for Tailwind CSS. Use it to auto scroll a chat feed, like a thread or an AI assistant. Easily customizable.
 ---
 
-Use the message scroller component as the scrolling viewport of a chat, like a messaging thread or an AI assistant, so it follows new messages and keeps the reader's place. Fill it with [message](/components/message) rows.
+A scrolling chat viewport that follows new messages and keeps the reader's place.
 
 ```html preview preset=base h=46rem
 %include examples/cards/chat.tsx%
@@ -11,7 +11,7 @@ Use the message scroller component as the scrolling viewport of a chat, like a m
 
 ## Usage
 
-Add the `message-scroller` class to a container with a height. Inside it, add a `message-scroller-viewport` element with a `message-scroller-content` element inside, and one `message-scroller-item` per message. For a jump-to-latest button, add `message-scroller-button` to a [button](/components/button) inside the container.
+Add the `message-scroller` class to a container with a fixed height. Nest a `message-scroller-viewport` and a `message-scroller-content` inside, with one `message-scroller-item` per message.
 
 | Class                           | Description                                                |
 | ------------------------------- | ---------------------------------------------------------- |
@@ -29,7 +29,7 @@ Add the `message-scroller` class to a container with a height. Inside it, add a 
       <div class="message-scroller-item">Message</div>
     </div>
   </div>
-  <button class="message-scroller-button">...</button>
+  <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">...</button>
 </div>
 ```
 
@@ -37,7 +37,7 @@ Add the `message-scroller` class to a container with a height. Inside it, add a 
 
 ### Anchoring
 
-Add `data-sp-anchor` to a turn to pin it to the top of the viewport when it arrives.
+Add `data-sp-anchor` to an item to pin it to the top of the viewport when it arrives.
 
 ```html preview preset=base h=46rem
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -142,7 +142,7 @@ anchorSync();
 
 ### Group chat
 
-Markers work as turns too: give the join event `data-sp-anchor` and the thread settles on it like any other turn.
+Any item can be an anchor, such as a [marker](/components/marker) announcing that someone joined the chat.
 
 ```html preview preset=base h=46rem
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -242,7 +242,7 @@ groupSync();
 
 ### Following new messages
 
-Add `data-sp-auto-scroll` to follow new messages as they arrive. Scrolling up releases it, and the button brings it back.
+Add `data-sp-auto-scroll` to keep the latest message in view. Scrolling up pauses this until the reader scrolls back down to the end or presses the `message-scroller-button`.
 
 ```html preview preset=base h=46rem
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -323,7 +323,7 @@ Add `data-sp-auto-scroll` to follow new messages as they arrive. Scrolling up re
     user: "Last one, does this work with assistive tech?",
     reply: [
       "The content element has role=\"log\" and aria-relevant=\"additions\" by default, so screen readers announce new messages as they stream in.",
-      "The scroll button is a real button with a label, and it's removed from the tab order when you're already at the bottom, so there are no ghost focus stops.",
+      "The scroll button is a real button with a label, and it only appears once you've scrolled away from the bottom.",
     ],
   },
 ];
@@ -402,7 +402,7 @@ streamSync();
 
 ### Opening position
 
-Set `data-sp-position` to `start`, `end`, or `last-anchor` for where the scroller opens. `last-anchor` starts at the newest turn.
+Set `data-sp-position` to `start`, `end`, or `last-anchor` to choose where the scroller opens.
 
 ```html preview preset=base h=46rem
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -487,7 +487,7 @@ document.querySelectorAll("#open-tabs .tab").forEach((tab) => {
 
 ### Load history
 
-Messages inserted at the top keep the reader's place automatically. Turn it off with `data-sp-preserve-prepend="false"`.
+Messages loaded above keep the reader's place. Opt out with `data-sp-preserve-prepend="false"`.
 
 ```html preview preset=base h=46rem
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -623,7 +623,7 @@ historyReset.addEventListener("click", () => {
 
 ### Jump to message
 
-Call `scrollToMessage` with an item's `id` to jump the viewport to it.
+Call `scrollToMessage` with an item's `id` to scroll the viewport to it.
 
 ```html preview preset=base h=46rem
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -753,7 +753,7 @@ document.querySelectorAll("#command-content [data-sp-anchor]").forEach((item) =>
 
 ### Scroll state
 
-The scroller mirrors its reachable edges onto `data-sp-scrollable` and reports changes through `sp-change`.
+Listen for `sp-change` to read which ways the reader can scroll from `e.detail.scrollable`.
 
 ```html preview preset=base h=46rem
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -822,7 +822,7 @@ document.querySelector("#state-scroller").addEventListener("sp-change", (e) => {
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="message-scroller-rtl-demo" dir="rtl" class="w-full max-w-sm">
@@ -959,25 +959,27 @@ Set each option with its own `data-sp-*` attribute on the `message-scroller` ele
 <div class="message-scroller" data-sp-auto-scroll data-sp-position="last-anchor">...</div>
 ```
 
-With `data-sp-auto-scroll` the viewport follows new messages while the reader is at the bottom. Scrolling up releases it, and returning to the bottom resumes it. `data-sp-position` picks where a thread opens. `data-sp-edge-threshold` is how close to an edge still counts as being there, `data-sp-margin` adds an offset to scroll targets, and `data-sp-peek` is how much of the previous turn stays visible above a pinned anchor. Set `data-sp-preserve-prepend="false"` to stop holding the reader's place when older messages are inserted at the top.
+In pixels, `data-sp-edge-threshold` sets how close to an edge counts as reaching it, `data-sp-margin` offsets scroll targets, and `data-sp-peek` sets how much of the previous item shows above a pinned one.
 
-Mark a turn with `data-sp-anchor` on its `message-scroller-item` to pin it to the top of the viewport when it arrives.
+Add `data-sp-anchor` to a `message-scroller-item` to pin it to the top when it arrives.
 
 ## JavaScript
 
-The scroller mirrors its reachable edges onto a `data-sp-scrollable` attribute on the container and the viewport, so CSS can react with selectors like `[data-sp-scrollable~="end"]`.
+The container and viewport carry a `data-sp-scrollable` attribute that names the edges they can still scroll toward, so CSS can style them with selectors like `[data-sp-scrollable~="end"]`.
 
 ### Events
 
-| Event       | When                                             |
-| ----------- | ------------------------------------------------ |
-| `sp-change` | The scrollable edges or visible messages changed |
+| Event       | When                                                              |
+| ----------- | ----------------------------------------------------------------- |
+| `sp-change` | The scrollable edges, current anchor, or visible messages changed |
 
 ```js
 document.querySelector(".message-scroller").addEventListener("sp-change", (e) => {
   console.log(e.detail.scrollable, e.detail.currentAnchorId, e.detail.visibleMessageIds);
 });
 ```
+
+Only items with an `id` show up in `e.detail.visibleMessageIds` and `e.detail.currentAnchorId`.
 
 ### Methods
 
@@ -989,4 +991,4 @@ Get the instance with `sp.messageScroller(el)`, then call its methods:
 | `scrollToStart(options)`       | Scroll to the top                 |
 | `scrollToMessage(id, options)` | Scroll to the item with that `id` |
 
-Options take `behavior` (`auto` or `smooth`), `align` (`start`, `center`, `end`, `nearest`), and `scrollMargin`.
+Options take `behavior` (`auto` or `smooth`). `scrollToMessage` also takes `align` (`start`, `center`, `end`, or `nearest`) and `scrollMargin` in pixels, which defaults to `data-sp-margin`.
