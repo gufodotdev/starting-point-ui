@@ -3,7 +3,7 @@ title: Command Palette
 description: Beautiful, modern command palette component for Tailwind CSS. Use it to search and run actions, like a ⌘K menu or a page finder. Easily customizable.
 ---
 
-Use the command component to show a searchable command palette, like a ⌘K menu for jumping to a page or running an action. For picking a form value from a list, reach for the [combobox](/components/combobox).
+A searchable ⌘K command palette for running actions, where a [combobox](/components/combobox) picks a form value.
 
 ```html preview preset=base
 <div class="command w-full max-w-md rounded-lg border">
@@ -88,16 +88,17 @@ Use the command component to show a searchable command palette, like a ⌘K menu
 
 ## Usage
 
-Add the `command` class to a container with an [input group](/components/input-group) and a `command-list` inside, then fill the list with `command-item` buttons, grouped under `command-group` when it helps. Add a `command-empty` message for when nothing matches. Add `active` to an item to render it highlighted before the script runs.
+Add `command` to a container with an [input group](/components/input-group) and a `command-list` of `command-item` buttons.
 
 | Class                  | Description                                                                      |
 | ---------------------- | -------------------------------------------------------------------------------- |
 | `command`              | Add to the palette container                                                     |
 | `command-list`         | Add to the scrollable list below the input                                       |
 | `command-group`        | Add to a wrapper grouping related items                                          |
-| `command-label`        | Add to a group's heading line                                                    |
-| `command-item`         | Add to each action, typically a `<button>`, with `active` on the highlighted one |
-| `command-item-checked` | Add to `command-item` to show a trailing check                                   |
+| `command-label`        | Add to a group's heading                                                         |
+| `command-item`         | Add to each action, typically a `<button>`                                       |
+| `active`               | Add to a `command-item` to highlight it on load                                  |
+| `command-item-checked` | Add to a `command-item` to show a trailing check                                 |
 | `command-shortcut`     | Add to a `<span>` with the item's keyboard shortcut                              |
 | `command-separator`    | Add to a divider between groups                                                  |
 | `command-empty`        | Add to the message shown when nothing matches                                    |
@@ -119,7 +120,7 @@ Add the `command` class to a container with an [input group](/components/input-g
 
 ### Basic command palette
 
-Grouped actions with shortcuts in a plain palette. Typing filters the list.
+Show the palette inline on the page, with grouped actions and shortcuts.
 
 ```html preview preset=base
 <div class="command max-w-sm rounded-lg border">
@@ -171,7 +172,7 @@ Grouped actions with shortcuts in a plain palette. Typing filters the list.
 
 ### Command dialog
 
-Host the command in a [dialog](/components/dialog) with `command-dialog` for the classic ⌘K palette, and name it with an sr-only title and description.
+Put the command in a [dialog](/components/dialog) with `command-dialog`, and give it an `sr-only` title and description.
 
 ```html preview preset=lg open=.dialog
 <button id="command-basic-trigger" class="btn btn-outline">Open Menu</button>
@@ -207,10 +208,10 @@ Host the command in a [dialog](/components/dialog) with `command-dialog` for the
 </dialog>
 ```
 
-Open it from anywhere with a keyboard shortcut:
+Toggle the dialog from anywhere with a keyboard shortcut:
 
 ```js
-const palette = sp.dialog(document.querySelector("#my-command-dialog"));
+const palette = sp.dialog(document.querySelector(".command-dialog"));
 document.addEventListener("keydown", (e) => {
   if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
     e.preventDefault();
@@ -257,7 +258,7 @@ Show an item's key combination in a trailing `command-shortcut`.
 
 ### Command groups
 
-Group related items in a `command-group` with a `command-label`, and the group hides when the filter empties it.
+Wrap items and a `command-label` in a `command-group`, which hides when the filter empties it.
 
 ```html preview preset=base
 <div class="command max-w-sm rounded-lg border">
@@ -309,7 +310,7 @@ Group related items in a `command-group` with a `command-label`, and the group h
 
 ### Disabled
 
-Mark an item with `aria-disabled` to make it unselectable.
+Set `aria-disabled="true"` on an item to make it unselectable.
 
 ```html preview preset=base
 <div class="command max-w-sm rounded-lg border">
@@ -334,7 +335,7 @@ Mark an item with `aria-disabled` to make it unselectable.
 
 ### Scrollable list
 
-The list scrolls past its max height, so long palettes stay compact.
+Add as many items as needed, and the `command-list` scrolls once they pass its max height.
 
 ```html preview preset=base
 <div class="command max-w-sm rounded-lg border">
@@ -425,7 +426,7 @@ The list scrolls past its max height, so long palettes stay compact.
 
 ### Async search
 
-Set `data-sp-filter="false"` when your own code fills the list, like results fetched from a server. The command keeps wiring roles, highlighting the first result, and toggling the empty message while you add and remove items. Groups are yours to manage in this mode.
+Set `data-sp-filter="false"` to fill the list from your own code, like server results. The highlight and the empty message follow the items, but groups are left for your code to hide.
 
 ```html preview preset=base
 <div
@@ -521,7 +522,7 @@ input.addEventListener("input", () => {
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="command-rtl-demo" dir="rtl" class="command max-w-sm rounded-lg border">
@@ -633,15 +634,18 @@ window.addEventListener("message", (e) => {
 
 Set each option with its own `data-sp-*` attribute on the `command` element.
 
-| Attribute        | Values          | Default |
-| ---------------- | --------------- | ------- |
-| `data-sp-filter` | `true`, `false` | `true`  |
+| Attribute        | Values          | Default                       |
+| ---------------- | --------------- | ----------------------------- |
+| `data-sp-filter` | `true`, `false` | `true`                        |
+| `data-sp-item`   | CSS selector    | `.command-item:not([hidden])` |
 
-Set `data-sp-filter="false"` when your own code fills the list. The command stops matching item text and instead tracks the list as it changes. See the [async search example](#async-search).
+With `data-sp-filter="false"` the command tracks the list as your code edits it, as in [async search](#async-search).
 
 ## JavaScript
 
 ### Events
+
+`sp-select` carries the item in `detail.item` and its `data-sp-value` or text in `detail.value`.
 
 | Event       | When                 |
 | ----------- | -------------------- |
