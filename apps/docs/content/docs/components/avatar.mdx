@@ -3,7 +3,7 @@ title: Avatar
 description: Beautiful, modern avatar component for Tailwind CSS. Use it to show a user's picture, like in profiles, comments, and menus. Easily customizable.
 ---
 
-Use the avatar component to show a user's picture, like in a profile header, a comment, or a user menu. For placeholder photos to build with, browse the [avatar images](/resources/avatars).
+A user's profile picture with fallback initials. For placeholder photos, browse the [avatar images](/resources/avatars).
 
 ```html preview preset=sm
 <span class="avatar">
@@ -56,14 +56,14 @@ Use the avatar component to show a user's picture, like in a profile header, a c
 
 ## Usage
 
-Add the `avatar` class to a wrapper holding the image and the fallback initials. The fallback shows when the image is missing or fails to load. Give the `<img>` a meaningful `alt`, like the person's name.
+Add the `avatar` class to a `<span>` holding the image and the initials to show if the image fails to load.
 
 | Class                   | Description                                                        |
 | ----------------------- | ------------------------------------------------------------------ |
 | `avatar`                | Add to the wrapper `<span>`                                        |
 | `avatar-sm` `avatar-lg` | Add to `avatar` to change the size                                 |
 | `avatar-image`          | Add to the `<img>` inside                                          |
-| `avatar-fallback`       | Add to a `<span>` with initials, shown when the image can't be     |
+| `avatar-fallback`       | Add to a `<span>` with initials, shown when no image loads         |
 | `avatar-badge`          | Add to a `<span>` inside for a status dot, optionally with an icon |
 | `avatar-group`          | Add to a wrapper stacking several avatars                          |
 | `avatar-group-count`    | Add to a `<span>` in a group showing the overflow count            |
@@ -79,7 +79,7 @@ Add the `avatar` class to a wrapper holding the image and the fallback initials.
 
 ### Basic avatar
 
-An image with fallback initials behind it.
+An image with fallback initials, which stay hidden unless the image fails.
 
 ```html preview preset=sm
 <span class="avatar">
@@ -142,7 +142,7 @@ When the image is missing or fails to load, the initials take over.
 
 ### Avatar badge
 
-Mark status with an `avatar-badge` and color it with utilities.
+Add an `avatar-badge` for a status dot and color it with a background utility.
 
 ```html preview preset=sm
 <span class="avatar">
@@ -158,7 +158,7 @@ Mark status with an `avatar-badge` and color it with utilities.
 
 ### Badge with an icon
 
-The badge fits a small icon at the default and large sizes.
+Put an icon inside the `avatar-badge`. The icon is hidden on `avatar-sm`, where the dot is too small.
 
 ```html preview preset=sm
 <span class="avatar">
@@ -176,7 +176,7 @@ The badge fits a small icon at the default and large sizes.
 
 ### Avatar group
 
-Avatars stack into a group with a ring separating them.
+Wrap avatars in `avatar-group` to stack them, each with a ring that separates it from the next.
 
 ```html preview preset=sm
 <span class="avatar-group">
@@ -209,7 +209,7 @@ Avatars stack into a group with a ring separating them.
 
 ### Avatar group count
 
-End the stack with an overflow count.
+End the group with an `avatar-group-count` to show how many more there are.
 
 ```html preview preset=sm
 <span class="avatar-group">
@@ -243,7 +243,7 @@ End the stack with an overflow count.
 
 ### Group count with an icon
 
-The count slot fits an icon too.
+Put an icon in the `avatar-group-count` instead of a number.
 
 ```html preview preset=sm
 <span class="avatar-group">
@@ -279,7 +279,7 @@ The count slot fits an icon too.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="avatar-rtl-demo" dir="rtl" class="flex flex-wrap items-center gap-8">
