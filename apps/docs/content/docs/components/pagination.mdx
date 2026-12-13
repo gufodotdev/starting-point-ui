@@ -3,7 +3,7 @@ title: Pagination
 description: Beautiful, modern pagination component for Tailwind CSS. Use it to move between pages of content, like a data table or search results. Easily customizable.
 ---
 
-Use the pagination component to move between pages of content, like a data table, search results, or a blog archive. For paging the slides of a carousel, use its own [carousel pagination](/components/carousel#carousel-pagination).
+A row of links for moving between pages of content, like search results or a data table.
 
 ```html preview preset=sm
 <nav class="pagination">
@@ -27,7 +27,7 @@ Use the pagination component to move between pages of content, like a data table
 
 ## Usage
 
-Add the `pagination` class to a `<nav>` and put one `pagination-item` link per page inside. Mark the current page's link with the `active` class.
+Add the `pagination` class to a `<nav>` with one `pagination-item` link per page.
 
 | Class                                   | Description                                              |
 | --------------------------------------- | -------------------------------------------------------- |
@@ -49,7 +49,7 @@ Add the `pagination` class to a `<nav>` and put one `pagination-item` link per p
 
 ### Simple pagination
 
-A simple pagination with only page numbers.
+Leave out the previous and next links to show page numbers only.
 
 ```html preview preset=sm
 <nav class="pagination">
@@ -63,7 +63,7 @@ A simple pagination with only page numbers.
 
 ### Pagination with icons only
 
-Use only the previous and next buttons, like next to a rows per page [select](/components/select) in a data table.
+Keep only the previous and next links, like beside a rows per page [select](/components/select) in a data table.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-lg items-center justify-between gap-4">
@@ -91,7 +91,7 @@ Use only the previous and next buttons, like next to a rows per page [select](/c
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Flip the previous and next chevrons with `rtl:rotate-180`. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Flip the chevrons with `rtl:rotate-180`.
 
 ```html preview preset=sm dir=rtl
 <div id="pagination-rtl-demo" dir="rtl">
