@@ -3,7 +3,7 @@ title: Textarea
 description: Beautiful, modern textarea component for Tailwind CSS. Use it to capture multi-line text, like a message, a comment, or feedback. Easily customizable.
 ---
 
-Use the textarea component to capture multi-line text that grows as the user types, like a message, a comment, or feedback. Pair it with a [field](/components/field) for a label and description, and for a single line, reach for the [input](/components/input).
+A multi-line text field for longer input, like a message or a bio.
 
 ```html preview preset=sm
 <textarea class="textarea w-full max-w-sm" placeholder="Type your message here."></textarea>
@@ -11,7 +11,7 @@ Use the textarea component to capture multi-line text that grows as the user typ
 
 ## Usage
 
-Add the `textarea` class to a `<textarea>` element. It sizes itself to its content from a two-row minimum.
+Add `textarea` to a `<textarea>`, which grows with its content where `field-sizing` is supported.
 
 | Class      | Description                   |
 | ---------- | ----------------------------- |
@@ -74,7 +74,7 @@ Set `aria-invalid` on the textarea for the error state.
 
 ### Textarea with a button
 
-Pair the textarea with a [button](/components/button) to submit. Without a visible label, give the textarea an `aria-label`.
+Pair the textarea with a [button](/components/button) to submit the text.
 
 ```html preview preset=sm
 <div class="grid w-full max-w-sm gap-2">
@@ -89,7 +89,7 @@ Pair the textarea with a [button](/components/button) to submit. Without a visib
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="textarea-rtl-demo" class="field w-full max-w-xs" dir="rtl">
