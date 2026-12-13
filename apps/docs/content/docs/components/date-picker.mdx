@@ -3,7 +3,7 @@ title: Date Picker
 description: Beautiful, modern date picker component for Tailwind CSS. Use it to pick a date from a popup calendar, like a booking date or a birthday. Easily customizable.
 ---
 
-Use the date picker component to pick a date or a date range from a popup calendar, like a due date, a booking, or a date of birth. For a calendar that stays visible on the page, use the [calendar](/components/calendar).
+A button that opens a popup calendar to pick a single date, a date range, or several dates.
 
 ```html preview preset=base align=top open=.date-picker
 <div class="date-picker">
@@ -17,15 +17,15 @@ Use the date picker component to pick a date or a date range from a popup calend
 
 ## Usage
 
-Add the `date-picker` class to a wrapper holding a native `<input type="date">` and a button. Give the button `date-picker-trigger` to make it look like a form field, or style it as any [button](/components/button). Put an empty `date-picker-value` span in the button with the placeholder in `data-sp-placeholder`. The popover and calendar are built for you, and the input keeps submitting with the form. When the server has a saved value, set it on the input and write the formatted date into the span, so the page paints right before any JavaScript runs.
+Place a `<div class="date-picker">` around a native `<input type="date">` and a button with a `date-picker-value` span. For a saved value, set it on the input and write the formatted date into the span.
 
-| Class                    | Description                                                                                |
-| ------------------------ | ------------------------------------------------------------------------------------------ |
-| `date-picker`            | Add to the wrapper around the input and the trigger, which carries the `data-sp-*` options |
-| `date-picker-trigger`    | Add to the button for a field look, like a select, with a chevron and the invalid ring     |
-| `date-picker-trigger-sm` | Add to `date-picker-trigger` for a compact field                                           |
-| `date-picker-value`      | Add to the span in the trigger that shows the picked date, or its `data-sp-placeholder`    |
-| `date-picker-popover`    | Rendered on the popover holding the calendar                                               |
+| Class                    | Description                                                       |
+| ------------------------ | ----------------------------------------------------------------- |
+| `date-picker`            | Add to the wrapper, which carries the `data-sp-*` options         |
+| `date-picker-trigger`    | Add to the button for a select-style field with a chevron         |
+| `date-picker-trigger-sm` | Add to `date-picker-trigger` for a compact field                  |
+| `date-picker-value`      | Add to the span in the trigger that shows the date or placeholder |
+| `date-picker-popover`    | Rendered on the popover holding the calendar                      |
 
 ```html
 <div class="date-picker">
@@ -40,7 +40,7 @@ Add the `date-picker` class to a wrapper holding a native `<input type="date">` 
 
 ### Basic date picker
 
-Wrap the picker in a [field](/components/field) and point the label at the trigger. `date-picker-trigger` gives the button the same look as an input or select.
+Add `date-picker-trigger` to the button for a select-style field, and point a [field](/components/field) label at it with `for`.
 
 ```html preview preset=base align=top open=.date-picker
 <div class="field w-44">
@@ -72,7 +72,7 @@ Add `date-picker-trigger-sm` to match `input-sm` and `select-sm`.
 
 ### Date range picker
 
-Two date inputs make a range picker, shown here with `data-sp-months="2"`.
+Add a second date input to pick a range. Set `data-sp-months="2"` to show two months.
 
 ```html preview preset=base align=top open=.date-picker
 <div class="field w-60">
@@ -90,7 +90,7 @@ Two date inputs make a range picker, shown here with `data-sp-months="2"`.
 
 ### Multiple date picker
 
-Add `multiple` to the input to pick several dates, and the trigger counts them.
+Add `multiple` to the input to pick several dates. The trigger shows one date, or how many are picked.
 
 ```html preview preset=base align=top open=.date-picker
 <div class="field w-44">
@@ -106,7 +106,7 @@ Add `multiple` to the input to pick several dates, and the trigger counts them.
 
 ### Date of birth picker
 
-Add `data-sp-caption="dropdown"` to jump between years, and cap the range with `data-sp-max="today"`.
+Add `data-sp-caption="dropdown"` to jump between years and `data-sp-max="today"` to stop at today.
 
 ```html preview preset=base align=top open=.date-picker
 <div class="field w-44">
@@ -122,7 +122,7 @@ Add `data-sp-caption="dropdown"` to jump between years, and cap the range with `
 
 ### Date and time picker
 
-Put a native time input next to the picker, and the two submit as separate fields.
+Place a native time input next to the picker. The date and time submit as separate fields.
 
 ```html preview preset=base align=top open=.date-picker
 <div class="field-group max-w-xs flex-row">
@@ -151,7 +151,7 @@ Put a native time input next to the picker, and the two submit as separate field
 
 ### Date picker with disabled dates
 
-Every [calendar option](/components/calendar#options) works on the wrapper, like `data-sp-disabled` for weekends and booked days.
+Set `data-sp-disabled` on the wrapper to block weekends and booked days, like any [calendar option](/components/calendar#options).
 
 ```html preview preset=base align=top open=.date-picker
 <div class="field w-44">
@@ -172,7 +172,7 @@ Every [calendar option](/components/calendar#options) works on the wrapper, like
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Pair it with a matching `data-sp-locale`. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Pair it with a matching `data-sp-locale`.
 
 ```html preview preset=base align=top open=.date-picker dir=rtl
 <div id="date-picker-rtl-demo" dir="rtl">
@@ -208,24 +208,24 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ## Options
 
-Set each option with its own `data-sp-*` attribute on the `date-picker` element. The calendar options are passed through to the calendar inside, see the [calendar](/components/calendar#options) page for their details.
+Set each option with its own `data-sp-*` attribute on the `date-picker`, [calendar options](/components/calendar#options) included.
 
-| Attribute                | Values                                                  | Default                       |
-| ------------------------ | ------------------------------------------------------- | ----------------------------- |
-| `data-sp-placement`      | Floating UI placement                                   | `bottom-start`                |
-| `data-sp-offset`         | Number                                                  | `6`                           |
-| `data-sp-align-offset`   | Number                                                  | `0`                           |
-| `data-sp-locale`         | BCP 47 language tag                                     | The page `lang`               |
-| `data-sp-month`          | `YYYY-MM`                                               | The selected or current month |
-| `data-sp-months`         | Number                                                  | `1`                           |
-| `data-sp-caption`        | `label` \| `dropdown`                                   | `label`                       |
-| `data-sp-week-numbers`   | Boolean                                                 | `false`                       |
-| `data-sp-week-start`     | `0` (Sunday) to `6` (Saturday)                          | `0`                           |
-| `data-sp-min`            | `YYYY-MM-DD` \| `today`                                 | None                          |
-| `data-sp-max`            | `YYYY-MM-DD` \| `today`                                 | None                          |
-| `data-sp-disabled`       | Comma-separated dates, `from..to` ranges, weekday names | None                          |
+| Attribute              | Values                                                  | Default                       |
+| ---------------------- | ------------------------------------------------------- | ----------------------------- |
+| `data-sp-placement`    | Floating UI placement                                   | `bottom-start`                |
+| `data-sp-offset`       | Number                                                  | `6`                           |
+| `data-sp-align-offset` | Number                                                  | `0`                           |
+| `data-sp-locale`       | BCP 47 language tag                                     | The page `lang`               |
+| `data-sp-month`        | `YYYY-MM`                                               | The selected or current month |
+| `data-sp-months`       | Number                                                  | `1`                           |
+| `data-sp-caption`      | `label` \| `dropdown`                                   | `label`                       |
+| `data-sp-week-numbers` | Boolean                                                 | `false`                       |
+| `data-sp-week-start`   | `0` (Sunday) to `6` (Saturday)                          | `0`                           |
+| `data-sp-min`          | `YYYY-MM-DD` \| `today`                                 | None                          |
+| `data-sp-max`          | `YYYY-MM-DD` \| `today`                                 | None                          |
+| `data-sp-disabled`     | Comma-separated dates, `from..to` ranges, weekday names | None                          |
 
-The placeholder is the one option that lives on the `date-picker-value` span instead.
+Set the placeholder on the `date-picker-value` span instead.
 
 | Attribute             | Values | Default |
 | --------------------- | ------ | ------- |
@@ -249,7 +249,7 @@ The placeholder is the one option that lives on the `date-picker-value` span ins
 
 ### Events
 
-`sp-change` bubbles up from the calendar, so listen for it on the `date-picker` element. Its `detail` is `{ value }` for a single date, `{ from, to }` for a range, and `{ values }` for multiple dates. The [popover lifecycle events](/components/popover#events) fire on the rendered popover.
+`sp-change` fires on the calendar inside the `date-picker` and bubbles, with `{ value }`, `{ from, to }`, or `{ values }` in `detail`. The [popover lifecycle events](/components/popover#events) fire on the popover inside it.
 
 | Event       | When                  |
 | ----------- | --------------------- |
@@ -265,14 +265,14 @@ el.addEventListener("sp-change", (e) => {
 
 Get the instance with `sp.datePicker(el)`, then call its methods:
 
-| Method          | Description                                                   |
-| --------------- | ------------------------------------------------------------- |
-| `value()`       | The ISO value, `{ from, to }` for a range, array for multiple |
-| `select(value)` | Select an ISO date, `{ from, to }`, or an array of dates       |
-| `clear()`       | Clear the selection                                           |
-| `show()`        | Open the calendar                                             |
-| `hide()`        | Close the calendar                                            |
-| `toggle()`      | Open if closed, else close                                    |
+| Method          | Description                                                  |
+| --------------- | ------------------------------------------------------------ |
+| `value()`       | Return the ISO date, `{ from, to }` for a range, or an array |
+| `select(value)` | Select an ISO date, `{ from, to }`, or an array of dates     |
+| `clear()`       | Clear the selection                                          |
+| `show()`        | Open the calendar                                            |
+| `hide()`        | Close the calendar                                           |
+| `toggle()`      | Open if closed, else close                                   |
 
 ```js
 const picker = sp.datePicker(document.querySelector("#my-picker"));
