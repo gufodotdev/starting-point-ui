@@ -3,7 +3,7 @@ title: Installation
 description: Learn how to install Starting Point UI in your Tailwind CSS project, with or without a bundler, and set up the optional JavaScript, fonts, and icons.
 ---
 
-Getting started takes two steps: install the package and import the styles. All you need is a project running Tailwind CSS v4 or later. No build setup? You can also [load everything from a CDN](#use-it-without-a-build-step).
+Install the package and import the styles in any project running Tailwind CSS v4 or later.
 
 ## Install the package
 
@@ -20,11 +20,11 @@ Add the import to your main CSS file, after Tailwind:
 @import "starting-point-ui";
 ```
 
-That's it: every component class is now available in your markup.
+Every component class is now available in your markup.
 
 ## Add the JavaScript (optional)
 
-Interactive components like dialogs, dropdowns, and tabs need the JavaScript module. Static components work without it.
+Interactive components like dialogs and tabs need the JavaScript module, static ones don't.
 
 ### Using a CDN
 
@@ -47,7 +47,7 @@ import "starting-point-ui";
 
 ### SSR frameworks
 
-In a server-rendered framework, make sure the script runs on the client after the DOM is ready. This is how this site loads it, as a Next.js App Router project:
+In a server-rendered framework, load the module on the client. In a Next.js App Router project:
 
 ```tsx label="components/starting-point-ui.tsx"
 "use client";
@@ -82,7 +82,7 @@ export default function RootLayout({ children }) {
 
 ## Font (optional)
 
-The components render in your project's font through Tailwind's `--font-sans` token. The examples on this site use [Inter](https://rsms.me/inter/), and to match that look, load Inter and set it as the font:
+Components use Tailwind's `--font-sans` token. To match this site, load [Inter](https://rsms.me/inter/) and set it as the font:
 
 ```css
 @import url("https://fonts.bunny.net/css?family=inter:400,500,600,700");
@@ -92,7 +92,7 @@ The components render in your project's font through Tailwind's `--font-sans` to
 }
 ```
 
-Or load Inter via a `<link>` tag in your HTML:
+Or load it with a `<link>` tag:
 
 ```html
 <head>
@@ -106,7 +106,7 @@ Or load Inter via a `<link>` tag in your HTML:
 
 ## Icons (optional)
 
-Components automatically style SVG icons placed inside them, so you can drop in any inline SVG:
+Components style any inline SVG placed inside them:
 
 ```html
 <button class="btn">
@@ -118,11 +118,11 @@ Components automatically style SVG icons placed inside them, so you can drop in 
 </button>
 ```
 
-The examples on this site use icons from [Lucide](https://lucide.dev/), but any SVG-based icon library works. Lucide ships official packages for most frameworks, as static SVGs, or as a plain script. See the [Lucide guide](https://lucide.dev/guide/) for all the options.
+The examples use [Lucide](https://lucide.dev/) icons, but any SVG icon library works.
 
 ## Use it without a build step
 
-To use Starting Point UI in a plain HTML file, with nothing to install or build, load it from a CDN together with [Tailwind's browser build](https://tailwindcss.com/docs/installation/play-cdn). Add both scripts to the `<head>`, Starting Point UI first:
+Load both from a CDN in the `<head>`, Starting Point UI before [Tailwind's browser build](https://tailwindcss.com/docs/installation/play-cdn):
 
 ```html label="index.html"
 <script src="https://cdn.jsdelivr.net/npm/starting-point-ui@%VERSION%/dist/cdn.js"></script>
@@ -131,7 +131,7 @@ To use Starting Point UI in a plain HTML file, with nothing to install or build,
 
 Every component class and Tailwind utility now works, and the JavaScript is included.
 
-Write your own CSS in a `<style type="text/tailwindcss">` tag. It works like the main CSS file of a build setup, so everything in the [Customization](/guides/customization) guide applies. This page sets the Inter font, a blue primary color, and rounder corners, with a button that opens a dialog:
+Write your own CSS in a `<style type="text/tailwindcss">` tag, which works like the main CSS file of a build setup. This page sets the Inter font, a blue primary color, and rounder corners:
 
 ```html label="index.html"
 <!doctype html>
@@ -184,4 +184,4 @@ A few things to keep in mind:
 
 ## You're all set
 
-Explore the components in the sidebar to see what's available, or head to the [Customization](/guides/customization) guide to make the theme your own. If you run into any issues, check out the [Help](/guides/help) section.
+Browse the components in the sidebar, or make the theme your own in the [customization](/guides/customization) guide.
