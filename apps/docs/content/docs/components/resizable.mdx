@@ -3,7 +3,7 @@ title: Resizable Panels
 description: Beautiful, modern resizable panel component for Tailwind CSS. Use it to split a layout into draggable panels, like a sidebar or an editor and preview. Easily customizable.
 ---
 
-Use the resizable component to split a layout into panels the user drags to size, like a sidebar next to content or an editor beside its preview. For a navigation column that collapses to icons, use the [sidebar](/components/sidebar).
+A layout split into resizable panels with drag handles, like an editor beside its preview.
 
 ```html preview preset=base
 <div class="resizable max-w-md rounded-lg border">
@@ -33,15 +33,15 @@ Use the resizable component to split a layout into panels the user drags to size
 
 ## Usage
 
-Add the `resizable` class to a container with a height, and put `resizable-panel` elements inside it with a `resizable-handle` between each pair. Add `resizable-vertical` to the container to stack the panels instead, and put a `resizable-grip` inside a handle to show a visible grip. Nest a group inside a panel to split both ways.
+Add the `resizable` class to a container with a height, and put a `resizable-handle` between each pair of `resizable-panel` elements. Nest a group inside a panel to split both ways.
 
-| Class                | Description                                                                 |
-| -------------------- | --------------------------------------------------------------------------- |
-| `resizable`          | Add to the container, which carries the `data-sp-*` options for the group  |
-| `resizable-vertical` | Add to `resizable` to stack the panels and drag up and down                 |
-| `resizable-panel`    | Add to each panel, which carries its own `data-sp-*` size options           |
-| `resizable-handle`   | Add to the element between two panels that drags the split                  |
-| `resizable-grip`     | Add to an element inside a handle for a visible grip                        |
+| Class                | Description                                                 |
+| -------------------- | ----------------------------------------------------------- |
+| `resizable`          | Add to the container that holds the panels and handles      |
+| `resizable-vertical` | Add to `resizable` to stack the panels and drag up and down |
+| `resizable-panel`    | Add to each panel                                           |
+| `resizable-handle`   | Add to the drag handle between two panels                   |
+| `resizable-grip`     | Add to an element inside the handle for a visible grip      |
 
 ```html
 <div class="resizable h-48">
@@ -75,7 +75,7 @@ Add `resizable-vertical` to stack the panels and drag the split up and down.
 
 ### Handle with a grip
 
-Put a `resizable-grip` inside the handle to show where to drag.
+Add a `resizable-grip` inside the handle to show where to drag.
 
 ```html preview preset=base
 <div class="resizable min-h-60 max-w-md rounded-lg border">
@@ -95,7 +95,7 @@ Put a `resizable-grip` inside the handle to show where to drag.
 
 ### Panel sizes
 
-Set a panel's starting size with `data-sp-size` and its limits with `data-sp-min` and `data-sp-max`, as a percentage or in `px`, `rem`, `em`, `vh`, or `vw`.
+Set a panel's starting size with `data-sp-size` and its limits with `data-sp-min` and `data-sp-max`.
 
 ```html preview preset=base
 <div class="resizable min-h-60 max-w-md rounded-lg border">
@@ -115,7 +115,7 @@ Set a panel's starting size with `data-sp-size` and its limits with `data-sp-min
 
 ### Collapsible panel
 
-Add `data-sp-collapsible` to let a panel snap shut when dragged past half its minimum, and `data-sp-collapsed-size` to leave a sliver showing.
+Add `data-sp-collapsible` to let a panel snap shut, and `data-sp-collapsed-size` to keep a sliver.
 
 ```html preview preset=base
 <div class="resizable min-h-60 max-w-md rounded-lg border">
@@ -135,7 +135,7 @@ Add `data-sp-collapsible` to let a panel snap shut when dragged past half its mi
 
 ### Remember the layout
 
-Add `data-sp-persist` with a key to store the layout in the browser and restore it on the next visit.
+Add `data-sp-persist` with a key to save the layout in `localStorage` and restore it on the next visit.
 
 ```html preview preset=base
 <div class="resizable min-h-60 max-w-md rounded-lg border" data-sp-persist="docs-demo">
@@ -155,7 +155,7 @@ Add `data-sp-persist` with a key to store the layout in the browser and restore 
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="resizable-rtl-demo" class="resizable max-w-md rounded-lg border" dir="rtl">
@@ -201,19 +201,19 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ## Options
 
-Set group options on the `resizable` element and size options on each `resizable-panel`. Sizes are a percentage of the group, or a length in `px`, `rem`, `em`, `vh`, or `vw`.
+Set group options on the `resizable` element and size options on each `resizable-panel`. A size is a percentage of the group, or a length in `px`, `rem`, `em`, `vh`, or `vw`.
 
-| Attribute                 | On      | Values           | Default             |
-| ------------------------- | ------- | ---------------- | ------------------- |
-| `data-sp-persist`         | group   | Storage key      | None                |
-| `data-sp-disabled`        | group   | Boolean          | `false`             |
-| `data-sp-size`            | panel   | Size             | An equal share      |
-| `data-sp-min`             | panel   | Size             | `0`                 |
-| `data-sp-max`             | panel   | Size             | `100`               |
-| `data-sp-collapsible`     | panel   | Boolean          | `false`             |
-| `data-sp-collapsed-size`  | panel   | Size             | `0`                 |
-| `data-sp-disabled`        | panel   | Boolean          | `false`             |
-| `data-sp-preserve-pixels` | panel   | Boolean          | `false`             |
+| Attribute                 | On    | Values      | Default        |
+| ------------------------- | ----- | ----------- | -------------- |
+| `data-sp-persist`         | group | Storage key | None           |
+| `data-sp-disabled`        | group | Boolean     | `false`        |
+| `data-sp-size`            | panel | Size        | An equal share |
+| `data-sp-min`             | panel | Size        | `0`            |
+| `data-sp-max`             | panel | Size        | `100`          |
+| `data-sp-collapsible`     | panel | Boolean     | `false`        |
+| `data-sp-collapsed-size`  | panel | Size        | `0`            |
+| `data-sp-disabled`        | panel | Boolean     | `false`        |
+| `data-sp-preserve-pixels` | panel | Boolean     | `false`        |
 
 ```html
 <div class="resizable h-64" data-sp-persist="workspace">
@@ -225,20 +225,20 @@ Set group options on the `resizable` element and size options on each `resizable
 </div>
 ```
 
-A collapsed panel carries the `collapsed` class. A disabled panel keeps its size, so the handles next to it stop dragging. A panel with `data-sp-preserve-pixels` keeps its pixel width when the group changes size, while the other panels share the difference. A double click on a handle puts a neighbor back to its `data-sp-size`.
+A collapsed panel gets the `collapsed` class. A disabled panel locks the handles beside it, and a `data-sp-preserve-pixels` panel keeps its pixel size when the group resizes.
 
 ## JavaScript
 
 ### Events
 
-Events fire on the `resizable` element and bubble, so a group nested inside a panel reaches the same listener. Check `e.target` to handle only the outer group. `sp-resize` fires on every change, `sp-resized` once a drag ends or a key press lands, both with `{ layout }` as percentages. The collapse events carry `{ panel, index }`.
+Events fire on the `resizable` element and bubble, so check `e.target` in nested groups. `e.detail` holds `{ layout }` in percentages, or `{ panel, index }` for `sp-collapse` and `sp-expand`.
 
-| Event         | When                              |
-| ------------- | --------------------------------- |
-| `sp-resize`   | The layout is changing            |
-| `sp-resized`  | The layout settled                |
-| `sp-collapse` | A collapsible panel collapsed     |
-| `sp-expand`   | A collapsed panel expanded        |
+| Event         | When                          |
+| ------------- | ----------------------------- |
+| `sp-resize`   | The layout is changing        |
+| `sp-resized`  | The layout has settled        |
+| `sp-collapse` | A collapsible panel collapsed |
+| `sp-expand`   | A collapsed panel expanded    |
 
 ```js
 el.addEventListener("sp-resized", (e) => {
@@ -249,16 +249,16 @@ el.addEventListener("sp-resized", (e) => {
 
 ### Methods
 
-Get the instance with `sp.resizable(el)`, then call its methods. A panel is its index or its element.
+Get the instance with `sp.resizable(el)`, then call its methods. Pass a panel by index or element.
 
-| Method                 | Description                                              |
-| ---------------------- | -------------------------------------------------------- |
-| `layout()`             | The current sizes as percentages                         |
-| `setLayout(sizes)`     | Apply an array of sizes, scaled to fill the group        |
-| `resize(panel, size)`  | Size one panel in any unit, its neighbor takes the rest  |
-| `collapse(panel)`      | Collapse a collapsible panel                             |
-| `expand(panel)`        | Expand a collapsed panel to its last size                |
-| `isCollapsed(panel)`   | Whether the panel is collapsed                           |
+| Method                | Description                                                 |
+| --------------------- | ----------------------------------------------------------- |
+| `layout()`            | Return the current sizes as percentages                     |
+| `setLayout(sizes)`    | Apply an array of sizes, scaled to fill the group           |
+| `resize(panel, size)` | Size one panel in any unit, and its neighbor takes the rest |
+| `collapse(panel)`     | Collapse a collapsible panel                                |
+| `expand(panel)`       | Expand a collapsed panel to its last size                   |
+| `isCollapsed(panel)`  | Return whether the panel is collapsed                       |
 
 ```js
 const group = sp.resizable(document.querySelector("#workspace"));
