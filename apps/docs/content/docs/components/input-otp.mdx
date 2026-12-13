@@ -3,7 +3,7 @@ title: OTP Input
 description: Beautiful, modern OTP input component for Tailwind CSS. Use it to enter one-time codes, like two-factor login, email verification, or a PIN. Easily customizable.
 ---
 
-Use the input OTP component to enter one-time codes, like two-factor login, email verification, or a PIN. For regular text, use an [input](/components/input).
+A field for one-time passwords and verification codes, with each character in its own box.
 
 ```html preview preset=sm
 <label class="input-otp">
@@ -26,7 +26,7 @@ Use the input OTP component to enter one-time codes, like two-factor login, emai
 
 ## Usage
 
-Add the `input-otp` class to a `<label>` with an empty `<span>` for each character, then an `<input>` whose `maxlength` matches the number of spans. Name the input with `aria-label` or a separate label.
+Add `input-otp` to a `<label>` holding a `<span>` per box and an `<input>` with a matching `maxlength`.
 
 | Class                 | Description                               |
 | --------------------- | ----------------------------------------- |
@@ -52,7 +52,7 @@ Add the `input-otp` class to a `<label>` with an empty `<span>` for each charact
 
 ### OTP input with a pattern
 
-Add `pattern` to limit what can be typed and `required` to validate the code on submit. Add `inputmode="numeric"` for a number pad on phones.
+Add a `pattern` like `[0-9]{6}` to block other characters, and `required` to validate the code on submit.
 
 ```html preview preset=sm
 <div class="field w-fit">
@@ -115,7 +115,7 @@ Add `disabled` to the input.
 
 ### Controlled OTP input
 
-Listen for `input` on the input to read the code as it is typed.
+Listen for the `input` event to read the code as it is typed.
 
 ```html preview preset=sm
 <div id="otp-controlled" class="grid justify-items-center gap-2">
@@ -166,7 +166,7 @@ Add `aria-invalid="true"` to the input to show an error state.
 
 ### Four digit PIN
 
-Use four spans and a `maxlength` of 4 for a PIN.
+Use four spans and `maxlength="4"` for a PIN.
 
 ```html preview preset=sm
 <label class="input-otp">
@@ -187,7 +187,7 @@ Use four spans and a `maxlength` of 4 for a PIN.
 
 ### Alphanumeric OTP
 
-Leave out `inputmode`, add `spellcheck="false"`, and use a pattern like `[a-zA-Z0-9]{6}` to accept letters and numbers.
+Use a pattern like `[a-zA-Z0-9]{6}` and leave out `inputmode` to accept letters and numbers.
 
 ```html preview preset=sm
 <label class="input-otp">
@@ -210,7 +210,7 @@ Leave out `inputmode`, add `spellcheck="false"`, and use a pattern like `[a-zA-Z
 
 ### OTP input in a form
 
-The input submits the code as one field, named by its `name`.
+The input submits the whole code as one form field under its `name`.
 
 ```html preview preset=base
 <div class="card w-full max-w-md gap-0 py-0">
@@ -262,7 +262,7 @@ The input submits the code as one field, named by its `name`.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. The code itself always reads left to right. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). The code itself always reads left to right.
 
 ```html preview preset=sm dir=rtl
 <div id="input-otp-rtl-demo" class="field w-fit" dir="rtl">
@@ -304,7 +304,7 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ## CSS variables
 
-Set these on the `input-otp` element, like `[--input-otp-size:--spacing(12)]` with `text-xl` for larger boxes.
+For larger boxes, set `[--input-otp-size:--spacing(12)]` with `text-xl` on the `input-otp` element.
 
 | Variable           | Default                                   | Description               |
 | ------------------ | ----------------------------------------- | ------------------------- |
