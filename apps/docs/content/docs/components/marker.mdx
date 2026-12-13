@@ -3,7 +3,7 @@ title: Chat Marker
 description: Beautiful, modern chat marker component for Tailwind CSS. Use it for the lines between chat messages, like a date divider or a status. Easily customizable.
 ---
 
-Use the marker component for the small line between chat messages, like a status update, a date divider, or an activity note. Place markers between [message](/components/message) rows to build the conversation.
+A small line of text between chat messages, like a status update or a date divider.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -33,14 +33,14 @@ Use the marker component for the small line between chat messages, like a status
 
 ## Usage
 
-Add the `marker` class to a container with a `marker-content` element holding the text, and a `marker-icon` before it when the line needs one. The container can also be a `button` or a link.
+Place a `marker` between [message](/components/message) rows, with its text in a `marker-content`.
 
 | Class                            | Description                                              |
 | -------------------------------- | -------------------------------------------------------- |
 | `marker`                         | Add to the container                                     |
-| `marker-separator`               | Add to `marker` for hairlines on both sides              |
+| `marker-separator`               | Add to `marker` for a hairline on each side of the text  |
 | `marker-border`                  | Add to `marker` for a bottom border                      |
-| `marker-icon`                    | Add to the decorative icon element, with `aria-hidden`   |
+| `marker-icon`                    | Add to a decorative icon wrapper, with `aria-hidden`     |
 | `marker-content`                 | Add to the element holding the text                      |
 | [`shimmer`](/components/shimmer) | Add to any text element to animate a highlight across it |
 
@@ -54,7 +54,7 @@ Add the `marker` class to a container with a `marker-content` element holding th
 
 ### Marker variants
 
-`marker-separator` centers the text between hairlines, and `marker-border` closes the line with a bottom border.
+Add `marker-separator` for a hairline on each side of the text, or `marker-border` for a bottom border.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -72,7 +72,7 @@ Add the `marker` class to a container with a `marker-content` element holding th
 
 ### Status marker
 
-Add `role="status"` so screen readers announce the update, with a spinning icon for running work.
+Add `role="status"` so screen readers announce the text, and a spinning icon for work in progress.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -93,7 +93,7 @@ Add `role="status"` so screen readers announce the update, with a spinning icon 
 
 ### Marker with a shimmer
 
-Add `shimmer` to the content to sweep a highlight across the text while something is in progress.
+Add `shimmer` to the `marker-content` to sweep a highlight across the text while work is in progress.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -108,7 +108,7 @@ Add `shimmer` to the content to sweep a highlight across the text while somethin
 
 ### Separator marker
 
-Separator markers divide a conversation into sections.
+Add `marker-separator` to divide a conversation into sections, like by date.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -126,7 +126,7 @@ Separator markers divide a conversation into sections.
 
 ### Border marker
 
-Border markers read as a compact activity log.
+Stack `marker-border` markers for a compact activity log.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -153,7 +153,7 @@ Border markers read as a compact activity log.
 
 ### Marker with an icon
 
-`marker-icon` leads the line. Stack the marker with `flex-col` to center the icon above the text.
+Put a `marker-icon` before the text, or add `flex-col` to the marker to center the icon above it.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -180,7 +180,7 @@ Border markers read as a compact activity log.
 
 ### Links and buttons
 
-Put `marker` on a link or `button` to make the line navigable.
+Add `marker` to an `<a>` for an underlined link, or to a `<button>` for an action.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -201,7 +201,7 @@ Put `marker` on a link or `button` to make the line navigable.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="marker-rtl-demo" dir="rtl" class="flex w-full max-w-sm flex-col gap-6">
