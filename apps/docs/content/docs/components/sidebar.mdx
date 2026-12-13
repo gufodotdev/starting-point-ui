@@ -3,7 +3,7 @@ title: Sidebar
 description: Beautiful, modern sidebar component for Tailwind CSS. Use it to put app navigation beside the page, like in a dashboard or an admin panel. Easily customizable.
 ---
 
-Use the sidebar component to put your navigation in a column beside the page, like in a dashboard, an admin panel, or a docs site. For a navigation panel that only opens on demand, use a [sheet](/components/sheet).
+A navigation column beside the page that becomes a drawer on mobile.
 
 ```html preview preset=sidebar
 <div class="sidebar-container">
@@ -177,26 +177,24 @@ Use the sidebar component to put your navigation in a column beside the page, li
 
 ## Usage
 
-Add the `sidebar` class to an `<aside>` element and pair it with a `sidebar-page` content area inside a `sidebar-container` root. Point the sidebar at its trigger with `data-sp-toggle`: on desktop the trigger collapses the column in place, on mobile it opens the sidebar as a drawer.
-
-Inside, `sidebar-content` scrolls in the middle while an optional `sidebar-header` and `sidebar-footer` stay pinned, typically a brand row up top and a user row at the bottom.
+Put a `sidebar` and a `sidebar-page` in a `sidebar-container`, and point the sidebar at a trigger with `data-sp-toggle`. The trigger collapses the column on desktop and opens it as a drawer on mobile.
 
 | Class                   | Description                                                           |
 | ----------------------- | --------------------------------------------------------------------- |
 | `sidebar-container`     | Add to the root element wrapping the sidebar and page                 |
 | `sidebar`               | Add to an `<aside>` element, which carries `data-sp-toggle`           |
-| `sidebar-static`        | Add to an `<aside>` for a plain column that embeds anywhere           |
+| `sidebar-static`        | Add to an `<aside>` for a non-collapsing column that embeds anywhere  |
 | `sidebar-static-row`    | Add to `sidebar-static` to lay the menu out as one scrolling strip    |
-| `sidebar-header`        | Add for a pinned region at the top of the sidebar                     |
+| `sidebar-header`        | Add to the region pinned to the top of the sidebar                    |
 | `sidebar-input`         | Add to an `input` or `input-group` for a sidebar search field         |
-| `sidebar-content`       | Add for the scrollable middle of the sidebar                          |
-| `sidebar-group`         | Add to create a labelled section of the content                       |
+| `sidebar-content`       | Add to the scrollable middle of the sidebar                           |
+| `sidebar-group`         | Add to each labeled section of the content                            |
 | `sidebar-group-label`   | Add to the group's heading                                            |
 | `sidebar-group-content` | Add to the wrapper around the group's menu                            |
 | `sidebar-menu`          | Add to a `<nav>` element to create a menu                             |
 | `sidebar-menu-item`     | Add to each row in the menu                                           |
 | `sidebar-menu-button`   | Add to the link or button in a row, with `active` on the current page |
-| `sidebar-footer`        | Add for a pinned region at the bottom of the sidebar                  |
+| `sidebar-footer`        | Add to the region pinned to the bottom of the sidebar                 |
 | `sidebar-page`          | Add to the `<main>` content area beside the sidebar                   |
 
 ```html
@@ -253,7 +251,7 @@ Inside, `sidebar-content` scrolls in the middle while an optional `sidebar-heade
 
 ### Icon collapse
 
-Set `data-sp-collapse="icon"` on the panel to shrink it to a rail of icons. Each button needs a leading icon and a `<span>` label. The rail keeps the icon and shows the label in a tooltip on hover.
+Set `data-sp-collapse="icon"` on the `sidebar` to collapse it to a rail of icons. Give each menu button a leading icon and a `<span>` label, which the rail shows as a tooltip on hover.
 
 ```html preview preset=sidebar
 <div class="sidebar-container">
@@ -343,7 +341,7 @@ Set `data-sp-collapse="icon"` on the panel to shrink it to a rail of icons. Each
 
 ### Offcanvas collapse
 
-`data-sp-collapse="offcanvas"`, the default, slides the panel fully off-screen and the page reclaims the space.
+Set `data-sp-collapse="offcanvas"`, the default, to slide the sidebar off-screen when it collapses.
 
 ```html preview preset=sidebar
 <div class="sidebar-container">
@@ -437,7 +435,7 @@ Set `data-sp-collapse="icon"` on the panel to shrink it to a rail of icons. Each
 
 ### Initially collapsed
 
-Add the `collapsed` class to the panel to render it collapsed on first paint.
+Add `collapsed` to the `sidebar` to render it collapsed on first paint.
 
 ```html preview preset=sidebar
 <div class="sidebar-container">
@@ -529,7 +527,7 @@ Add the `collapsed` class to the panel to render it collapsed on first paint.
 
 ### End sidebar
 
-A sidebar defaults to the start side, the left in LTR. Add `sidebar-end` to move it to the other side, and `sidebar-left` and `sidebar-right` pin a physical edge.
+Add `sidebar-end` for the end side, or pin a physical edge with `sidebar-left` or `sidebar-right`. A sidebar without a side class acts as `sidebar-start` and sits on the start side.
 
 ```html preview preset=sidebar
 <div class="sidebar-container">
@@ -605,7 +603,7 @@ A sidebar defaults to the start side, the left in LTR. Add `sidebar-end` to move
 
 ### Two sidebars
 
-A layout can hold two sidebars at once, for example navigation on the left and a table of contents on the right. Put both in the same `sidebar-container`, each with its own trigger, and they collapse independently.
+Put a start and an end sidebar in one `sidebar-container`, each with its own trigger.
 
 ```html preview preset=sidebar
 <div class="sidebar-container">
@@ -708,7 +706,7 @@ A layout can hold two sidebars at once, for example navigation on the left and a
 
 ### Double sidebar
 
-Nest two `sidebar-static` columns inside a single collapsible sidebar to build inbox-style layouts: a narrow icon rail for switching sections and a wider list beside it. Collapsing to icon mode leaves just the rail.
+Nest two `sidebar-static` columns in an icon-collapse sidebar. Collapsing it leaves only the rail.
 
 ```html preview preset=sidebar
 <div
@@ -884,7 +882,7 @@ Nest two `sidebar-static` columns inside a single collapsible sidebar to build i
 
 ### Inset sidebar
 
-Add `sidebar-inset` to the root for an inset main content area with rounded corners and a shadow. It pairs well with `data-sp-collapse="icon"`, leaving the rail floating beside the inset page.
+Add `sidebar-inset` to the `sidebar-container` to float the page as a rounded card.
 
 ```html preview preset=sidebar
 <div class="sidebar-container sidebar-inset">
@@ -978,7 +976,7 @@ Add `sidebar-inset` to the root for an inset main content area with rounded corn
 
 ### Inside a dialog
 
-Use `sidebar-static` for a non-collapsing column that embeds anywhere, like a settings [dialog](/components/dialog).
+Use `sidebar-static` for a non-collapsing column that embeds anywhere, like in a settings [dialog](/components/dialog).
 
 ```html preview preset=lg open=.dialog
 <button id="settings-trigger" class="btn btn-outline">Open Dialog</button>
@@ -1068,12 +1066,12 @@ Use `sidebar-static` for a non-collapsing column that embeds anywhere, like a se
       </aside>
       <main class="flex h-[480px] flex-1 flex-col overflow-hidden">
         <header class="flex h-16 shrink-0 items-center gap-2 px-4">
-          <nav class="breadcrumb text-sm">
-            <a href="#" class="breadcrumb-link">Settings</a>
-            <span class="breadcrumb-separator" aria-hidden="true">
+          <nav class="breadcrumb">
+            <a href="#" class="breadcrumb-item">Settings</a>
+            <span class="breadcrumb-separator">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
             </span>
-            <span class="breadcrumb-page">Messages &amp; media</span>
+            <a href="#" class="breadcrumb-item active">Messages &amp; media</a>
           </nav>
         </header>
         <div
@@ -1092,7 +1090,7 @@ Use `sidebar-static` for a non-collapsing column that embeds anywhere, like a se
 
 ### Row layout
 
-Add `sidebar-static-row` to lay the menu out as one scrolling strip of links, with the group labels kept for screen readers only. Use it with a breakpoint variant, `max-md:sidebar-static-row`, to turn the column into a strip on phones.
+Add `sidebar-static-row` for a scrolling strip of links, often as `max-md:sidebar-static-row`.
 
 ```html preview preset=base
 <aside class="sidebar-static sidebar-static-row w-full max-w-md rounded-lg border">
@@ -1149,7 +1147,7 @@ Add `sidebar-static-row` to lay the menu out as one scrolling strip of links, wi
 
 ### Sidebar menu
 
-A `sidebar-menu` is a list of `sidebar-menu-item`s, each holding a `sidebar-menu-button`. Buttons can be links or buttons, with `active` marking the current one. These classes work anywhere, not just inside a sidebar.
+Mark the current `sidebar-menu-button` with `active`. The menu classes work outside a sidebar too.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1180,7 +1178,7 @@ A `sidebar-menu` is a list of `sidebar-menu-item`s, each holding a `sidebar-menu
 
 ### Sidebar submenu
 
-A `sidebar-menu-sub` is a nested list of `sidebar-menu-sub-item`s.
+Nest a `sidebar-menu-sub` of `sidebar-menu-sub-item` rows, each with a `sidebar-menu-sub-button`.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1212,7 +1210,7 @@ A `sidebar-menu-sub` is a nested list of `sidebar-menu-sub-item`s.
 </aside>
 ```
 
-Wrap it in a [collapsible](/components/collapsible) to make it expandable, and nest them for a tree like a file explorer.
+Wrap a submenu in a [collapsible](/components/collapsible) to make it expandable, and nest collapsibles for a tree.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1283,7 +1281,7 @@ Wrap it in a [collapsible](/components/collapsible) to make it expandable, and n
 
 ### Menu button sizes
 
-Use `sidebar-menu-button-sm` or `sidebar-menu-button-lg` for smaller or larger rows. The large size suits [brand](/components/brand) rows with a logo or avatar.
+Add `sidebar-menu-button-sm` or `sidebar-menu-button-lg` for smaller or larger rows.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1319,7 +1317,7 @@ Use `sidebar-menu-button-sm` or `sidebar-menu-button-lg` for smaller or larger r
 
 ### Sidebar group
 
-Wrap a labelled section of the menu in a `sidebar-group` with a `sidebar-group-label`. Stack multiple groups to organize the menu, and add a `sidebar-group-action` in the label row, for example to open a [dropdown](/components/dropdown).
+Label a `sidebar-group` with a `sidebar-group-label`. A `sidebar-group-action` sits beside the label.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1374,7 +1372,7 @@ Wrap a labelled section of the menu in a `sidebar-group` with a `sidebar-group-l
 
 ### Actions and badges
 
-Add a `sidebar-menu-action` for a secondary button on a menu item, or a `sidebar-menu-badge` for a count. Both sit on the right of the button.
+Add a `sidebar-menu-action` button or a `sidebar-menu-badge` count at the end of a menu item.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1423,7 +1421,7 @@ Add a `sidebar-menu-action` for a secondary button on a menu item, or a `sidebar
 
 ### Sidebar header
 
-The `sidebar-header` is a pinned region at the top of the panel, typically a [brand](/components/brand) row built with a large menu button and a logo. Pair it with a [dropdown](/components/dropdown) to switch between versions, teams, or workspaces.
+Put a [brand](/components/brand) row in the `sidebar-header`, with a [dropdown](/components/dropdown) to switch teams.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1460,7 +1458,7 @@ The `sidebar-header` is a pinned region at the top of the panel, typically a [br
 
 ### Sidebar search
 
-Add `sidebar-input` to an [input](/components/input), or to an [input group](/components/input-group) for a search field with an icon, typically in the header.
+Add `sidebar-input` to an [input](/components/input) or [input group](/components/input-group) for a search field.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1499,7 +1497,7 @@ Add `sidebar-input` to an [input](/components/input), or to an [input group](/co
 
 ### Sidebar footer
 
-The `sidebar-footer` is a pinned region at the bottom of the panel, often a user row with an [avatar](/components/avatar). Pair it with a [dropdown](/components/dropdown) for an account menu.
+Put a user row with an [avatar](/components/avatar) in the `sidebar-footer`, with a [dropdown](/components/dropdown) for the account menu.
 
 ```html preview
 <aside class="sidebar-static">
@@ -1539,7 +1537,7 @@ The `sidebar-footer` is a pinned region at the bottom of the panel, often a user
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sidebar dir=rtl
 <div id="sidebar-rtl-demo" class="sidebar-container" dir="rtl">
@@ -1822,7 +1820,7 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ## CSS variables
 
-The variables live on `sidebar-container` and `sidebar-static`. Override them per instance with an arbitrary property, or for the whole app with a CSS rule.
+Set the variables on `sidebar-container` or `sidebar-static` with an arbitrary property or a CSS rule.
 
 | Variable                 | Default | Description                      |
 | ------------------------ | ------- | -------------------------------- |
@@ -1834,7 +1832,7 @@ The variables live on `sidebar-container` and `sidebar-static`. Override them pe
 <div class="sidebar-container [--sidebar-width:18rem]"></div>
 ```
 
-The breakpoint where the sidebar switches between the mobile drawer and the desktop column is the `--breakpoint-sidebar` theme token. It follows your `md` breakpoint by default. Override it in your theme to give the sidebar its own value, and the styles and the JavaScript both follow.
+The sidebar switches between drawer and column at the `--breakpoint-sidebar` theme token, `md` by default. Override it in your theme and both the CSS and the JavaScript follow.
 
 ```css
 @theme {
@@ -1865,7 +1863,7 @@ Set each option with its own `data-sp-*` attribute on the `sidebar` element.
 
 ### Events
 
-All events fire on the panel and bubble, so the collapsibles and tooltips inside the sidebar reach the same listeners. Check `e.target` to handle only the sidebar. The `before*` events are cancelable. The mobile drawer fires the show/hide lifecycle, the desktop column fires the collapse/expand lifecycle.
+The mobile drawer fires the show and hide events, and the desktop column fires the collapse and expand events. Events from collapsibles and tooltips inside also bubble, so check `e.target`.
 
 | Event               | When                                     |
 | ------------------- | ---------------------------------------- |
