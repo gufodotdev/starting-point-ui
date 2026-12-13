@@ -3,7 +3,7 @@ title: Modal Dialog
 description: Beautiful, modern modal dialog component for Tailwind CSS. Use it to open a modal window, like for confirmations, forms, and alerts. Easily customizable.
 ---
 
-Use the dialog component to open a modal window above the page, like a confirmation, a short form, or an alert that needs a decision, while blocking interaction with everything behind it. For a panel that slides in from the edge, reach for the [sheet](/components/sheet).
+A modal window that blocks the page behind it. For a panel from the screen edge, use a [sheet](/components/sheet).
 
 ```html preview preset=lg open=.dialog
 <button id="dialog-1-trigger" class="btn btn-outline">Open Dialog</button>
@@ -58,17 +58,18 @@ Use the dialog component to open a modal window above the page, like a confirmat
 
 ## Usage
 
-Add the `dialog` class to a `<dialog>` element. Give your trigger an `id`, then point the dialog at it with `data-sp-toggle`. The trigger can be any element. Close the dialog with `data-sp-dismiss` on a button, a backdrop click, or the Escape key.
+Point a `<dialog class="dialog">` at a trigger with `data-sp-toggle` and put a `dialog-panel` inside.
 
 | Class                | Description                                                               |
 | -------------------- | ------------------------------------------------------------------------- |
 | `dialog`             | Add to the `<dialog>` element, which fills the viewport and dims the page |
-| `dialog-panel`       | Add to the child element that is the visible panel                        |
+| `dialog-panel`       | Add to the visible panel inside the dialog                                |
 | `dialog-header`      | Add to the block holding the title and description                        |
-| `dialog-title`       | Add to a heading element to create the dialog title                       |
-| `dialog-description` | Add to a paragraph to create the supporting description                   |
-| `dialog-content`     | Add to the body section between header and footer                         |
+| `dialog-title`       | Add to the heading that labels the dialog                                 |
+| `dialog-description` | Add to the paragraph that describes the dialog                            |
+| `dialog-content`     | Add to the body between the header and footer                             |
 | `dialog-footer`      | Add to the action row at the bottom of the panel                          |
+| `shown`              | Add to `dialog` to show it on load                                        |
 
 ```html
 <!-- This is a button toggling the dialog -->
@@ -92,7 +93,7 @@ Add the `dialog` class to a `<dialog>` element. Give your trigger an `id`, then 
 
 ### Custom close button
 
-Any element with `data-sp-dismiss` closes the dialog, so put close buttons wherever the layout needs them.
+Add `data-sp-dismiss` to any element inside the dialog to close the dialog on click.
 
 ```html preview preset=lg open=.dialog
 <button id="dialog-share-trigger" class="btn btn-outline">Share</button>
@@ -132,7 +133,7 @@ Any element with `data-sp-dismiss` closes the dialog, so put close buttons where
 
 ### Dialog with a sticky footer
 
-Cap the body's height and let it scroll on its own: the header and footer stay pinned while the content scrolls between them.
+Add `max-h-[50vh] overflow-y-auto` to `dialog-content` to scroll it between header and footer.
 
 ```html preview preset=lg open=.dialog
 <button id="dialog-sticky-trigger" class="btn btn-outline">
@@ -222,7 +223,7 @@ Cap the body's height and let it scroll on its own: the header and footer stay p
 
 ### Scrollable dialog
 
-The same scrolling body without a footer.
+Add the same `max-h-[50vh] overflow-y-auto` to `dialog-content` in a dialog without a footer.
 
 ```html preview preset=lg open=.dialog
 <button id="dialog-scroll-trigger" class="btn btn-outline">
@@ -308,7 +309,7 @@ The same scrolling body without a footer.
 
 ### Initially open dialog
 
-Add the `shown` class and the dialog renders open with no enter animation, like when a submitted form comes back with validation errors.
+Add `shown` to render the dialog open with no enter animation, like a form returned with errors.
 
 ```html preview preset=lg
 <button id="dialog-open-trigger" class="btn btn-outline">Create account</button>
@@ -358,7 +359,7 @@ Add the `shown` class and the dialog renders open with no enter animation, like 
 
 ### Alert dialog
 
-An [alert dialog](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/) interrupts the user and requires a choice. Add `data-sp-static` so a backdrop click won't dismiss it, and author `role="alertdialog"` on the element. Put `autofocus` on the least destructive action and skip the close button. Escape still closes it, so keyboard users are never stuck.
+An [alert dialog](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/) requires a choice. Add `role="alertdialog"` and `data-sp-static`, which stops a backdrop click from closing it, and put `autofocus` on the least destructive action. Escape still closes it.
 
 ```html preview preset=lg open=.dialog
 <button id="alert-trigger" class="btn btn-outline">Show Dialog</button>
@@ -387,7 +388,7 @@ An [alert dialog](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/) interru
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Position the close button with `inset-e-3` instead of `right-3` so it follows the text direction. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Use `inset-e-3`, not `right-3`, on the close button.
 
 ```html preview preset=lg open=.dialog dir=rtl
 <div id="dialog-rtl-demo" dir="rtl">
@@ -441,7 +442,7 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ## CSS variables
 
-One variable sets the panel's padding, section gap, and section insets. Override it per dialog with an arbitrary property, or for the whole app with a CSS rule.
+`--dialog-spacing` sets the panel's padding, section gap, and section insets.
 
 | Variable           | Default  | Description                                          |
 | ------------------ | -------- | ---------------------------------------------------- |
@@ -470,7 +471,7 @@ Set each option with its own `data-sp-*` attribute on the `dialog` element.
 
 ### Events
 
-Lifecycle events fire on the dialog element and bubble, so a tooltip or menu inside the dialog reaches the same listener. Check `e.target` to handle only the dialog. The `before*` events are cancelable.
+Events fire on the dialog and bubble from components inside it, so check `e.target`.
 
 | Event              | When                                       |
 | ------------------ | ------------------------------------------ |
