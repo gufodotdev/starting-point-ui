@@ -3,7 +3,7 @@ title: Table of Contents
 description: Beautiful, modern table of contents component for Tailwind CSS. Use it to link to the sections of a long page, like in docs, guides or articles. Easily customizable.
 ---
 
-Use the table of contents component to link to the sections of a long page and highlight the one being read, like in docs, guides or articles. For navigation between pages, use a [sidebar](/components/sidebar).
+A table of contents that links to the sections of a page and highlights the one being read.
 
 ```html preview preset=base
 <div class="flex w-full max-w-2xl gap-10">
@@ -43,14 +43,14 @@ Use the table of contents component to link to the sections of a long page and h
 
 ## Usage
 
-Add the `toc` class to a `<nav>` and point a `toc-link` at each heading you want listed, by its id. Mark the first link `active`. When a sticky header covers the top of the page, give the headings a `scroll-mt-*` utility or the page a `scroll-pt-*` utility.
+Add `toc` to a `<nav>` and point each `toc-link` at a heading's `id`, with `active` on the first. Under a sticky header, offset the headings with `scroll-mt-*` or their scroll container with `scroll-pt-*`.
 
-| Class       | Description                                          |
-| ----------- | ---------------------------------------------------- |
-| `toc`       | Add to the `<nav>` holding the links                 |
-| `toc-title` | Add to the heading above the links                   |
-| `toc-list`  | Add to a `<ul>` of links, nest one for subsections   |
-| `toc-link`  | Add to each `<a>`, with `active` on the current one  |
+| Class       | Description                                         |
+| ----------- | --------------------------------------------------- |
+| `toc`       | Add to the `<nav>` holding the links                |
+| `toc-title` | Add to the heading above the links                  |
+| `toc-list`  | Add to a `<ul>` of links, nest one for subsections  |
+| `toc-link`  | Add to each `<a>`, with `active` on the current one |
 
 ```html
 <nav class="toc">
@@ -71,7 +71,7 @@ Add the `toc` class to a `<nav>` and point a `toc-link` at each heading you want
 
 ### Showing the current section
 
-Listen for `sp-change` to use the current section elsewhere, like in a reading bar.
+Listen for `sp-change` to show the current section elsewhere, like in a reading bar.
 
 ```html preview preset=base
 <div class="flex w-full max-w-2xl flex-col gap-4">
@@ -118,11 +118,11 @@ Listen for `sp-change` to use the current section elsewhere, like in a reading b
 
 ### Events
 
-The event fires on the `toc` element and carries the current link in `detail.link`.
+`sp-change` fires on the `toc` element and carries the current link in `detail.link`.
 
-| Event       | When                          |
-| ----------- | ----------------------------- |
-| `sp-change` | A new section became current  |
+| Event       | When                         |
+| ----------- | ---------------------------- |
+| `sp-change` | A new section became current |
 
 ```js
 toc.addEventListener("sp-change", (e) => {
