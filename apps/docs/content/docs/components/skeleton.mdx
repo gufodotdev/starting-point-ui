@@ -3,7 +3,7 @@ title: Skeleton
 description: Beautiful, modern skeleton loader component for Tailwind CSS. Use it to show a placeholder while content loads, like a card or a table. Easily customizable.
 ---
 
-Use the skeleton component to show a pulsing placeholder in the shape of content while it loads, like a card, a table, or a form. For progress with a known duration, reach for the [progress](/components/progress) bar.
+A pulsing skeleton loader that stands in for content while it loads.
 
 ```html preview preset=sm
 <div class="flex items-center gap-4">
@@ -17,7 +17,7 @@ Use the skeleton component to show a pulsing placeholder in the shape of content
 
 ## Usage
 
-Add the `skeleton` class to an element and size it with width and height utilities to match the content it stands in for. It comes with the muted fill, rounded corners, and pulse animation, so shape it into bars, circles, or blocks.
+Add `skeleton` to an element and size it with width and height utilities.
 
 | Class      | Description                  |
 | ---------- | ---------------------------- |
@@ -31,7 +31,7 @@ Add the `skeleton` class to an element and size it with width and height utiliti
 
 ### Avatar skeleton
 
-A circle for the avatar and two bars for the text beside it.
+Round one skeleton with `rounded-full` for the avatar and stack two bars beside it for the text.
 
 ```html preview preset=sm
 <div class="flex w-fit items-center gap-4">
@@ -45,7 +45,7 @@ A circle for the avatar and two bars for the text beside it.
 
 ### Card skeleton
 
-Skeletons standing in for a card's text and media.
+Put skeletons in a [card](/components/card) in place of its text and media.
 
 ```html preview preset=base
 <div class="card w-full max-w-xs">
@@ -61,7 +61,7 @@ Skeletons standing in for a card's text and media.
 
 ### Text skeleton
 
-A paragraph placeholder from stacked bars.
+Stack full-width bars and end with a shorter one for a paragraph.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-xs flex-col gap-2">
@@ -73,7 +73,7 @@ A paragraph placeholder from stacked bars.
 
 ### Form skeleton
 
-Label and field pairs while a form loads.
+Pair a short bar for each label with a taller one for its field.
 
 ```html preview preset=base
 <div class="flex w-full max-w-xs flex-col gap-7">
@@ -91,7 +91,7 @@ Label and field pairs while a form loads.
 
 ### Table skeleton
 
-Repeated rows of columns for tabular data.
+Repeat a row of bars sized like the columns for tabular data.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-2">
@@ -125,7 +125,7 @@ Repeated rows of columns for tabular data.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="skeleton-rtl-demo" dir="rtl" class="flex items-center gap-4">
