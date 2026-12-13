@@ -3,7 +3,7 @@ title: Input
 description: Beautiful, modern input component for Tailwind CSS. Use it to capture a single line of text, like a name, an email, or a search query. Easily customizable.
 ---
 
-Use the input component to capture a single line of text, like a name, an email, or a search query. Pair it with a [field](/components/field) for a label and description, and for multi-line text, reach for the [textarea](/components/textarea).
+A text input for a single line, like a name, an email, or a search query.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -22,7 +22,7 @@ Use the input component to capture a single line of text, like a name, an email,
 
 ## Usage
 
-Add the `input` class to an `<input>` element. It styles all the textual types plus file inputs, and reads validation state from `aria-invalid`.
+Add the `input` class to an `<input>` of any text type or of `type="file"`.
 
 | Class      | Description                        |
 | ---------- | ---------------------------------- |
@@ -37,7 +37,7 @@ Add the `input` class to an `<input>` element. It styles all the textual types p
 
 ### Basic input
 
-A bare input with only a placeholder.
+Use an input on its own, without a wrapper.
 
 ```html preview preset=sm
 <input class="input w-full max-w-sm" placeholder="Enter text" />
@@ -62,7 +62,7 @@ Wrap the input in a [field](/components/field) with a [label](/components/label)
 
 ### Stacked inputs
 
-Stack several fields with a [field group](/components/field).
+Stack several fields with a [field group](/components/field#field-group).
 
 ```html preview preset=base
 <div class="field-group w-full max-w-sm">
@@ -89,7 +89,7 @@ Stack several fields with a [field group](/components/field).
 
 ### Disabled
 
-Add `disabled` and the input mutes itself and blocks interaction.
+Add `disabled` to the input.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -107,7 +107,7 @@ Add `disabled` and the input mutes itself and blocks interaction.
 
 ### Invalid
 
-Set `aria-invalid` on the input for the error ring.
+Add `aria-invalid="true"` to the input for the error ring.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -124,7 +124,7 @@ Set `aria-invalid` on the input for the error ring.
 
 ### File input
 
-File inputs get matching button-like styling for the browse control.
+The `input` class also styles the browse button of a file input.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -136,7 +136,7 @@ File inputs get matching button-like styling for the browse control.
 
 ### Input with a button
 
-Lay the input out beside a [button](/components/button) with a horizontal field.
+Put the input beside a [button](/components/button) in a `field` with `field-horizontal`.
 
 ```html preview preset=sm
 <div class="field field-horizontal w-full max-w-sm">
@@ -147,7 +147,7 @@ Lay the input out beside a [button](/components/button) with a horizontal field.
 
 ### Inputs in a grid
 
-Arrange fields in columns with grid utilities on a [field group](/components/field).
+Add grid utilities to a [field group](/components/field#field-group) to arrange fields in columns.
 
 ```html preview preset=sm
 <div class="field-group grid w-full max-w-sm grid-cols-2">
@@ -164,7 +164,7 @@ Arrange fields in columns with grid utilities on a [field group](/components/fie
 
 ### Required input
 
-Mark the label and add `required` so the browser enforces the field.
+Add `required` to the input so the browser enforces it, and mark the label with an asterisk.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -184,7 +184,7 @@ Mark the label and add `required` so the browser enforces the field.
 
 ### Input with a badge
 
-Labels are flex rows, so a [badge](/components/badge) slots in next to the text.
+Labels are flex rows, so a [badge](/components/badge) inside one sits next to the text.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -301,7 +301,7 @@ Compose inputs, a [select](/components/select), and actions into a full form.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="input-rtl-demo" class="field w-full max-w-sm" dir="rtl">
