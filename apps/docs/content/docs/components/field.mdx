@@ -3,7 +3,7 @@ title: Form Field
 description: Beautiful, modern form field component for Tailwind CSS. Use it to lay out a control with its label, like an input or a checkbox. Easily customizable.
 ---
 
-Use the field component to wrap a form control with its label, description, and error message, like an [input](/components/input), a [select](/components/select), or a checkbox. For complete forms built from fields, see the [forms](/components/forms) page.
+A wrapper that lays out a form control with its label, description, and error message.
 
 ```html preview preset=base h=50rem
 <form class="field-group w-full max-w-md">
@@ -90,21 +90,22 @@ Use the field component to wrap a form control with its label, description, and 
 
 ## Usage
 
-Add the `field` class to a wrapper and put the label, control, and supporting text inside. Fields stack vertically by default. Group several with `field-group`.
+Wrap each control with its label and supporting text in a `field`, and stack fields in a `field-group`.
 
-| Class                                 | Description                                                                   |
-| ------------------------------------- | ----------------------------------------------------------------------------- |
-| `field`                               | Add to the wrapper around a label, control, and supporting text               |
-| `field-horizontal` `field-responsive` | Add to `field` to lay it out in a row, always or from the `md` container size |
-| `field-content`                       | Add to a block holding a title and description inside a field                 |
-| `field-title`                         | Add to a heading inside `field-content`                                       |
-| `field-description`                   | Add to a paragraph with supporting text                                       |
-| `field-error`                         | Add to a paragraph with a validation message                                  |
-| `field-group`                         | Add to a container stacking several fields                                    |
-| `field-set`                           | Add to a `<fieldset>` wrapping related fields                                 |
-| `field-legend`                        | Add to the `<legend>` of a field set                                          |
-| `field-legend-label`                  | Add to `field-legend` for a label-sized legend                                |
-| `field-separator`                     | Add to a divider between fields, with optional text in a `<span>`             |
+| Class                | Description                                                       |
+| -------------------- | ----------------------------------------------------------------- |
+| `field`              | Add to the wrapper around a label, control, and supporting text   |
+| `field-horizontal`   | Add to `field` to lay it out in a row                             |
+| `field-responsive`   | Add to `field` for a row from the `md` container size up          |
+| `field-content`      | Add to a block holding a title and description inside a field     |
+| `field-title`        | Add to a title in place of a `<label>`                            |
+| `field-description`  | Add to a paragraph with supporting text                           |
+| `field-error`        | Add to a paragraph with a validation message                      |
+| `field-group`        | Add to a container stacking several fields                        |
+| `field-set`          | Add to a `<fieldset>` wrapping related fields                     |
+| `field-legend`       | Add to the `<legend>` of a field set                              |
+| `field-legend-label` | Add to `field-legend` for a label-sized legend                    |
+| `field-separator`    | Add to a divider between fields, with optional text in a `<span>` |
 
 ```html
 <div class="field">
@@ -118,7 +119,7 @@ Add the `field` class to a wrapper and put the label, control, and supporting te
 
 ### Input field
 
-Stack the label, control, and description in any order and the field spaces them.
+Stack the label, input, and description in any order, and the field spaces them.
 
 ```html preview preset=base
 <fieldset class="field-set w-full max-w-sm">
@@ -139,7 +140,7 @@ Stack the label, control, and description in any order and the field spaces them
 
 ### Textarea field
 
-A [textarea](/components/textarea) works like any other control.
+Put a [textarea](/components/textarea) in a field like any other control.
 
 ```html preview preset=base
 <fieldset class="field-set w-full max-w-sm">
@@ -155,7 +156,7 @@ A [textarea](/components/textarea) works like any other control.
 
 ### Select field
 
-A [select](/components/select) with a label and supporting text.
+Put a [select](/components/select) in a field with a label and supporting text.
 
 ```html preview preset=base
 <div class="field w-full max-w-sm">
@@ -177,7 +178,7 @@ A [select](/components/select) with a label and supporting text.
 
 ### Slider field
 
-Fields also wrap controls without a `<label>` element, like a [slider](/components/slider) titled with a `field-title`.
+Use a `field-title` to name a control without a `<label>`, like a [slider](/components/slider).
 
 ```html preview preset=base
 <div class="field w-full max-w-sm">
@@ -218,7 +219,7 @@ Group related fields in a `field-set` with a `field-legend` so they are announce
 
 ### Checkbox field
 
-Horizontal fields lay out [checkboxes](/components/checkbox), with a `field-separator` dividing sections.
+Add `field-horizontal` to put each [checkbox](/components/checkbox) beside its label.
 
 ```html preview preset=base
 <div class="field-group w-full max-w-sm">
@@ -260,7 +261,7 @@ Horizontal fields lay out [checkboxes](/components/checkbox), with a `field-sepa
 
 ### Radio field
 
-A [radio group](/components/radio-group) in a field set, one horizontal field per option.
+Put a [radio group](/components/radio-group) in a `field-set`, with one horizontal field per option.
 
 ```html preview preset=base
 <fieldset class="field-set w-full max-w-sm">
@@ -285,7 +286,7 @@ A [radio group](/components/radio-group) in a field set, one horizontal field pe
 
 ### Switch field
 
-A horizontal field puts a [switch](/components/switch) beside its label.
+Add `field-horizontal` to put a [switch](/components/switch) beside its label.
 
 ```html preview preset=base
 <div class="field field-horizontal w-full max-w-sm">
@@ -296,7 +297,7 @@ A horizontal field puts a [switch](/components/switch) beside its label.
 
 ### Choice card
 
-Wrap a horizontal field in a [label](/components/label) and the whole card becomes clickable, tinting itself while checked.
+Wrap a field in a [label](/components/label) to make a clickable choice card that tints while checked.
 
 ```html preview preset=base
 <div class="field-group w-full max-w-sm">
@@ -329,7 +330,7 @@ Wrap a horizontal field in a [label](/components/label) and the whole card becom
 
 ### Field group
 
-Stack sections of fields with a `field-group` and divide them with separators.
+Stack field sets in a `field-group` and divide them with a `field-separator`.
 
 ```html preview preset=base
 <div class="field-group w-full max-w-sm">
@@ -369,7 +370,7 @@ Stack sections of fields with a `field-group` and divide them with separators.
 
 ### Responsive field
 
-Add `field-responsive` and the field stacks on narrow containers and becomes a row from the `md` container size. Resize the preview to see it switch.
+Add `field-responsive` for a row that stacks when its `field-group` is under the `md` container size.
 
 ```html preview preset=base
 <form class="w-full max-w-lg">
@@ -395,7 +396,7 @@ Add `field-responsive` and the field stacks on narrow containers and becomes a r
 
 ### Invalid field
 
-Set `aria-invalid` on the control for the error ring and put the message in a `field-error`.
+Set `aria-invalid="true"` on the control for the error ring and put the message in a `field-error`.
 
 ```html preview preset=base
 <div class="field w-full max-w-sm">
@@ -407,7 +408,7 @@ Set `aria-invalid` on the control for the error ring and put the message in a `f
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base h=50rem dir=rtl
 <div id="field-rtl-demo" dir="rtl" class="w-full max-w-sm">
