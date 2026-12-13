@@ -3,7 +3,7 @@ title: Context Menu
 description: Beautiful, modern context menu component for Tailwind CSS. Use it to show actions on right click, like on a file, a table row, or a canvas. Easily customizable.
 ---
 
-Use the context menu component to show a menu of actions on right click or long press, like on a file, a table row, or a canvas. For a menu that opens from a button, use the [dropdown menu](/components/dropdown).
+A right-click menu of actions that also opens on long press. For a button menu, use a [dropdown](/components/dropdown).
 
 ```html preview preset=base align=top open=.context-menu
 <div
@@ -32,24 +32,24 @@ Use the context menu component to show a menu of actions on right click or long 
     <svg class="ml-auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
   </button>
   <div class="context-menu-separator"></div>
-  <label class="context-menu-item context-menu-item-checkbox">
+  <div class="context-menu-item context-menu-item-checkbox">
     <input type="checkbox" checked />
     Show Bookmarks
-  </label>
-  <label class="context-menu-item context-menu-item-checkbox">
+  </div>
+  <div class="context-menu-item context-menu-item-checkbox">
     <input type="checkbox" />
     Show Full URLs
-  </label>
+  </div>
   <div class="context-menu-separator"></div>
   <div class="context-menu-label">People</div>
-  <label class="context-menu-item context-menu-item-radio">
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-demo-people" value="pedro" checked />
     Pedro Duarte
-  </label>
-  <label class="context-menu-item context-menu-item-radio">
+  </div>
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-demo-people" value="colm" />
     Colm Tuite
-  </label>
+  </div>
 </div>
 
 <div class="context-menu context-menu-sub w-44" data-sp-toggle="#cm-demo-more" data-sp-mode="hover" data-sp-placement="inline-end-start">
@@ -65,20 +65,20 @@ Use the context menu component to show a menu of actions on right click or long 
 
 ## Usage
 
-Add the `context-menu` class to the menu panel and point it at the area it belongs to with `data-sp-toggle`. Give the area an id and the `context-menu-trigger` class. Fill the menu with `context-menu-item` buttons, and pick whichever other parts it needs: labels, separators, shortcuts, checkable items, a submenu.
+Add `context-menu-trigger` to the area that opens the menu and give it an `id`. Then point a `<div class="context-menu">` holding the items at that `id` with `data-sp-toggle`.
 
-| Class                           | Description                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------ |
-| `context-menu`                  | Add to the menu panel, which carries the `data-sp-*` options                               |
-| `context-menu-sub`              | Add to a nested `context-menu` that opens from an item                                     |
-| `context-menu-trigger`          | Add to the area that opens the menu                                                        |
-| `context-menu-item`             | Add to each action, on a native `<button>` or `<a>`                                        |
-| `context-menu-item-destructive` | Add to `context-menu-item` for a destructive action                                        |
-| `context-menu-item-checkbox`    | Add to `context-menu-item` wrapping a hidden `<input type="checkbox">` that holds the state |
-| `context-menu-item-radio`       | Add to `context-menu-item` wrapping a hidden `<input type="radio">` with a shared `name`    |
-| `context-menu-label`            | Add to a heading above a group of items                                                    |
-| `context-menu-separator`        | Add to an element between items to divide them                                             |
-| `context-menu-shortcut`         | Add to a `<span>` inside an item for a keyboard hint                                       |
+| Class                           | Description                                                      |
+| ------------------------------- | ---------------------------------------------------------------- |
+| `context-menu`                  | Add to the menu panel, which carries the `data-sp-*` options     |
+| `context-menu-sub`              | Add to a nested `context-menu` that opens from an item           |
+| `context-menu-trigger`          | Add to the area that opens the menu                              |
+| `context-menu-item`             | Add to each action, on a native `<button>` or `<a>`              |
+| `context-menu-item-destructive` | Add to `context-menu-item` for a destructive action              |
+| `context-menu-item-checkbox`    | Add to `context-menu-item` wrapping an `<input type="checkbox">` |
+| `context-menu-item-radio`       | Add to `context-menu-item` wrapping an `<input type="radio">`    |
+| `context-menu-label`            | Add to a heading above a group of items                          |
+| `context-menu-separator`        | Add to an element between items to divide them                   |
+| `context-menu-shortcut`         | Add to a `<span>` inside an item for a keyboard hint             |
 
 ```html
 <div id="my-area" class="context-menu-trigger">Right click here</div>
@@ -95,7 +95,7 @@ Add the `context-menu` class to the menu panel and point it at the area it belon
 
 ### Basic context menu
 
-A plain menu of actions.
+A list of `context-menu-item` buttons. Add `aria-disabled="true"` to disable one.
 
 ```html preview preset=base align=top open=.context-menu
 <div
@@ -115,7 +115,7 @@ A plain menu of actions.
 
 ### Context menu submenu
 
-Nest menus by pointing a second context menu at an item and adding `context-menu-sub`. Hover mode opens it when the pointer reaches the item.
+Add `context-menu-sub` to a second menu, point it at an item with `data-sp-toggle`, and set `data-sp-mode="hover"` so it opens from that item instead of on right click.
 
 ```html preview preset=base align=top open=.context-menu
 <div
@@ -154,7 +154,7 @@ Nest menus by pointing a second context menu at an item and adding `context-menu
 
 ### Keyboard shortcuts
 
-Hint an item's keyboard shortcut with a `context-menu-shortcut` at its end.
+Add a `context-menu-shortcut` span at the end of an item to show its keyboard shortcut.
 
 ```html preview preset=base align=top open=.context-menu
 <div
@@ -237,7 +237,7 @@ Group related items under a `context-menu-label` and divide groups with a `conte
 
 ### Context menu items with icons
 
-Lead items with an icon, sized automatically.
+Lead an item with an `<svg>`. It renders at `size-4` unless it has its own `size-*` class.
 
 ```html preview preset=base align=top open=.context-menu
 <div
@@ -271,7 +271,7 @@ Lead items with an icon, sized automatically.
 
 ### Checkbox items
 
-Make items checkable with `context-menu-item-checkbox`. A hidden checkbox input holds the state, so `checked`, `change` events, and form submission work like any input, and toggling keeps the menu open.
+Add `context-menu-item-checkbox` to an item wrapping a checkbox. Toggling it keeps the menu open.
 
 ```html preview preset=base align=top open=.context-menu
 <div
@@ -283,24 +283,24 @@ Make items checkable with `context-menu-item-checkbox`. A hidden checkbox input 
 </div>
 
 <div class="context-menu" data-sp-toggle="#cm-check-area">
-  <label class="context-menu-item context-menu-item-checkbox">
+  <div class="context-menu-item context-menu-item-checkbox">
     <input type="checkbox" checked />
     Show Bookmarks Bar
-  </label>
-  <label class="context-menu-item context-menu-item-checkbox">
+  </div>
+  <div class="context-menu-item context-menu-item-checkbox">
     <input type="checkbox" />
     Show Full URLs
-  </label>
-  <label class="context-menu-item context-menu-item-checkbox">
+  </div>
+  <div class="context-menu-item context-menu-item-checkbox">
     <input type="checkbox" checked />
     Show Developer Tools
-  </label>
+  </div>
 </div>
 ```
 
 ### Radio items
 
-Give `context-menu-item-radio` inputs a shared `name` and the browser keeps the set exclusive. Read the choice with `input[name=cm-radio-theme]:checked`.
+Add `context-menu-item-radio` to items that wrap radio inputs with a shared `name`.
 
 ```html preview preset=base align=top open=.context-menu
 <div
@@ -313,34 +313,34 @@ Give `context-menu-item-radio` inputs a shared `name` and the browser keeps the 
 
 <div class="context-menu" data-sp-toggle="#cm-radio-area">
   <div class="context-menu-label">People</div>
-  <label class="context-menu-item context-menu-item-radio">
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-radio-people" value="pedro" checked />
     Pedro Duarte
-  </label>
-  <label class="context-menu-item context-menu-item-radio">
+  </div>
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-radio-people" value="colm" />
     Colm Tuite
-  </label>
+  </div>
   <div class="context-menu-separator"></div>
   <div class="context-menu-label">Theme</div>
-  <label class="context-menu-item context-menu-item-radio">
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-radio-theme" value="light" checked />
     Light
-  </label>
-  <label class="context-menu-item context-menu-item-radio">
+  </div>
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-radio-theme" value="dark" />
     Dark
-  </label>
-  <label class="context-menu-item context-menu-item-radio">
+  </div>
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-radio-theme" value="system" />
     System
-  </label>
+  </div>
 </div>
 ```
 
 ### Destructive items
 
-Mark a dangerous action with `context-menu-item-destructive`.
+Add `context-menu-item-destructive` to an item for a dangerous action.
 
 ```html preview preset=base align=top open=.context-menu
 <div
@@ -370,7 +370,7 @@ Mark a dangerous action with `context-menu-item-destructive`.
 
 ### Context menu placement
 
-Set which side of the pointer the menu opens on with `data-sp-placement`. It accepts any [Floating UI placement](https://floating-ui.com/docs/computeposition#placement), plus the logical sides `inline-start` and `inline-end` that follow the text direction, and flips on its own when there isn't room.
+Set `data-sp-placement` to choose the side of the pointer the menu opens on. It takes a [Floating UI placement](https://floating-ui.com/docs/computeposition#placement) or the logical `inline-start` and `inline-end`, which follow the text direction.
 
 ```html preview preset=base align=top
 <div class="grid w-full max-w-sm grid-cols-2 gap-4">
@@ -430,7 +430,7 @@ Set which side of the pointer the menu opens on with `data-sp-placement`. It acc
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Flip directional icons with `rtl:rotate-180`. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Flip directional icons with `rtl:rotate-180`.
 
 ```html preview preset=base align=top open=.context-menu dir=rtl
 <div id="cm-rtl-demo" class="w-full max-w-xs" dir="rtl">
@@ -452,24 +452,24 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
     <svg class="ms-auto rtl:rotate-180" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
   </button>
   <div class="context-menu-separator"></div>
-  <label class="context-menu-item context-menu-item-checkbox">
+  <div class="context-menu-item context-menu-item-checkbox">
     <input type="checkbox" checked />
     <span data-i18n="showBookmarks">إظهار الإشارات المرجعية</span>
-  </label>
-  <label class="context-menu-item context-menu-item-checkbox">
+  </div>
+  <div class="context-menu-item context-menu-item-checkbox">
     <input type="checkbox" />
     <span data-i18n="showFullUrls">إظهار عناوين URL الكاملة</span>
-  </label>
+  </div>
   <div class="context-menu-separator"></div>
   <div class="context-menu-label" data-i18n="people">الأشخاص</div>
-  <label class="context-menu-item context-menu-item-radio">
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-rtl-people" value="pedro" checked />
     <span data-i18n="pedro">Pedro Duarte</span>
-  </label>
-  <label class="context-menu-item context-menu-item-radio">
+  </div>
+  <div class="context-menu-item context-menu-item-radio">
     <input type="radio" name="cm-rtl-people" value="colm" />
     <span data-i18n="colm">Colm Tuite</span>
-  </label>
+  </div>
 </div>
 
 <div class="context-menu context-menu-sub w-44" data-sp-toggle="#cm-rtl-nav" data-sp-mode="hover" data-sp-placement="inline-end-start">
@@ -534,16 +534,16 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 Set each option with its own `data-sp-*` attribute on the `context-menu` element.
 
-| Attribute              | Values                 | Default              |
-| ---------------------- | ---------------------- | -------------------- |
-| `data-sp-toggle`       | CSS selector           | None                 |
-| `data-sp-placement`    | Floating UI placement  | `right-start`        |
-| `data-sp-offset`       | Number                 | `0`                  |
-| `data-sp-align-offset` | Number                 | `4`                  |
-| `data-sp-mode`         | `context` \| `hover`   | `context`            |
-| `data-sp-item`         | CSS selector           | `.context-menu-item` |
+| Attribute              | Values                          | Default              |
+| ---------------------- | ------------------------------- | -------------------- |
+| `data-sp-toggle`       | CSS selector                    | None                 |
+| `data-sp-placement`    | Floating UI placement           | `right-start`        |
+| `data-sp-offset`       | Number                          | `0`                  |
+| `data-sp-align-offset` | Number                          | `4`                  |
+| `data-sp-mode`         | `context` \| `click` \| `hover` | `context`            |
+| `data-sp-item`         | CSS selector                    | `.context-menu-item` |
 
-A submenu sets `data-sp-mode="hover"` so it opens from its item instead of a right click.
+Set `data-sp-mode="hover"` on a submenu so it opens from its item instead of on right click.
 
 ```html
 <div
@@ -557,7 +557,7 @@ A submenu sets `data-sp-mode="hover"` so it opens from its item instead of a rig
 
 ### Events
 
-Lifecycle events fire on the context menu element and bubble, so a submenu inside the menu reaches the same listener. Check `e.target` to handle only the context menu. The `before*` events are cancelable.
+Lifecycle events fire on the `context-menu` element and bubble, so check `e.target`.
 
 | Event           | When                        |
 | --------------- | --------------------------- |
@@ -579,11 +579,11 @@ menu.addEventListener("sp-show", (e) => {
 
 Get the instance with `sp.contextMenu(el)`, then call its methods:
 
-| Method     | Description                |
-| ---------- | -------------------------- |
-| `show()`   | Open the menu at its area  |
-| `hide()`   | Close the menu             |
-| `toggle()` | Open if closed, else close |
+| Method     | Description                             |
+| ---------- | --------------------------------------- |
+| `show()`   | Open the menu at the center of its area |
+| `hide()`   | Close the menu                          |
+| `toggle()` | Open if closed, else close              |
 
 ```js
 sp.contextMenu(document.querySelector(".context-menu")).show();
