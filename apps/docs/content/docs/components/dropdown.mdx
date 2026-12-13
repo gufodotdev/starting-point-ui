@@ -3,7 +3,7 @@ title: Dropdown Menu
 description: Beautiful, modern dropdown menu component for Tailwind CSS. Use it to show a menu of actions, like a user menu or row actions. Easily customizable.
 ---
 
-Use the dropdown component to show a menu of actions behind a trigger, like a user menu or the commands behind a "more" button. For rich free-form content, reach for the [popover](/components/popover), and for picking a value in a form, the [select](/components/select) or [combobox](/components/combobox).
+A dropdown menu of actions that opens from a button. For free-form content, use a [popover](/components/popover).
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-demo-trigger" class="btn btn-outline">Open</button>
@@ -43,19 +43,19 @@ Use the dropdown component to show a menu of actions behind a trigger, like a us
 
 ## Usage
 
-Add the `dropdown` class to the menu panel and point it at its trigger with `data-sp-toggle`. It opens on click and closes when an action is chosen, on an outside click, or with Escape.
+Add the `dropdown` class to the menu panel and point it at its trigger with `data-sp-toggle`.
 
-| Class                       | Description                                                                             |
-| --------------------------- | --------------------------------------------------------------------------------------- |
-| `dropdown`                  | Add to the menu panel, which carries the `data-sp-*` options                            |
-| `dropdown-label`            | Add to a heading above a group of items                                                 |
-| `dropdown-item`             | Add to each action, on a native `<button>` or `<a>`                                     |
-| `dropdown-item-destructive` | Add to `dropdown-item` for a destructive action                                         |
-| `dropdown-item-checkbox`    | Add to `dropdown-item` wrapping a hidden `<input type="checkbox">` that holds the state |
-| `dropdown-item-radio`       | Add to `dropdown-item` wrapping a hidden `<input type="radio">` with a shared `name`    |
-| `dropdown-shortcut`         | Add to a `<span>` inside an item for a keyboard hint                                    |
-| `dropdown-separator`        | Add to an element between items to divide them                                          |
-| `dropdown-sub`              | Add to a nested `dropdown` that opens from an item                                      |
+| Class                       | Description                                                  |
+| --------------------------- | ------------------------------------------------------------ |
+| `dropdown`                  | Add to the menu panel, which carries the `data-sp-*` options |
+| `dropdown-sub`              | Add to a nested `dropdown` that opens from an item           |
+| `dropdown-label`            | Add to a heading above a group of items                      |
+| `dropdown-item`             | Add to each action, on a native `<button>` or `<a>`          |
+| `dropdown-item-destructive` | Add to `dropdown-item` for a destructive action              |
+| `dropdown-item-checkbox`    | Add to `dropdown-item` wrapping an `<input type="checkbox">` |
+| `dropdown-item-radio`       | Add to `dropdown-item` wrapping an `<input type="radio">`    |
+| `dropdown-shortcut`         | Add to a `<span>` inside an item for a keyboard hint         |
+| `dropdown-separator`        | Add to an element between items to divide them               |
 
 ```html
 <!-- This is the trigger -->
@@ -72,7 +72,7 @@ Add the `dropdown` class to the menu panel and point it at its trigger with `dat
 
 ### Basic dropdown
 
-A plain menu of actions.
+A `dropdown` panel with a list of `dropdown-item` buttons.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-basic-trigger" class="btn btn-outline">Open</button>
@@ -104,7 +104,7 @@ Group related items under a `dropdown-label` and divide groups with a `dropdown-
 
 ### Dropdown submenu
 
-Nest menus by pointing a second dropdown at an item and adding `dropdown-sub`. Hover mode opens it when the pointer reaches the item.
+Add `dropdown-sub` to a second `dropdown` and point it at an item to open it as a submenu.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-sub-trigger" class="btn btn-outline">Open</button>
@@ -152,7 +152,7 @@ Nest menus by pointing a second dropdown at an item and adding `dropdown-sub`. H
 
 ### Keyboard shortcuts
 
-Hint an item's keyboard shortcut with a `dropdown-shortcut` at its end.
+Add a `dropdown-shortcut` span at the end of an item to show its keyboard shortcut.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-shortcuts-trigger" class="btn btn-outline">Open</button>
@@ -181,7 +181,7 @@ Hint an item's keyboard shortcut with a `dropdown-shortcut` at its end.
 
 ### Dropdown items with icons
 
-Lead items with an icon, sized automatically.
+Lead an item with an `<svg>`. It renders at `size-4` unless it has its own `size-*` class.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-icons-trigger" class="btn btn-outline">Open</button>
@@ -209,7 +209,7 @@ Lead items with an icon, sized automatically.
 
 ### Checkbox items
 
-Make items checkable with `dropdown-item-checkbox`. A hidden checkbox input holds the state, so `checked`, `change` events, and form submission work like any input, and toggling keeps the menu open.
+Add `dropdown-item-checkbox` to an item that wraps a checkbox. Toggling it keeps the menu open.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-check-trigger" class="btn btn-outline">Open</button>
@@ -233,7 +233,7 @@ Make items checkable with `dropdown-item-checkbox`. A hidden checkbox input hold
 
 ### Radio items
 
-Give `dropdown-item-radio` inputs a shared `name` and the browser keeps the set exclusive. Read the choice with `input[name=position]:checked`.
+Add `dropdown-item-radio` to items that wrap radio inputs with a shared `name`.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-radio-trigger" class="btn btn-outline">Open</button>
@@ -257,7 +257,7 @@ Give `dropdown-item-radio` inputs a shared `name` and the browser keeps the set 
 
 ### Destructive items
 
-Mark a dangerous action with `dropdown-item-destructive`.
+Add `dropdown-item-destructive` to an item for a dangerous action.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-destructive-trigger" class="btn btn-outline">Actions</button>
@@ -279,9 +279,9 @@ Mark a dangerous action with `dropdown-item-destructive`.
 </div>
 ```
 
-### Disabled
+### Disabled items
 
-Add `aria-disabled` to disable an item.
+Add `aria-disabled="true"` to an item to disable it.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-disabled-trigger" class="btn btn-outline">Open</button>
@@ -295,7 +295,7 @@ Add `aria-disabled` to disable an item.
 
 ### Avatar dropdown
 
-Any element can be the trigger, like an avatar button for a user menu.
+Point the menu at any element, like an avatar button for a user menu.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-avatar-trigger" class="btn btn-ghost btn-icon rounded-full">
@@ -332,7 +332,7 @@ Any element can be the trigger, like an avatar button for a user menu.
 
 ### Complex dropdown
 
-Groups, submenus, checkboxes, and radio items compose into a full application menu.
+Combine groups, submenus, checkbox items, and radio items into a full application menu.
 
 ```html preview preset=base align=top open=.dropdown
 <button id="dd-complex-trigger" class="btn btn-outline">Open</button>
@@ -388,7 +388,7 @@ Groups, submenus, checkboxes, and radio items compose into a full application me
 
 ### Dropdown placement
 
-Set where the menu opens relative to its trigger with `data-sp-placement`. It accepts any [Floating UI placement](https://floating-ui.com/docs/computeposition#placement), like `top`, `right-start`, or `bottom-end`, plus the logical sides `inline-start` and `inline-end` that follow the text direction. The menu flips to the opposite side on its own when there isn't room.
+Set `data-sp-placement` to a [Floating UI placement](https://floating-ui.com/docs/computeposition#placement) or the logical `inline-start` and `inline-end`.
 
 ```html preview preset=base align=top
 <div class="flex gap-6">
@@ -427,7 +427,7 @@ Set where the menu opens relative to its trigger with `data-sp-placement`. It ac
 
 ### Open on hover
 
-Add `data-sp-mode="hover"` to open the menu on hover instead of click. It closes when the pointer leaves both the trigger and the menu.
+Add `data-sp-mode="hover"` to open the menu on hover instead of click.
 
 ```html preview preset=base align=top
 <button id="dd-hover-trigger" class="btn btn-outline">Hover me</button>
@@ -441,7 +441,7 @@ Add `data-sp-mode="hover"` to open the menu on hover instead of click. It closes
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Flip directional icons with `rtl:rotate-180`. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Flip directional icons with `rtl:rotate-180`.
 
 ```html preview preset=base align=top open=.dropdown dir=rtl
 <div id="dd-rtl-demo" dir="rtl">
@@ -531,7 +531,7 @@ Set each option with its own `data-sp-*` attribute on the `dropdown` element.
 
 ### Events
 
-Lifecycle events fire on the dropdown element and bubble, so a submenu inside the dropdown reaches the same listener. Check `e.target` to handle only the dropdown. The `before*` events are cancelable.
+Lifecycle events bubble, so check `e.target` to ignore events from nested components.
 
 | Event           | When                        |
 | --------------- | --------------------------- |
