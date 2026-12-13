@@ -3,7 +3,7 @@ title: Tabs
 description: Beautiful, modern tabs component for Tailwind CSS. Use it to show one section at a time behind a row of tabs, like a settings screen. Easily customizable.
 ---
 
-Use the tabs component to show one section at a time behind a row of tabs, like the pages of a settings screen or a product's details. For content that should stay visible and stack, use an [accordion](/components/accordion).
+A row of tabs that shows one panel at a time.
 
 ```html preview preset=base
 <div class="tabs w-full max-w-sm">
@@ -59,11 +59,11 @@ Use the tabs component to show one section at a time behind a row of tabs, like 
 
 ## Usage
 
-Add `tab-list` to the row of `tab` buttons and point each tab at its panel with `data-sp-toggle`. Mark the initially selected pair with `active`. The optional `tabs` wrapper lays out the list and panels with consistent spacing.
+Point each `tab` at its panel with `data-sp-toggle`, and add `active` to the selected tab and panel.
 
 | Class           | Description                                               |
 | --------------- | --------------------------------------------------------- |
-| `tabs`          | Add to an optional wrapper laying out the list and panels |
+| `tabs`          | Add to an optional wrapper around the list and panels     |
 | `tabs-vertical` | Add to `tabs` to put the list beside the panels           |
 | `tab-list`      | Add to the element holding the tabs                       |
 | `tab-list-line` | Add to `tab-list` for the underline variant               |
@@ -97,7 +97,7 @@ Add `tab-list-line` for transparent tabs with an underline marking the selection
 
 ### Vertical tabs
 
-Add `tabs-vertical` to the wrapper and `data-sp-orientation="vertical"` to the list so the arrow keys follow.
+Add `tabs-vertical` to the wrapper, and `data-sp-orientation="vertical"` for Up and Down keys.
 
 ```html preview preset=sm
 <div class="tabs tabs-vertical">
@@ -111,7 +111,7 @@ Add `tabs-vertical` to the wrapper and `data-sp-orientation="vertical"` to the l
 
 ### Disabled
 
-Add `disabled` to a tab and both clicks and arrow navigation skip it.
+Add `disabled` to a tab to skip it for clicks and arrow key navigation.
 
 ```html preview preset=sm
 <div class="tab-list">
@@ -122,16 +122,16 @@ Add `disabled` to a tab and both clicks and arrow navigation skip it.
 
 ### Tabs with icons
 
-Tabs fit a leading icon. Add `icon-start` to it for the correct spacing.
+Add `icon-start` to a leading icon for the correct spacing.
 
 ```html preview preset=sm
 <div class="tab-list">
   <button class="tab active">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg>
+    <svg class="icon-start" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg>
     Preview
   </button>
   <button class="tab">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
+    <svg class="icon-start" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>
     Code
   </button>
 </div>
@@ -139,7 +139,7 @@ Tabs fit a leading icon. Add `icon-start` to it for the correct spacing.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="tabs-rtl-demo" class="tabs w-full max-w-md" dir="rtl">
@@ -247,13 +247,13 @@ Set each option with its own `data-sp-*` attribute on the `tab-list` element.
 | `data-sp-item`        | CSS selector               | `.tab`       |
 | `data-sp-orientation` | `horizontal` \| `vertical` | `horizontal` |
 
-Each `tab` points at its panel with its own `data-sp-toggle` attribute.
+Each `tab` points at its panel with a `data-sp-toggle` selector.
 
 ## JavaScript
 
 ### Events
 
-Events fire on the `tab-list` element. `sp-beforechange` is cancelable, and both carry the tab in `detail.tab`.
+Events fire on the `tab-list` element and carry the tab in `detail.tab`.
 
 | Event             | When                              |
 | ----------------- | --------------------------------- |
@@ -277,5 +277,5 @@ Get the instance with `sp.tabs(el)`, then call its methods:
 ```js
 const tabs = sp.tabs(document.querySelector(".tab-list"));
 
-tabs.select(document.querySelector("#my-tab"));
+tabs.select(document.querySelector('[data-sp-toggle="#panel-two"]'));
 ```
