@@ -3,7 +3,7 @@ title: Cards
 description: Beautiful, modern card component for Tailwind CSS. Use it to group related content on one surface, like a login form or a stat. Easily customizable.
 ---
 
-Use the card component to group related content on one surface, like a login form, a stat, or a settings section. For a single row with media, text, and actions, use an [item](/components/item).
+A surface that groups related content, like a login form, a stat, or a settings section.
 
 ```html preview preset=lg
 <div class="card w-full max-w-sm">
@@ -51,16 +51,16 @@ Use the card component to group related content on one surface, like a login for
 
 ## Usage
 
-Add the `card` class to the surface and compose the sections inside.
+Add the `card` class to a container and put the header, content, and footer sections inside.
 
 | Class              | Description                                                       |
 | ------------------ | ----------------------------------------------------------------- |
-| `card`             | Add to the surface, spaced by `--card-spacing`                    |
+| `card`             | Add to the container, spaced by `--card-spacing`                  |
 | `card-sm`          | Add to `card` for compact spacing and a smaller title             |
-| `card-header`      | Add to the top section holding title, description, and action     |
+| `card-header`      | Add to the top section holding the title, description, and action |
 | `card-title`       | Add to a heading element                                          |
 | `card-description` | Add to a paragraph with supporting text                           |
-| `card-action`      | Add to an element in the header to pin it to the top-right corner |
+| `card-action`      | Add to an element in the header to pin it to the top end corner   |
 | `card-content`     | Add to the main section                                           |
 | `card-footer`      | Add to the bottom section, a horizontal row by default            |
 
@@ -214,7 +214,7 @@ buttons.forEach((button) => {
 
 ### Edge to edge content
 
-Use negative margins with `-mx-(--card-spacing)` to run content to the card edges while keeping it aligned with the inset.
+Add `-mx-(--card-spacing)` to an element in a section to run it to the card edges.
 
 ```html preview preset=lg
 <div class="card w-full max-w-sm">
@@ -256,16 +256,16 @@ Use negative margins with `-mx-(--card-spacing)` to run content to the card edge
 
 ### Card with an image
 
-Place an image before the card header.
+Place an `<img>` as the first child of `card` to run it edge to edge with no top padding.
 
 ```html preview preset=lg
-<div class="card relative w-full max-w-sm pt-0">
-  <div class="absolute inset-0 z-30 aspect-video bg-black/35"></div>
+<div class="card relative w-full max-w-sm">
   <img
     src="https://avatar.vercel.sh/shadcn1"
     alt="Event cover"
     class="relative z-20 aspect-video w-full object-cover brightness-60 grayscale dark:brightness-40"
   />
+  <div class="absolute inset-0 z-30 aspect-video bg-black/35"></div>
   <div class="card-header">
     <div class="card-action">
       <span class="badge badge-secondary">Featured</span>
@@ -283,7 +283,7 @@ Place an image before the card header.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Use logical utilities like `ms-auto` so alignment follows the text direction. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Use logical utilities like `ms-auto` for alignment.
 
 ```html preview preset=lg dir=rtl
 <div id="card-rtl-demo" dir="rtl" class="w-full max-w-sm">
@@ -336,11 +336,11 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ## CSS variables
 
-One variable sets the card's padding, section gap, and section insets. Override it per card with an arbitrary property, or for the whole app with a CSS rule.
+Set it on the `card` element.
 
-| Variable         | Default                          | Description                                         |
-| ---------------- | -------------------------------- | --------------------------------------------------- |
-| `--card-spacing` | `1.5rem` (`1rem` with `card-sm`) | Padding and gap rhythm of the card and its sections |
+| Variable         | Default                          | Description                                            |
+| ---------------- | -------------------------------- | ------------------------------------------------------ |
+| `--card-spacing` | `1.5rem` (`1rem` with `card-sm`) | Card padding, gap between sections, and section insets |
 
 ```html
 <div class="card [--card-spacing:--spacing(8)]"></div>
