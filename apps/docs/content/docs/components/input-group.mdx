@@ -3,7 +3,7 @@ title: Input Group
 description: Beautiful, modern input group component for Tailwind CSS. Use it to put icons, text, and buttons in one field, like a search box. Easily customizable.
 ---
 
-Use the input group component to put icons, text, and buttons inside one bordered field, like a search box with its icon or a price with its currency. For attaching full-size buttons next to a field, reach for the [button group](/components/button-group).
+A bordered field that holds an input with icons, text, or buttons, like a search box.
 
 ```html preview preset=sm
 <div class="input-group w-full max-w-sm">
@@ -15,7 +15,7 @@ Use the input group component to put icons, text, and buttons inside one bordere
 
 ## Usage
 
-Add the `input-group` class to the wrapper and put a regular [input](/components/input) or [textarea](/components/textarea) inside. The wrapper takes over the border, focus ring, and invalid state for the whole field. Put extras in `input-group-addon` elements, where regular [buttons](/components/button) shrink to fit the field.
+Wrap an [input](/components/input) or [textarea](/components/textarea) in an `input-group` and put extras in `input-group-addon` elements.
 
 | Class                           | Description                                                               |
 | ------------------------------- | ------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@ Add the `input-group` class to the wrapper and put a regular [input](/components
 
 ### Align start
 
-The default addon leads the input.
+Addons lead the input by default, wherever they sit in the markup.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -53,7 +53,7 @@ The default addon leads the input.
 
 ### Align end
 
-Add `input-group-addon-end` to trail the input.
+Add `input-group-addon-end` to place the addon after the input.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -129,7 +129,7 @@ Add `input-group-addon-block-end` for a full-width footer row below the control.
 
 ### Input group with an icon
 
-Drop svgs straight into addons and they size themselves.
+Put svg icons directly in an addon, which sizes them unless they have a `size-*` class.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -190,7 +190,7 @@ Wrap static text in `input-group-text` for prefixes, suffixes, and counters.
 
 ### Input group with a button
 
-Put regular [buttons](/components/button) in an addon and they shrink to fit the field, and a [popover](/components/popover) or any other overlay can hang off them.
+Put a [button](/components/button) without a size class in an addon and it shrinks to fit the field.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -230,7 +230,7 @@ Put regular [buttons](/components/button) in an addon and they shrink to fit the
 
 ### Keyboard hint
 
-Trail the input with a [kbd](/components/kbd) to hint a shortcut.
+Put a [kbd](/components/kbd) in an `input-group-addon-end` to hint a shortcut.
 
 ```html preview preset=sm
 <div class="input-group w-full max-w-sm">
@@ -242,7 +242,7 @@ Trail the input with a [kbd](/components/kbd) to hint a shortcut.
 
 ### Input group with a dropdown
 
-Hang a [dropdown](/components/dropdown) off an addon button.
+Open a [dropdown](/components/dropdown) from a button in an addon.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -274,7 +274,7 @@ Hang a [dropdown](/components/dropdown) off an addon button.
 
 ### Loading state
 
-Spin an icon in an addon while the field works.
+Add `animate-spin` to an icon in an addon to show that the field is busy.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -308,7 +308,7 @@ Spin an icon in an addon while the field works.
 
 ### Textarea input group
 
-Full toolbars compose above and below a textarea with the block addons.
+Use both block addons to build toolbars above and below a textarea.
 
 ```html preview preset=base
 <div class="input-group w-full max-w-sm">
@@ -327,7 +327,7 @@ Full toolbars compose above and below a textarea with the block addons.
 
 ### Custom control
 
-Any element works as the control, like a textarea that autosizes with `field-sizing-content`.
+The `textarea` class sets `field-sizing-content`, so the textarea grows with its content.
 
 ```html preview preset=sm
 <div class="input-group w-full max-w-sm">
@@ -340,7 +340,7 @@ Any element works as the control, like a textarea that autosizes with `field-siz
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="input-group-rtl-demo" class="grid w-full max-w-sm gap-6" dir="rtl">
