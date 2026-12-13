@@ -3,7 +3,7 @@ title: Collapsible
 description: Beautiful, modern collapsible component for Tailwind CSS. Use it to expand and collapse content with a trigger, like a show more button. Easily customizable.
 ---
 
-Use the collapsible component to expand and collapse a single panel of content from a trigger, like extra details behind a show more button. For a set of stacked panels where opening one closes the others, use an [accordion](/components/accordion).
+A single panel that expands and collapses in place, unlike the stacked panels of an [accordion](/components/accordion).
 
 ```html preview preset=base
 <div class="flex w-full max-w-md gap-3">
@@ -42,7 +42,7 @@ Use the collapsible component to expand and collapse a single panel of content f
               src="https://images.unsplash.com/photo-1752486268240-0507bb1ebc7e?w=640&h=640&fit=facearea&facepad=2.6&auto=format&q=100"
               alt="Camille Laurent"
             />
-            <span class="avatar-fallback">EW</span>
+            <span class="avatar-fallback">CL</span>
           </span>
           <div class="flex flex-col gap-1">
             <p class="text-sm">
@@ -59,7 +59,7 @@ Use the collapsible component to expand and collapse a single panel of content f
               src="https://images.unsplash.com/photo-1750390200293-92d5a788d3a2?w=640&h=640&fit=facearea&facepad=3&auto=format&q=100"
               alt="Theo Marchetti"
             />
-            <span class="avatar-fallback">MC</span>
+            <span class="avatar-fallback">TM</span>
           </span>
           <div class="flex flex-col gap-1">
             <p class="text-sm">
@@ -77,11 +77,12 @@ Use the collapsible component to expand and collapse a single panel of content f
 
 ## Usage
 
-Add the `collapsible` class to the panel and point it at its trigger with `data-sp-toggle`. The trigger's `aria-expanded` follows the state, so use it to rotate a chevron or swap a label.
+Add `collapsible` to the panel and point its `data-sp-toggle` at the trigger. The trigger's `aria-expanded` then follows the state, for styling like a rotated chevron or a swapped label.
 
 | Class                 | Description                                                     |
 | --------------------- | --------------------------------------------------------------- |
-| `collapsible`         | Add to the panel, where `expanded` starts it open               |
+| `collapsible`         | Add to the panel                                                |
+| `expanded`            | Add to `collapsible` to start it open                           |
 | `collapsible-content` | Add to an inner wrapper for consistent spacing between children |
 
 ```html
@@ -98,7 +99,7 @@ Add the `collapsible` class to the panel and point it at its trigger with `data-
 
 ### Show more
 
-Reveal the rest of a long text in place. The trigger swaps its label against the expanded state.
+Add `group` to the trigger and swap its label with the `group-aria-expanded:` variant.
 
 ```html preview preset=base
 <div class="flex w-full max-w-md flex-col items-start gap-2">
@@ -134,7 +135,7 @@ Reveal the rest of a long text in place. The trigger swaps its label against the
 
 ### Initially open
 
-Author the `expanded` class on the panel to start it open, and mirror `aria-expanded="true"` onto the trigger so state-driven styling, like a rotated chevron, paints correctly before JavaScript loads.
+Add `expanded` to the panel and `aria-expanded="true"` to its trigger to render it open on load.
 
 ```html preview preset=base
 <nav class="sidebar-menu w-full max-w-64">
@@ -180,7 +181,7 @@ Author the `expanded` class on the panel to start it open, and mirror `aria-expa
 
 ### Nested collapsibles
 
-Collapsibles nest, so a file tree is triggers and panels all the way down. The [sidebar menu](/components/sidebar) classes give it a ready-made look, indent line included.
+Nest collapsibles to build a file tree, styled here with the [sidebar menu](/components/sidebar) classes.
 
 ```html preview preset=base
 <nav class="sidebar-menu w-full max-w-64">
@@ -239,7 +240,7 @@ Collapsibles nest, so a file tree is triggers and panels all the way down. The [
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Flip directional chevrons with `rtl:rotate-180`. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="collapsible-rtl-demo" class="flex w-full max-w-sm flex-col gap-2" dir="rtl">
@@ -303,7 +304,7 @@ Set each option with its own `data-sp-*` attribute on the `collapsible` element.
 
 ### Events
 
-Lifecycle events fire on the panel and bubble, so a collapsible nested inside the panel reaches the same listener. Check `e.target` to handle only the panel. The `before*` events are cancelable.
+Events bubble from nested collapsibles, so check `e.target`. The `before*` events are cancelable.
 
 | Event               | When                           |
 | ------------------- | ------------------------------ |
@@ -333,7 +334,7 @@ Get the instance with `sp.collapsible(el)`, then call its methods:
 | `toggle()`   | Expand if collapsed, else collapse |
 
 ```js
-const collapsible = sp.collapsible(document.querySelector("#my-panel"));
+const collapsible = sp.collapsible(document.querySelector('[data-sp-toggle="#my-trigger"]'));
 
 collapsible.expand();
 ```
