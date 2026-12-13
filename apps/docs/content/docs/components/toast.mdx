@@ -8,7 +8,7 @@ A brief notification that stacks in a corner and dismisses itself, unlike an [al
 ```html preview preset=base
 <button
   class="btn btn-outline"
-  onclick="sp.toast('Event has been created', { description: 'Sunday, December 03, 2023 at 9:00 AM', action: { label: 'Undo', onClick: () => console.log('Undo') } })"
+  onclick="sp.toast('Event created', { description: 'Sunday, December 3 at 9:00 AM', action: { label: 'Undo', onClick: () => {} } })"
 >
   Show Toast
 </button>
@@ -27,8 +27,8 @@ Call `sp.toast()` with a title and an optional options object. The toast renders
 | `toast-icon`                                                                                                                     | The type icon                                              |
 | `toast-content`                                                                                                                  | The wrapper around the title and description               |
 | `toast-title` / `toast-description`                                                                                              | The title and description text                             |
-| `toast-action`                                                                                                                   | The action button wrapper                                  |
-| `toast-close`                                                                                                                    | The dismiss button, shown on hover                         |
+| `toast-action`                                                                                                                   | The action button                                          |
+| `toast-close`                                                                                                                    | The dismiss button                                         |
 
 ```js
 sp.toast("Event has been created");
@@ -42,60 +42,34 @@ Call a shorthand method like `sp.toast.success()`, or set the `type` option, to 
 
 ```html preview preset=base
 <div class="flex flex-wrap justify-center gap-2">
-  <button class="btn btn-outline" onclick="sp.toast('Event has been created')">
+  <button class="btn btn-outline" onclick="sp.toast('Event has been created.')">
     Default
   </button>
   <button
     class="btn btn-outline"
-    onclick="sp.toast.success('Event has been created')"
+    onclick="sp.toast.success('Event has been created.')"
   >
     Success
   </button>
   <button
     class="btn btn-outline"
-    onclick="sp.toast.info('Be at the area 10 minutes before the event time')"
+    onclick="sp.toast.info('Arrive 10 minutes before the event.')"
   >
     Info
   </button>
   <button
     class="btn btn-outline"
-    onclick="sp.toast.warning('Event start time cannot be earlier than 8am')"
+    onclick="sp.toast.warning('The event cannot start before 8:00 AM.')"
   >
     Warning
   </button>
   <button
     class="btn btn-outline"
-    onclick="sp.toast.error('Event has not been created')"
+    onclick="sp.toast.error('The event could not be created.')"
   >
     Error
   </button>
 </div>
-```
-
-### Toast with a description
-
-Set the `description` option for a second line of text.
-
-```html preview preset=base
-<button
-  class="btn btn-outline"
-  onclick="sp.toast('Profile updated', { description: 'Your changes have been saved and are now live.' })"
->
-  With Description
-</button>
-```
-
-### Type with a description
-
-The shorthand methods take the `description` option too.
-
-```html preview preset=base
-<button
-  class="btn btn-outline"
-  onclick="sp.toast.success('Event has been created', { description: 'Sunday, December 03, 2023 at 9:00 AM' })"
->
-  Success with Description
-</button>
 ```
 
 ### Toast with an action
@@ -105,10 +79,31 @@ Set the `action` option for a button that runs its `onClick` and dismisses the t
 ```html preview preset=base
 <button
   class="btn btn-outline"
-  onclick="sp.toast('File deleted', { description: 'report-2024.pdf was moved to trash.', action: { label: 'Undo', onClick: () => sp.toast.success('File restored') } })"
+  onclick="sp.toast('Event created', { action: { label: 'Undo', onClick: () => {} } })"
 >
-  With Action
+  Show Toast
 </button>
+```
+
+### Promise
+
+Call `sp.toast.promise()` for a loading toast that turns to success or error as the promise settles.
+
+```html preview preset=base
+<button
+  class="btn btn-outline"
+  onclick="sp.toast.promise(new Promise(function (resolve) { setTimeout(function () { resolve({ name: 'Event' }) }, 2000) }), { loading: 'Creating event…', success: function (data) { return data.name + ' created.' }, error: 'Could not create event.' })"
+>
+  Create Event
+</button>
+```
+
+```js
+sp.toast.promise(fetch("/api/posts", { method: "POST", body }), {
+  loading: "Creating post...",
+  success: "Post created",
+  error: (err) => `Failed: ${err.message}`,
+});
 ```
 
 ### Loading and update
@@ -134,27 +129,6 @@ if (res.ok) {
 } else {
   t.update({ title: "Failed to create post", type: "error" });
 }
-```
-
-### Promise
-
-Call `sp.toast.promise()` for a loading toast that turns to success or error as the promise settles.
-
-```html preview preset=base
-<button
-  class="btn btn-outline"
-  onclick="sp.toast.promise(new Promise(function (resolve) { setTimeout(resolve, 2000) }), { loading: 'Uploading file...', success: 'File uploaded', error: 'Upload failed' })"
->
-  Upload
-</button>
-```
-
-```js
-sp.toast.promise(fetch("/api/posts", { method: "POST", body }), {
-  loading: "Creating post...",
-  success: "Post created",
-  error: (err) => `Failed: ${err.message}`,
-});
 ```
 
 ### Toast duration
@@ -287,7 +261,7 @@ Toasts mount on `<body>`, so add `dir="rtl"` to `<html>` for the stack to render
   const translations = {
     ar: { dir: "rtl", show: "عرض تنبيه", title: "تم إنشاء الحدث", description: "الأحد ٣ ديسمبر ٢٠٢٣ الساعة ٩:٠٠ صباحًا", undo: "تراجع" },
     he: { dir: "rtl", show: "הצג התראה", title: "האירוע נוצר", description: "יום ראשון, 3 בדצמבר 2023 בשעה 9:00", undo: "ביטול" },
-    en: { dir: "ltr", show: "Show toast", title: "Event has been created", description: "Sunday, December 03, 2023 at 9:00 AM", undo: "Undo" },
+    en: { dir: "ltr", show: "Show toast", title: "Event created", description: "Sunday, December 3 at 9:00 AM", undo: "Undo" },
   };
   let current = translations.ar;
   document.documentElement.dir = current.dir;
@@ -321,7 +295,7 @@ Pass options as the second argument to `sp.toast()`.
 | `duration`    | Number  | `4000`         | Milliseconds until auto-dismiss, `0` to persist. Defaults to `0` for `loading`        |
 | `action`      | Object  | None           | `{ label, onClick }` rendered as a button that also dismisses                         |
 | `position`    | String  | `bottom-right` | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right` |
-| `dismissible` | Boolean | `true`         | Show the close button. Defaults to `false` for `loading`                              |
+| `dismissible` | Boolean | `true`         | Show the close button                                                                 |
 
 ## JavaScript
 
