@@ -3,7 +3,7 @@ title: Progress Bar
 description: Beautiful, modern progress bar component for Tailwind CSS. Use it to show how far along a task is, like an upload or an onboarding flow. Easily customizable.
 ---
 
-Use the progress component to show how far along a task is, like an upload, an onboarding flow, or a playback position. For picking a value, reach for the [slider](/components/slider).
+A progress bar that shows how far along a task is, like an upload or a playback position.
 
 ```html preview preset=sm
 <progress class="progress w-full max-w-sm" value="33" max="100" aria-label="Upload progress"></progress>
@@ -18,14 +18,14 @@ Add the `progress` class to a `<progress>` element with `value` and `max` attrib
 | `progress` | Add to a `<progress>` element |
 
 ```html
-<progress class="progress w-full max-w-sm" value="33" max="100"></progress>
+<progress class="progress w-full max-w-sm" value="33" max="100" aria-label="Upload progress"></progress>
 ```
 
 ## Examples
 
 ### Progress bar with a label
 
-Pair the bar with a [label](/components/label) and value in a [field](/components/field).
+Wrap the bar in a [field](/components/field) with a [label](/components/label) that names it and shows the value.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -39,7 +39,7 @@ Pair the bar with a [label](/components/label) and value in a [field](/component
 
 ### Simulated upload
 
-Drive the bar from JavaScript by setting `value`. Start the upload to watch it fill.
+Move the bar from JavaScript by setting its `value`.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -57,7 +57,7 @@ Drive the bar from JavaScript by setting `value`. Start the upload to watch it f
 ```
 
 ```js
-const bar = document.querySelector("#upload-progress");
+const bar = document.querySelector("#progress-sim");
 
 const timer = setInterval(() => {
   bar.value = Math.min(100, bar.value + 5);
@@ -67,7 +67,7 @@ const timer = setInterval(() => {
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="progress-rtl-demo" dir="rtl" class="w-full max-w-sm">
