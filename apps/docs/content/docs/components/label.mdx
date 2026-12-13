@@ -3,7 +3,7 @@ title: Label
 description: Beautiful, modern label component for Tailwind CSS. Use it to name a form control, like an input, a checkbox, or a select. Easily customizable.
 ---
 
-Use the label component to name a form control, like an input, a checkbox, or a select, and clicking it focuses or toggles that control. For a label with a description and error message, wrap it in a [field](/components/field).
+A form label that names a control, like an input, a checkbox, or a select.
 
 ```html preview preset=sm
 <div class="flex gap-2">
@@ -16,7 +16,7 @@ Use the label component to name a form control, like an input, a checkbox, or a 
 
 ## Usage
 
-Add the `label` class to a `<label>` element and connect it to a control with a `for` attribute matching the control's `id`.
+Add the `label` class to a `<label>` element with a `for` matching the control's `id`.
 
 | Class   | Description                |
 | ------- | -------------------------- |
@@ -31,7 +31,7 @@ Add the `label` class to a `<label>` element and connect it to a control with a 
 
 ### Label in a field
 
-For form fields, use the [field](/components/field) component, which pairs the label with the control and gives you `field-description` and `field-error` slots.
+Put the label in a [field](/components/field) to pair it with the control, a description, and an error.
 
 ```html preview preset=base h=50rem
 <form class="field-group w-full max-w-md">
@@ -137,7 +137,7 @@ For form fields, use the [field](/components/field) component, which pairs the l
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="label-rtl-demo" class="flex gap-2" dir="rtl">
