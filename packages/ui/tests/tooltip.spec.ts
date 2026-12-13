@@ -54,6 +54,26 @@ test("has role=tooltip and describes its trigger", async ({ page }) => {
   await expect(page.locator("#trigger")).toHaveAttribute("aria-describedby", "tip");
 });
 
+test("describes its trigger without an authored id", async ({ page }) => {
+  await mount(page, `
+    <button id="trigger" class="btn" aria-describedby="hint">Hover me</button>
+    <p id="hint">Hint</p>
+    <div class="tooltip" data-sp-toggle="#trigger">Tooltip text</div>`);
+  const id = await page.locator(".tooltip").getAttribute("id");
+  expect(id).toBeTruthy();
+  await expect(page.locator("#trigger")).toHaveAttribute("aria-describedby", `hint ${id}`);
+  await page.evaluate(() => document.querySelector(".tooltip")!.remove());
+  await expect(page.locator("#trigger")).toHaveAttribute("aria-describedby", "hint");
+});
+
+test("an aria-hidden tooltip does not describe its trigger", async ({ page }) => {
+  await mount(page, `
+    <button id="trigger" class="btn" aria-label="Save">S</button>
+    <div class="tooltip" aria-hidden="true" data-sp-toggle="#trigger">Save</div>`);
+  await expect(page.locator("#trigger")).not.toHaveAttribute("aria-describedby", /.*/);
+  await expect(page.locator(".tooltip")).not.toHaveAttribute("id", /.*/);
+});
+
 test("injects an arrow element", async ({ page }) => {
   await mount(page, BASIC);
   await expect(tooltip(page).locator("[data-sp-arrow]")).toHaveCount(1);

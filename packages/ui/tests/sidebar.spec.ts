@@ -269,6 +269,7 @@ test.describe("desktop column", () => {
       await expect(tip).toHaveAttribute("aria-hidden", "true");
       await expect(tip).toHaveAttribute("data-sp-toggle", "#first-item");
       await expect(tip).toHaveAttribute("data-sp-placement", "inline-end");
+      await expect(page.locator("#first-item")).not.toHaveAttribute("aria-describedby", /.*/);
     });
 
     test("the tooltip shows only while collapsed", async ({ page }) => {

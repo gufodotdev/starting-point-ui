@@ -2,7 +2,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { resolveTrigger } from "./utils";
+import { ensureId, resolveTrigger } from "./utils";
 import { Togglable } from "./mixins/togglable";
 import { HoverToShow } from "./mixins/hover-to-show";
 import { HoverOutHide } from "./mixins/hover-out-hide";
@@ -34,12 +34,13 @@ export const Tooltip = define({
     }
 
     const trigger = resolveTrigger(this);
-    if (!trigger || !this.el.id) return;
+    if (!trigger || this.el.getAttribute("aria-hidden") === "true") return;
 
     // Append to any existing aria-describedby rather than replacing it.
+    const id = ensureId(this.el);
     const ids = (trigger.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
-    if (!ids.includes(this.el.id)) {
-      trigger.setAttribute("aria-describedby", [...ids, this.el.id].join(" "));
+    if (!ids.includes(id)) {
+      trigger.setAttribute("aria-describedby", [...ids, id].join(" "));
     }
   },
 
