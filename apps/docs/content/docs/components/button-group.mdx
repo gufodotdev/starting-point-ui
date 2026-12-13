@@ -3,7 +3,7 @@ title: Button Group
 description: Beautiful, modern button group component for Tailwind CSS. Use it to attach related buttons into one row, like a split button or a toolbar. Easily customizable.
 ---
 
-Use the button group component to attach related controls into one segmented row, like a split button, a set of toolbar actions, or an input with its button. For switching between views, reach for [tabs](/components/tabs) instead.
+A row of related buttons joined into one segmented control. For switching views, use [tabs](/components/tabs).
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -40,13 +40,13 @@ Use the button group component to attach related controls into one segmented row
 
 ## Usage
 
-Add the `btn-group` class to a container and put [buttons](/components/button) directly inside it. The group removes the inner radii and collapses the shared borders.
+Add the `btn-group` class to a container with [buttons](/components/button) directly inside.
 
 | Class                 | Description                                          |
 | --------------------- | ---------------------------------------------------- |
 | `btn-group`           | Add to the container wrapping the buttons            |
 | `btn-group-vertical`  | Add to `btn-group` to stack the buttons vertically   |
-| `btn-group-separator` | Add to an element between buttons to divide them     |
+| `btn-group-separator` | Add to an empty element to divide two buttons        |
 | `btn-group-text`      | Add to a child for static text alongside the buttons |
 
 ```html
@@ -76,7 +76,7 @@ Add `btn-group-vertical` to stack the buttons vertically.
 
 ### Button group sizes
 
-Size the group through the buttons themselves.
+Add a size class like `btn-sm` to each button. The group has no size of its own.
 
 ```html preview preset=base
 <div class="flex flex-col items-center gap-4">
@@ -120,7 +120,7 @@ Size the group through the buttons themselves.
 
 ### Nested button groups
 
-Nest groups inside a group and they separate with a small gap. Anything groupable nests the same way, like the [input group](/components/input-group) holding the message field here.
+Nest `btn-group` elements inside a `btn-group` to space them apart with a small gap.
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -144,7 +144,7 @@ Nest groups inside a group and they separate with a small gap. Anything groupabl
 
 ### Split button
 
-Pair a main action with a compact secondary one. Outline buttons separate themselves with their borders. For other variants, divide the buttons with a `btn-group-separator`.
+Add `btn-group-separator` between filled buttons to divide them. Outline buttons don't need one.
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -158,7 +158,7 @@ Pair a main action with a compact secondary one. Outline buttons separate themse
 
 ### Button group with an input
 
-Group an [input](/components/input) with its action.
+Place an [input](/components/input) and its action button in one group.
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -171,7 +171,7 @@ Group an [input](/components/input) with its action.
 
 ### Button group with a dropdown
 
-Attach a [dropdown](/components/dropdown) trigger for secondary actions.
+Add a button that opens a [dropdown](/components/dropdown) for secondary actions.
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -197,7 +197,7 @@ Attach a [dropdown](/components/dropdown) trigger for secondary actions.
 
 ### Button group with a select
 
-Group a [select](/components/select) with an input.
+Place a [select](/components/select) and an input in one group, like a currency and an amount.
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -219,7 +219,7 @@ Group a [select](/components/select) with an input.
 
 ### Button group with text
 
-Attach static text to a control with `btn-group-text`, like a prefix or a unit.
+Add `btn-group-text` to an element for static text next to a control, like a prefix or a unit.
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -230,7 +230,7 @@ Attach static text to a control with `btn-group-text`, like a prefix or a unit.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Flip directional icons with `rtl:rotate-180`. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Flip directional icons with `rtl:rotate-180`.
 
 ```html preview preset=sm dir=rtl
 <div id="button-group-rtl-demo" dir="rtl">
