@@ -3,7 +3,7 @@ title: Tooltip
 description: Beautiful, modern tooltip component for Tailwind CSS. Use it to show a short text hint on hover, like explaining an icon-only button. Easily customizable.
 ---
 
-Use the tooltip component to show a short text hint next to its trigger on hover or focus, like explaining an icon-only button. For rich content or anything interactive, use a [popover](/components/popover).
+A short hint shown on hover or focus. For anything interactive, use a [popover](/components/popover).
 
 ```html preview preset=sm
 <button id="tooltip-demo-trigger" class="btn btn-outline">Hover</button>
@@ -31,7 +31,7 @@ Add the `tooltip` class to an element and point it at its trigger with `data-sp-
 
 ### Tooltip placement
 
-Set which side the tooltip opens on with `data-sp-placement`, `top` by default. It accepts any [Floating UI placement](https://floating-ui.com/docs/computeposition#placement) and flips to the opposite side on its own when there isn't room.
+Set `data-sp-placement` to any [Floating UI placement](https://floating-ui.com/docs/computeposition#placement). The default is `top`.
 
 ```html preview preset=sm
 <div class="flex flex-wrap justify-center gap-2">
@@ -73,7 +73,7 @@ Set which side the tooltip opens on with `data-sp-placement`, `top` by default. 
 
 ### Tooltip with a keyboard shortcut
 
-A [kbd](/components/kbd) rides along after the text, and the tooltip tightens its padding for it.
+Add a [kbd](/components/kbd) after the text, and the tooltip tightens its end padding to fit it.
 
 ```html preview preset=sm
 <button
@@ -92,7 +92,7 @@ A [kbd](/components/kbd) rides along after the text, and the tooltip tightens it
 
 ### Tooltip on a disabled button
 
-Disabled elements don't fire pointer events, so wrap the trigger in a focusable span and point the tooltip at that.
+Disabled buttons don't fire pointer events, so point the tooltip at a focusable wrapper.
 
 ```html preview preset=sm
 <span id="tooltip-disabled-wrap" class="inline-block w-fit" tabindex="0">
@@ -106,7 +106,7 @@ Disabled elements don't fire pointer events, so wrap the trigger in a focusable 
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="tooltip-rtl-demo" dir="rtl">
