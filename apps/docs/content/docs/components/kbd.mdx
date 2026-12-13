@@ -3,7 +3,7 @@ title: Kbd
 description: Beautiful, modern kbd component for Tailwind CSS. Use it to show a keyboard key or shortcut, like the hints next to menu items. Easily customizable.
 ---
 
-Use the kbd component to show a keyboard key or shortcut, like the hints next to menu items, in tooltips, or in a search field. For the hint inside a dropdown item, use the [dropdown shortcut](/components/dropdown#keyboard-shortcuts) slot.
+A keyboard key or shortcut, like the hint next to a button label or in a search field.
 
 ```html preview preset=sm
 <div class="flex flex-col items-center gap-4">
@@ -38,7 +38,7 @@ Add the `kbd` class to a `<kbd>` element, one per key or combination.
 
 ### Kbd group
 
-Keep a sequence of keys together in running text with `kbd-group`.
+Wrap a sequence of keys in a `kbd-group` to keep them together in running text.
 
 ```html preview preset=sm
 <p class="text-sm text-muted-foreground">
@@ -54,7 +54,7 @@ Keep a sequence of keys together in running text with `kbd-group`.
 
 ### Kbd in a button
 
-A kbd rides along inside a [button](/components/button) to hint its shortcut.
+Put a kbd inside a [button](/components/button) to hint its shortcut.
 
 ```html preview preset=sm
 <button class="btn btn-outline">
@@ -64,7 +64,7 @@ A kbd rides along inside a [button](/components/button) to hint its shortcut.
 
 ### Kbd in a tooltip
 
-Inside a [tooltip](/components/tooltip)'s inverted panel, the kbd switches to a translucent treatment automatically.
+Put a kbd in a [tooltip](/components/tooltip) to hint the shortcut of its trigger.
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -86,7 +86,7 @@ Inside a [tooltip](/components/tooltip)'s inverted panel, the kbd switches to a 
 
 ### Kbd in an input group
 
-Hint a search shortcut in an [input group](/components/input-group) addon.
+Put keys in an [input group](/components/input-group) addon to hint a search shortcut.
 
 ```html preview preset=sm
 <div class="input-group w-full max-w-sm">
@@ -101,7 +101,7 @@ Hint a search shortcut in an [input group](/components/input-group) addon.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="kbd-rtl-demo" class="flex flex-col items-center gap-4" dir="rtl">
