@@ -136,6 +136,15 @@ function updateOffsets(position: string) {
   }
 }
 
+// A toast behind the front one is collapsed to the front's height and scaled
+// down; measure the height it takes once the stack expands.
+function naturalHeight(el: HTMLElement) {
+  el.style.height = "auto";
+  const height = el.offsetHeight;
+  el.style.removeProperty("height");
+  return height;
+}
+
 // Render title/description/icon into a toast element. Used by both create and update.
 function renderContent(el: HTMLElement, title: string, type: ToastType, description?: string) {
   el.classList.remove(...TYPE_CLASSES);
@@ -218,7 +227,7 @@ function show(title: string, type: ToastType, options: ToastOptions): ToastInsta
 
   // Append in the base (closed) state so we can measure without flashing.
   container.element.appendChild(element);
-  const height = element.getBoundingClientRect().height;
+  const height = naturalHeight(element);
 
   // Add to front of list (newest first = closest to edge)
   const entry: ToastEntry = { id, element, height, timer: null, duration, position };
@@ -307,7 +316,7 @@ export function update(id: string, options: ToastUpdateOptions) {
   const type = options.type ?? "default";
   renderContent(entry.element, options.title, type, options.description);
 
-  entry.height = entry.element.getBoundingClientRect().height;
+  entry.height = naturalHeight(entry.element);
   updateOffsets(entry.position);
 
   const duration = options.duration ?? DEFAULT_DURATION;
