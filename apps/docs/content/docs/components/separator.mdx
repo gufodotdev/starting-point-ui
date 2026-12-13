@@ -3,7 +3,7 @@ title: Separator
 description: Beautiful, modern separator component for Tailwind CSS. Use it as a divider line between content, like sections of a page or inline items. Easily customizable.
 ---
 
-Use the separator component to draw a thin divider line between content, like sections of a page or items in a toolbar. For dividing rows inside a list or a menu, use the [item separator](/components/item#item-group) or the [dropdown separator](/components/dropdown#dropdown-groups).
+A thin divider line that separates content horizontally or vertically.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-4 text-sm">
@@ -23,13 +23,13 @@ Use the separator component to draw a thin divider line between content, like se
 
 ## Usage
 
-Add the `separator` class to an empty element. It renders horizontally unless you add `separator-vertical`. A vertical separator stretches to its container's height, so give the row a height or let the tallest sibling define it.
+Add `separator` to an empty element. A vertical separator stretches to the height of its flex row.
 
-| Class                  | Description                                     |
-| ---------------------- | ----------------------------------------------- |
-| `separator`            | Add to an empty element, horizontal by default  |
-| `separator-horizontal` | Add to `separator` to force the horizontal axis |
-| `separator-vertical`   | Add to `separator` for a vertical divider       |
+| Class                  | Description                                              |
+| ---------------------- | -------------------------------------------------------- |
+| `separator`            | Add to an empty element, horizontal by default           |
+| `separator-horizontal` | Add to `separator` to set the horizontal axis explicitly |
+| `separator-vertical`   | Add to `separator` for a vertical divider                |
 
 ```html
 <div class="separator"></div>
@@ -39,7 +39,7 @@ Add the `separator` class to an empty element. It renders horizontally unless yo
 
 ### Vertical separator
 
-Divide inline items with `separator-vertical`.
+Add `separator-vertical` to divide items in a row.
 
 ```html preview preset=sm
 <div class="flex h-5 items-center gap-4 text-sm">
@@ -53,7 +53,7 @@ Divide inline items with `separator-vertical`.
 
 ### Separator in a menu
 
-Vertical separators divide richer inline groups too. Hide trailing ones responsively along with their content.
+Hide a separator at a breakpoint together with the item it divides.
 
 ```html preview preset=sm
 <div class="flex items-center gap-2 text-sm md:gap-4">
@@ -76,7 +76,7 @@ Vertical separators divide richer inline groups too. Hide trailing ones responsi
 
 ### Separator in a list
 
-Separate rows of a definition list.
+Place a `separator` between the rows of a list.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-2 text-sm">
@@ -99,7 +99,7 @@ Separate rows of a definition list.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="separator-rtl-demo" dir="rtl" class="flex max-w-sm flex-col gap-4 text-sm">
