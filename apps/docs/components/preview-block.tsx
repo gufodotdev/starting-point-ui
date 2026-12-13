@@ -34,26 +34,28 @@ function CodePanel({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-code text-sm/[1.75] text-code-foreground">
-      <pre
-        ref={preRef}
-        className={`scrollbar-none overflow-x-auto overscroll-x-contain px-4 py-3.5 ${
-          expanded ? "" : "max-h-96 overflow-y-hidden"
-        }`}
-      >
-        {children}
-      </pre>
-      {!expanded && overflowing && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-24 items-end justify-center bg-linear-to-t from-code to-transparent pb-3">
-          <button
-            type="button"
-            onClick={() => setExpanded(true)}
-            className="btn btn-outline btn-sm pointer-events-auto"
-          >
-            Show more
-          </button>
-        </div>
-      )}
+    <div className="rounded-xl border bg-code p-1 text-sm/[1.75]">
+      <div className="relative overflow-hidden rounded-lg border bg-background">
+        <pre
+          ref={preRef}
+          className={`scrollbar-none overflow-x-auto overscroll-x-contain px-4 py-3.5 ${
+            expanded ? "" : "max-h-96 overflow-y-hidden"
+          }`}
+        >
+          {children}
+        </pre>
+        {!expanded && overflowing && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-24 items-end justify-center bg-linear-to-t from-background to-transparent pb-3">
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="btn btn-outline btn-sm pointer-events-auto"
+            >
+              Show more
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

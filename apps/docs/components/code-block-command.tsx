@@ -62,7 +62,7 @@ export function CodeBlockCommand({ commands }: { commands: Commands }) {
   return (
     <>
       <div className="tabs gap-0">
-        <div className="flex items-center gap-2 border-b border-border/50 px-3 py-1 font-mono">
+        <div className="flex h-8 items-center gap-2 ps-2 pe-9 font-mono">
           <div className="flex size-4 items-center justify-center rounded-[1px] bg-foreground opacity-70">
             <Terminal className="size-3 text-code" />
           </div>
@@ -80,7 +80,7 @@ export function CodeBlockCommand({ commands }: { commands: Commands }) {
             ))}
           </div>
         </div>
-        <div className="scrollbar-none overflow-x-auto">
+        <div className="scrollbar-none overflow-x-auto rounded-lg border bg-background">
           {MANAGERS.map((manager) => (
             <div
               key={manager}
@@ -94,7 +94,7 @@ export function CodeBlockCommand({ commands }: { commands: Commands }) {
           ))}
         </div>
       </div>
-      <CopyButton code={activeCommand} classes="btn btn-ghost btn-sm btn-icon absolute z-10 size-7 rounded-md [&_svg]:size-3.5" className="top-2 right-2 bg-transparent opacity-70 hover:opacity-100 focus-visible:opacity-100" />
+      <CopyButton code={activeCommand} classes="btn btn-ghost btn-sm btn-icon absolute z-10 size-7 rounded-md [&_svg]:size-3.5" className="top-1.5 right-1.5 text-muted-foreground" />
     </>
   );
 }

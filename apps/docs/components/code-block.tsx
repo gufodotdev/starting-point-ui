@@ -59,25 +59,27 @@ export function CodeBlock(props: CodeBlockProps) {
   const commands = language === "bash" ? commandVariants(code) : null;
 
   return (
-    <figure className="relative overflow-hidden rounded-2xl bg-code text-sm/[1.75] text-code-foreground">
+    <figure className="relative rounded-xl border bg-code p-1 text-sm/[1.75]">
       {commands ? (
         <CodeBlockCommand commands={commands} />
       ) : (
         <>
           {title && (
-            <figcaption className="flex items-center gap-2 border-b border-border/30 px-4 py-2.5 font-mono text-[0.875em] text-code-foreground [&_svg]:size-4 [&_svg]:opacity-70">
+            <figcaption className="flex h-8 items-center gap-2 ps-3 pe-9 font-mono text-[0.875em] text-muted-foreground [&_svg]:size-4 [&_svg]:opacity-70">
               <LanguageIcon language={language} />
               {title}
             </figcaption>
           )}
+          <div className="relative overflow-hidden rounded-lg border bg-background">
+            <pre className="scrollbar-none overflow-x-auto overscroll-x-contain px-4 py-3.5 outline-none has-[[data-highlighted-line]]:px-0 has-[[data-line-numbers]]:px-0">
+              {children}
+            </pre>
+          </div>
           <CopyButton
             code={code}
-            classes="btn btn-ghost btn-sm btn-icon absolute z-10 size-7 rounded-md opacity-70 hover:opacity-100 focus-visible:opacity-100 [&_svg]:size-3.5"
-            className={title ? "top-1.5 right-2 bg-code" : "top-3 right-2 bg-code"}
+            classes="btn btn-ghost btn-sm btn-icon absolute z-10 size-7 rounded-md text-muted-foreground [&_svg]:size-3.5"
+            className={title ? "top-1.5 right-1.5" : "top-3 right-3 bg-background"}
           />
-          <pre className="scrollbar-none overflow-x-auto overscroll-x-contain px-4 py-3.5 outline-none has-[[data-highlighted-line]]:px-0 has-[[data-line-numbers]]:px-0">
-            {children}
-          </pre>
         </>
       )}
     </figure>
