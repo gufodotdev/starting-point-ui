@@ -3,7 +3,7 @@ title: Drawer
 description: Beautiful, modern drawer component for Tailwind CSS. Use it to slide a panel in from the screen edge, like a mobile menu or a cart. Easily customizable.
 ---
 
-Use the drawer component to slide in a panel from the screen edge that users can drag to dismiss, like a mobile menu, a filter panel, or a cart. For a desktop-first side panel without dragging, use a [sheet](/components/sheet), and for a centered window, a [dialog](/components/dialog).
+A panel that slides in from a screen edge and drags to dismiss. Without dragging, use a [sheet](/components/sheet).
 
 ```html preview preset=lg open=.drawer
 <button id="drawer-demo-trigger" class="btn btn-outline">Open Drawer</button>
@@ -121,23 +121,24 @@ Use the drawer component to slide in a panel from the screen edge that users can
 
 ## Usage
 
-Add the `drawer` class to a native `<dialog>`, put the visible surface in a `drawer-panel`, and point the dialog at its trigger with `data-sp-toggle`. It opens as a modal from the bottom by default, and dragging the panel toward its edge dismisses it. Buttons, inputs, and labels never start a drag. Add `data-sp-no-drag` to any custom widget that should behave the same.
+Point a `<dialog class="drawer">` at a trigger with `data-sp-toggle` and put a `drawer-panel` inside. Add `data-sp-no-drag` to a custom control so a mouse press on it doesn't start a drag.
 
-| Class                | Description                                                  |
-| -------------------- | ------------------------------------------------------------ |
-| `drawer`             | Add to the `<dialog>`, which carries the `data-sp-*` options |
-| `drawer-panel`       | Add to the visible surface inside the dialog                 |
-| `drawer-header`      | Add to the block holding the title and description           |
-| `drawer-title`       | Add to a heading element to create the drawer title          |
-| `drawer-description` | Add to a paragraph to create the supporting description      |
-| `drawer-content`     | Add to the scrolling body section between header and footer  |
-| `drawer-footer`      | Add to the action block stuck to the end of the panel        |
-| `drawer-bottom`      | Add to `drawer` to slide from the bottom (the default)       |
-| `drawer-top`         | Add to `drawer` to slide from the top                        |
-| `drawer-start`       | Add to `drawer` to slide from the reading-direction start    |
-| `drawer-end`         | Add to `drawer` to slide from the reading-direction end      |
-| `drawer-left`        | Add to `drawer` to slide from the left, in any direction     |
-| `drawer-right`       | Add to `drawer` to slide from the right, in any direction    |
+| Class                | Description                                                      |
+| -------------------- | ---------------------------------------------------------------- |
+| `drawer`             | Add to the `<dialog>`, which carries the `data-sp-*` options     |
+| `drawer-bottom`      | Add to `drawer` to slide from the bottom (the default)           |
+| `drawer-top`         | Add to `drawer` to slide from the top                            |
+| `drawer-start`       | Add to `drawer` to slide from the reading-direction start        |
+| `drawer-end`         | Add to `drawer` to slide from the reading-direction end          |
+| `drawer-left`        | Add to `drawer` to slide from the left in either text direction  |
+| `drawer-right`       | Add to `drawer` to slide from the right in either text direction |
+| `drawer-panel`       | Add to the visible panel inside the drawer                       |
+| `drawer-header`      | Add to the block holding the title and description               |
+| `drawer-title`       | Add to the heading that labels the drawer                        |
+| `drawer-description` | Add to the paragraph that describes the drawer                   |
+| `drawer-content`     | Add to the scrolling body between the header and footer          |
+| `drawer-footer`      | Add to the action block stuck to the end of the panel            |
+| `shown`              | Add to `drawer` to show it on load                               |
 
 ```html
 <!-- This is a button toggling the drawer -->
@@ -161,7 +162,7 @@ Add the `drawer` class to a native `<dialog>`, put the visible surface in a `dra
 
 ### Drawer position
 
-Add a side class to slide from another edge. `drawer-start` and `drawer-end` follow the reading direction, and `drawer-left` and `drawer-right` pin a physical edge. Below the `--breakpoint-drawer` theme token, your `sm` breakpoint, side drawers render as the bottom sheet.
+Add `drawer-top`, `drawer-start`, or `drawer-end` to slide from another edge. Below the `--breakpoint-drawer` width, `sm` by default, side drawers open as a bottom sheet.
 
 ```html preview preset=lg
 <button id="drawer-pos-bottom" class="btn btn-outline">Bottom</button>
@@ -232,7 +233,7 @@ Add a side class to slide from another edge. `drawer-start` and `drawer-end` fol
 
 ### Nested drawers
 
-A drawer opened from inside another drawer stacks on top and shrinks the one behind it to a peek strip. Drawers can nest as deep as needed.
+Open a drawer from a button in another drawer to stack it. The one behind shrinks to a peek strip.
 
 ```html preview preset=lg open=.drawer
 <button id="drawer-nested-trigger" class="btn btn-outline">Open Drawer</button>
@@ -315,7 +316,7 @@ A drawer opened from inside another drawer stacks on top and shrinks the one beh
 
 ### Snap points
 
-Add `data-sp-snap-points` with comma-separated fractions of the panel size. The drawer opens at the first point, dragging settles on the nearest one, and the backdrop only dims fully at the last. Dragging past the first point toward the edge dismisses.
+Set `data-sp-snap-points` to fractions of the panel size. The drawer opens at the smallest point, settles on the nearest one after a drag, and fully dims the backdrop only at the largest.
 
 ```html preview preset=lg open=.drawer
 <button id="drawer-snap-trigger" class="btn btn-outline">
@@ -347,7 +348,7 @@ Add `data-sp-snap-points` with comma-separated fractions of the panel size. The 
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. The `drawer-start` and `drawer-end` sides follow the text direction, and dragging mirrors with them. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Start and end drawers and dragging flip with it.
 
 ```html preview preset=lg open=.drawer dir=rtl
 <div id="drawer-rtl-demo" dir="rtl">
@@ -418,15 +419,15 @@ window.addEventListener("message", (e) => {
 
 ## CSS variables
 
-Two variables set the motion of the open, close, and settle animations. Override them per drawer with an arbitrary property, or for the whole app with a CSS rule.
+`--drawer-duration` and `--drawer-ease` set the motion of the open, close, and settle animations.
 
 | Variable            | Default                          | Description                                      |
 | ------------------- | -------------------------------- | ------------------------------------------------ |
 | `--drawer-duration` | `500ms`                          | Length of the open, close, and settle animations |
-| `--drawer-ease`     | `cubic-bezier(0.32, 0.72, 0, 1)` | Easing curve for the same                        |
+| `--drawer-ease`     | `cubic-bezier(0.32, 0.72, 0, 1)` | Easing curve of those animations                 |
 
 ```html
-<dialog class="drawer [--drawer-duration:300ms]" data-sp-toggle="#my-trigger">
+<dialog class="drawer [--drawer-duration:300ms]" data-sp-toggle="#my-trigger"></dialog>
 ```
 
 ## Options
@@ -453,7 +454,7 @@ Set each option with its own `data-sp-*` attribute on the `drawer` element.
 
 ### Events
 
-Lifecycle events fire on the drawer element and bubble, so a tooltip or menu inside the drawer reaches the same listener. Check `e.target` to handle only the drawer. The `before*` events are cancelable.
+Events fire on the drawer and bubble from components inside it, so check `e.target`.
 
 | Event              | When                                       |
 | ------------------ | ------------------------------------------ |
