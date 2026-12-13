@@ -3,7 +3,7 @@ title: Badges
 description: Beautiful, modern badge component for Tailwind CSS. Use it to mark content with a small status or label, like a count or a category. Easily customizable.
 ---
 
-Use the badge component to mark content with a small status or label, like "New", a count, or a category. For a count or status dot pinned to a corner, use the [button badge](/components/button#button-with-a-badge) or the [avatar badge](/components/avatar#avatar-badge).
+A small label for a status, a count, or a category. For a corner count, see the [button badge](/components/button#button-with-a-badge).
 
 ```html preview preset=sm
 <span class="badge">Badge</span>
@@ -35,7 +35,7 @@ Add the `badge` class to a `<span>` or `<a>` element.
 
 ### Badge variants
 
-All badge variants side by side.
+Add a variant class, like `badge-secondary` or `badge-outline`, to change the badge style.
 
 ```html preview preset=sm
 <span class="badge">Default</span>
@@ -48,7 +48,7 @@ All badge variants side by side.
 
 ### Badge with an icon
 
-Lead or trail the text with an icon, and add `icon-start` or `icon-end` to it for the correct spacing.
+Add `icon-start` or `icon-end` to a leading or trailing icon to tighten the padding on that side.
 
 ```html preview preset=sm
 <span class="badge badge-secondary">
@@ -63,7 +63,7 @@ Lead or trail the text with an icon, and add `icon-start` or `icon-end` to it fo
 
 ### Badge with a spinner
 
-A spinning icon marks an in-progress state.
+Add `animate-spin` to the icon for an in-progress state.
 
 ```html preview preset=sm
 <span class="badge badge-destructive">
@@ -78,7 +78,7 @@ A spinning icon marks an in-progress state.
 
 ### Link badge
 
-Render the badge on an `<a>` and it picks up hover styling.
+Add the `badge` class to an `<a>` to give it a hover style.
 
 ```html preview preset=sm
 <a href="#link" class="badge">
@@ -89,7 +89,7 @@ Render the badge on an `<a>` and it picks up hover styling.
 
 ### Badge colors
 
-Recolor a badge with utilities. Keep the meaning in the text, not in the color alone.
+Add color utilities to recolor a badge. Keep the meaning in the text, not in the color alone.
 
 ```html preview preset=sm
 <span
@@ -127,7 +127,7 @@ Add `badge-square` for square corners, like a label or a tag.
 
 ### Badge with a status dot
 
-Add a `<span>` with `badge-dot` before the text and color it with a background utility. It works the same on square badges.
+Add a `<span>` with `badge-dot` before the text and color it with a background utility.
 
 ```html preview preset=sm
 <div class="flex flex-wrap items-center justify-center gap-2">
@@ -166,7 +166,7 @@ Add a `<span>` with `badge-dot` before the text and color it with a background u
 
 ### Trend badges
 
-Combine `badge-square` with a color and a leading icon for a change indicator, or keep the outline and color only the arrow.
+Combine `badge-square` with a color and a leading icon, or color only the arrow on an outline badge.
 
 ```html preview preset=sm
 <div class="flex flex-wrap items-center justify-center gap-2">
@@ -196,7 +196,7 @@ Combine `badge-square` with a color and a leading icon for a change indicator, o
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="badge-rtl-demo" class="flex flex-wrap items-center gap-2" dir="rtl">
