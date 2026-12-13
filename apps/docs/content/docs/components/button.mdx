@@ -3,7 +3,7 @@ title: Buttons
 description: Beautiful, modern button component for Tailwind CSS. Use it to trigger actions, like in forms, dialogs, and toolbars. Easily customizable.
 ---
 
-Use the button component to trigger actions like submitting a form, confirming a decision, or opening a dialog. For a set of related actions, attach several into a [button group](/components/button-group).
+A control that triggers an action, like submitting a form or opening a dialog.
 
 ```html preview preset=sm
 <button class="btn btn-outline">Button</button>
@@ -21,9 +21,9 @@ Add the `btn` class to a `<button>` or `<a>` element.
 | `btn`                                                                  | Add to a `<button>` or `<a>` element                               |
 | `btn-secondary` `btn-destructive` `btn-outline` `btn-ghost` `btn-link` | Add to `btn` to pick a variant                                     |
 | `btn-xs` `btn-sm` `btn-lg`                                             | Add to `btn` to change the size                                    |
-| `btn-icon`                                                             | Add to `btn` for a square icon-only button, in any size            |
+| `btn-icon`                                                             | Add to `btn` for a square icon-only button in any size             |
 | `btn-badge`                                                            | Add to a `<span>` inside the button for a corner count             |
-| `icon-start` `icon-end`                                                | Add to a leading or trailing icon for the correct spacing          |
+| `icon-start` `icon-end`                                                | Add to a leading or trailing icon to tighten the padding beside it |
 
 ```html
 <button class="btn">Save changes</button>
@@ -34,7 +34,7 @@ Add the `btn` class to a `<button>` or `<a>` element.
 
 ### Button variants
 
-Use the variant classes to communicate intent and hierarchy.
+Add a variant class to `btn` to signal the action's intent and importance.
 
 ```html preview preset=sm
 <button class="btn">Default</button>
@@ -47,7 +47,7 @@ Use the variant classes to communicate intent and hierarchy.
 
 ### Button sizes
 
-Use the size classes to change the size of the button.
+Add `btn-xs`, `btn-sm`, or `btn-lg` to change the size.
 
 ```html preview preset=sm
 <div class="flex items-center gap-2">
@@ -81,7 +81,7 @@ Use the size classes to change the size of the button.
 
 ### Buttons with icons
 
-Place an icon before or after the label, and add `icon-start` or `icon-end` to it for the correct spacing. For a square icon-only button, add `btn-icon` and give it an `aria-label`. For a loading state, pair `disabled` with a spinning icon.
+Add `icon-start` or `icon-end` to the icon. For a loading state, pair `disabled` with a spinning icon.
 
 ```html preview preset=sm
 <button class="btn btn-outline">
@@ -103,7 +103,7 @@ Place an icon before or after the label, and add `icon-start` or `icon-end` to i
 
 ### Button with a badge
 
-Add a `<span>` with `btn-badge` inside the button for a corner count, and recolor it with background utilities like `bg-destructive`.
+Add a `<span>` with `btn-badge` inside the button for a corner count.
 
 ```html preview preset=sm
 <button class="btn btn-outline btn-icon" aria-label="Open notifications">
@@ -118,7 +118,7 @@ Add a `<span>` with `btn-badge` inside the button for a corner count, and recolo
 
 ### Button group
 
-Attach related buttons into one segmented control with a [button group](/components/button-group).
+Wrap related buttons in a [button group](/components/button-group) to join them into one segmented control.
 
 ```html preview preset=sm
 <div class="btn-group">
@@ -130,7 +130,7 @@ Attach related buttons into one segmented control with a [button group](/compone
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Flip directional icons with `rtl:rotate-180`. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Flip directional icons with `rtl:rotate-180`.
 
 ```html preview preset=sm dir=rtl
 <div id="button-rtl-demo" class="flex flex-wrap items-center gap-2" dir="rtl">
