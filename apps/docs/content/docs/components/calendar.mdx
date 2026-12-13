@@ -3,7 +3,7 @@ title: Calendar
 description: Beautiful, modern calendar component for Tailwind CSS. Use it to pick a date, a range, or several dates, like in a booking or a schedule. Easily customizable.
 ---
 
-Use the calendar component to pick dates from a month grid on the page, like a booking flow, an availability view, or a schedule. For a calendar behind a form field, use the [date picker](/components/date-picker).
+A month grid for picking a date, a range, or several dates. For a form field, use a [date picker](/components/date-picker).
 
 ```html preview preset=base
 <div class="calendar rounded-lg border" data-sp-caption="dropdown">
@@ -13,18 +13,18 @@ Use the calendar component to pick dates from a month grid on the page, like a b
 
 ## Usage
 
-Add the `calendar` class to a container and put a native `<input type="date">` inside it. The calendar hides the input and writes the picked date to it, so the value submits with the form like any other field. Add a second input for a date range, or give the input the `multiple` attribute for several dates.
+Put a native `<input type="date">` in a `calendar` container to hold the picked date.
 
-| Class                  | Description                                                                         |
-| ---------------------- | ----------------------------------------------------------------------------------- |
-| `calendar`             | Add to the container holding the date inputs, which carries the `data-sp-*` options |
-| `calendar-previous`    | Rendered previous month button                                                      |
-| `calendar-next`        | Rendered next month button                                                          |
-| `calendar-caption`     | Rendered month label, or the month and year dropdowns                               |
-| `calendar-weekday`     | Rendered weekday header                                                            |
-| `calendar-week-number` | Rendered week number cell                                                          |
-| `calendar-cell`        | Rendered day cell, with `selected`, `today`, `outside`, and `disabled` modifiers   |
-| `calendar-day`         | Rendered day button inside a cell                                                  |
+| Class                  | Description                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------ |
+| `calendar`             | Add to the container of the date inputs and the `data-sp-*` options            |
+| `calendar-previous`    | Rendered on the previous month button                                          |
+| `calendar-next`        | Rendered on the next month button                                              |
+| `calendar-caption`     | Rendered on the month label, or the month and year dropdowns                   |
+| `calendar-weekday`     | Rendered on each weekday header                                                |
+| `calendar-week-number` | Rendered on each week number cell                                              |
+| `calendar-cell`        | Rendered on each day cell, with `selected`, `today`, `outside`, and `disabled` |
+| `calendar-day`         | Rendered on the day button inside each cell                                    |
 
 ```html
 <div class="calendar">
@@ -36,7 +36,7 @@ Add the `calendar` class to a container and put a native `<input type="date">` i
 
 ### Basic calendar
 
-One date input makes a single date calendar, styled here with `rounded-lg border`.
+One date input picks a single date. Add `rounded-lg border` to the container for a frame.
 
 ```html preview preset=base
 <div class="calendar rounded-lg border">
@@ -57,7 +57,7 @@ Two date inputs make a range, and `data-sp-months="2"` shows two months side by 
 
 ### Calendar with multiple dates
 
-Add `multiple` to the input to pick several dates. Each picked date submits as a hidden input under the same name, and hidden inputs you render with that name start out picked.
+Add `multiple` to the input to pick several dates. Each date submits as a hidden input with the same name, and any hidden inputs you render with that name start out selected.
 
 ```html preview preset=base
 <div class="card w-fit p-0">
@@ -81,7 +81,7 @@ Set `data-sp-caption="dropdown"` to swap the month label for month and year drop
 
 ### Calendar presets
 
-Call `select()` with an ISO date to pick it from outside the calendar, like preset buttons.
+Call `select()` with an ISO date to pick it from outside the calendar, as these preset buttons do.
 
 ```html preview preset=lg
 <div class="card card-sm w-fit max-w-[300px]">
@@ -113,7 +113,7 @@ Call `select()` with an ISO date to pick it from outside the calendar, like pres
 
 ### Date and time picker
 
-Pair the calendar with native time inputs. The date and the times submit as separate fields.
+Pair the calendar with native time inputs, which submit as separate fields.
 
 ```html preview preset=lg
 <div class="card card-sm w-fit">
@@ -159,7 +159,7 @@ Pair the calendar with native time inputs. The date and the times submit as sepa
 
 ### Calendar with booked dates
 
-List dates or ranges in `data-sp-disabled` to block them, here struck through with `line-through` on the blocked days.
+List dates or `from..to` ranges in `data-sp-disabled` to block them.
 
 ```html preview preset=base
 <div class="card w-fit p-0">
@@ -176,7 +176,7 @@ List dates or ranges in `data-sp-disabled` to block them, here struck through wi
 
 ### Calendar min and max dates
 
-Bound the pickable range with `data-sp-min` and `data-sp-max`, both an ISO date or `today`. Weekday names in `data-sp-disabled` block every Saturday and Sunday.
+Set `data-sp-min` and `data-sp-max` to an ISO date or `today` to limit the pickable dates. Weekday names in `data-sp-disabled`, like `sat,sun`, block those days in every week.
 
 ```html preview preset=base
 <div
@@ -192,7 +192,7 @@ Bound the pickable range with `data-sp-min` and `data-sp-max`, both an ISO date 
 
 ### Calendar cell size
 
-Size the cells with the `--calendar-cell-size` variable, responsive breakpoints included.
+Set `--calendar-cell-size` to resize the cells. Responsive variants like `md:` work too.
 
 ```html preview preset=base
 <div class="card w-fit p-0">
@@ -210,7 +210,7 @@ Size the cells with the `--calendar-cell-size` variable, responsive breakpoints 
 
 ### Calendar week numbers
 
-Add `data-sp-week-numbers` for an ISO week column, and `data-sp-week-start="1"` to start weeks on Monday.
+Add `data-sp-week-numbers` for ISO week numbers, and set `data-sp-week-start="1"` for Monday.
 
 ```html preview preset=base
 <div class="card w-fit p-0">
@@ -224,7 +224,7 @@ Add `data-sp-week-numbers` for an ISO week column, and `data-sp-week-start="1"` 
 
 ### Calendar locale
 
-Set `data-sp-locale` to format month and weekday names in another language. It defaults to the page's `lang`.
+Set `data-sp-locale` to a language tag to show month and weekday names in that language.
 
 ```html preview preset=base
 <div class="calendar rounded-lg border" data-sp-locale="sv-SE" data-sp-week-start="1">
@@ -234,7 +234,7 @@ Set `data-sp-locale` to format month and weekday names in another language. It d
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. Pair it with a matching `data-sp-locale`. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Pair it with a matching `data-sp-locale`.
 
 ```html preview preset=base dir=rtl
 <div id="calendar-rtl-demo" dir="rtl">
@@ -307,13 +307,15 @@ Set each option with its own `data-sp-*` attribute on the `calendar` element.
 </div>
 ```
 
-`data-sp-min` and `data-sp-max` are also copied onto the inputs, so the browser validates them on submit. Dates in `data-sp-disabled` are not, so check those on the server. `required` works like on any input, and it also keeps a second click on the picked day from clearing a single date.
+The script copies `data-sp-min` and `data-sp-max` onto the inputs, so the browser validates them on submit. The browser does not validate `data-sp-disabled`, so check those dates on the server.
+
+Add `required` to the input as usual. It also stops a second click on the picked day from clearing it.
 
 ## JavaScript
 
 ### Events
 
-`sp-change` fires on the calendar element after every pick. Its `detail` is `{ value }` for a single date, `{ from, to }` for a range, and `{ values }` for multiple dates. The inputs also fire native `input` and `change` events.
+`sp-change` fires on the calendar element whenever the selection changes, with `{ value }`, `{ from, to }`, or `{ values }` as its `detail`. The inputs also fire native `input` and `change` events.
 
 | Event       | When                  |
 | ----------- | --------------------- |
@@ -329,13 +331,13 @@ el.addEventListener("sp-change", (e) => {
 
 Get the instance with `sp.calendar(el)`, then call its methods:
 
-| Method          | Description                                                 |
-| --------------- | ----------------------------------------------------------- |
-| `value()`       | The ISO value, `{ from, to }` for a range, array for multiple |
-| `select(value)` | Select an ISO date, `{ from, to }`, or an array of dates     |
-| `clear()`       | Clear the selection                                         |
-| `goTo(month)`   | Show the month holding a `YYYY-MM` or ISO date              |
-| `focus()`       | Move focus into the grid                                    |
+| Method          | Description                                                        |
+| --------------- | ------------------------------------------------------------------ |
+| `value()`       | The ISO date, `{ from, to }` for a range, or an array for multiple |
+| `select(value)` | Select an ISO date, `{ from, to }`, or an array of dates           |
+| `clear()`       | Clear the selection                                                |
+| `goTo(month)`   | Show the month holding a `YYYY-MM` or ISO date                     |
+| `focus()`       | Move focus into the grid                                           |
 
 ```js
 const calendar = sp.calendar(document.querySelector("#my-calendar"));
