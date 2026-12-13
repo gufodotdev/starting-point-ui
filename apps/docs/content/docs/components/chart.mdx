@@ -3,7 +3,7 @@ title: Charts
 description: Beautiful, modern chart component for Tailwind CSS. Use it to turn data into graphs, like revenue trends, site traffic, or a sales breakdown. Easily customizable.
 ---
 
-Use the chart component to turn data into graphs, like revenue over time, traffic on a dashboard, or a breakdown of sales. For data people read row by row, use a [table](/components/table).
+Line, area, bar, and pie charts drawn into an svg from a JSON array of rows.
 
 ```html preview preset=base
 <div class="chart w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186,"mobile":80},{"month":"February","desktop":305,"mobile":200},{"month":"March","desktop":237,"mobile":120},{"month":"April","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"June","desktop":214,"mobile":140}]'>
@@ -42,7 +42,9 @@ Use the chart component to turn data into graphs, like revenue over time, traffi
 
 ## Usage
 
-Add the `chart` class to a wrapper with a height, and put the data in `data-sp-value` as a JSON array of rows. Inside it, add an `<svg>` with the `chart-svg` class and declare what to draw: a mark for each field in its `data-sp-field`, plus any axes and a cursor. Name the svg with `aria-label`, and give each mark and the axis that labels the rows their own `aria-label` to head the columns of the data table screen readers get. A chart without a name is decoration.
+Add `chart` to a wrapper with a height, and put the rows in its `data-sp-value`. Inside it, add a `chart-svg` with a mark like `chart-line` whose `data-sp-field` names the field to plot.
+
+Name the svg and each mark with `aria-label` so screen readers get the data as a table.
 
 | Class                               | Description                                                                         |
 | ----------------------------------- | ----------------------------------------------------------------------------------- |
@@ -112,7 +114,7 @@ Add a `chart-line` for the field to plot, and color it with a `text-*` class.
 
 ### Line chart with dots
 
-Add a `chart-point` to draw a dot on every row. Use `data-active:` to show it only on the hovered row, and `data-sp-curve="none"` for straight segments.
+Add a `chart-point` to draw a dot on every row, and set `data-sp-curve="none"` on a line for straight segments. Add `opacity-0 data-active:opacity-100` to show only the hovered dot.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186,"mobile":80},{"month":"February","desktop":305,"mobile":200},{"month":"March","desktop":237,"mobile":120},{"month":"April","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"June","desktop":214,"mobile":140}]'>
@@ -144,7 +146,7 @@ Add a `chart-point` to draw a dot on every row. Use `data-active:` to show it on
 
 ### Area chart
 
-Add a `chart-area` to fill down to zero, with a `chart-line` for its edge. Fill it with a gradient from `<defs>` through a `fill-[url(#id)]` class.
+Add a `chart-area` to fill down to zero, and paint it with a `<defs>` gradient through `fill-[url(#id)]`.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"date":"2024-04-01","desktop":222,"mobile":150},{"date":"2024-04-02","desktop":97,"mobile":180},{"date":"2024-04-03","desktop":167,"mobile":120},{"date":"2024-04-04","desktop":242,"mobile":260},{"date":"2024-04-05","desktop":373,"mobile":290},{"date":"2024-04-06","desktop":301,"mobile":340},{"date":"2024-04-07","desktop":245,"mobile":180},{"date":"2024-04-08","desktop":409,"mobile":320},{"date":"2024-04-09","desktop":59,"mobile":110},{"date":"2024-04-10","desktop":261,"mobile":190},{"date":"2024-04-11","desktop":327,"mobile":350},{"date":"2024-04-12","desktop":292,"mobile":210},{"date":"2024-04-13","desktop":342,"mobile":380},{"date":"2024-04-14","desktop":137,"mobile":220},{"date":"2024-04-15","desktop":120,"mobile":170},{"date":"2024-04-16","desktop":138,"mobile":190},{"date":"2024-04-17","desktop":446,"mobile":360},{"date":"2024-04-18","desktop":364,"mobile":410},{"date":"2024-04-19","desktop":243,"mobile":180},{"date":"2024-04-20","desktop":89,"mobile":150},{"date":"2024-04-21","desktop":137,"mobile":200},{"date":"2024-04-22","desktop":224,"mobile":170},{"date":"2024-04-23","desktop":138,"mobile":230},{"date":"2024-04-24","desktop":387,"mobile":290},{"date":"2024-04-25","desktop":215,"mobile":250},{"date":"2024-04-26","desktop":75,"mobile":130},{"date":"2024-04-27","desktop":383,"mobile":420},{"date":"2024-04-28","desktop":122,"mobile":180},{"date":"2024-04-29","desktop":315,"mobile":240},{"date":"2024-04-30","desktop":454,"mobile":380}]'>
@@ -177,7 +179,7 @@ Add a `chart-area` to fill down to zero, with a `chart-line` for its edge. Fill 
 
 ### Stacked area chart
 
-Wrap areas in a `chart-stack` to stack them, the first at the bottom. An area and its line share a layer when they plot the same field.
+Wrap areas in a `chart-stack` to stack them, with the first at the bottom.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186,"mobile":80},{"month":"February","desktop":305,"mobile":200},{"month":"March","desktop":237,"mobile":120},{"month":"April","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"June","desktop":214,"mobile":140}]'>
@@ -212,7 +214,7 @@ Wrap areas in a `chart-stack` to stack them, the first at the bottom. An area an
 
 ### Stacked area chart at 100%
 
-Add `data-sp-offset="expand"` to the stack to fill every row to 100%.
+Set `data-sp-offset="expand"` on a `chart-stack` to fill every row to 100%.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186,"mobile":80,"other":45},{"month":"February","desktop":305,"mobile":200,"other":100},{"month":"March","desktop":237,"mobile":120,"other":150},{"month":"April","desktop":73,"mobile":190,"other":50},{"month":"May","desktop":209,"mobile":130,"other":100},{"month":"June","desktop":214,"mobile":140,"other":160}]'>
@@ -251,7 +253,7 @@ Add `data-sp-offset="expand"` to the stack to fill every row to 100%.
 
 ### Bar chart
 
-Add a `chart-bar` for the field to plot, and it draws a bar for each row. Round its corners with `data-sp-radius`, and set its thickness with `data-sp-width`.
+Add a `chart-bar` for each field, and round its corners with `data-sp-radius`.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186,"mobile":80},{"month":"February","desktop":305,"mobile":200},{"month":"March","desktop":237,"mobile":120},{"month":"April","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"June","desktop":214,"mobile":140}]'>
@@ -310,7 +312,7 @@ Wrap bars in a `chart-group` to set them side by side.
 
 ### Stacked bar chart
 
-Wrap bars in a `chart-stack`. Round the outer ends with `data-sp-radius="0 4"` on the first bar and `data-sp-radius="4 0"` on the last.
+Wrap bars in a `chart-stack`, where they start square. Set `data-sp-radius="0 4"` on the bottom bar to round its base, and `data-sp-radius="4 0"` on the top bar to round its end.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186,"mobile":80},{"month":"February","desktop":305,"mobile":200},{"month":"March","desktop":237,"mobile":120},{"month":"April","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"June","desktop":214,"mobile":140}]'>
@@ -366,7 +368,7 @@ Add `data-sp-horizontal` to the chart to run the rows down the y axis.
 
 ### Bar chart with labels
 
-Add a `chart-label` to write each row's value on its bar. It sits past the end by default.
+Add a `chart-label` to write each row's value past the end of its bar.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186,"mobile":80},{"month":"February","desktop":305,"mobile":200},{"month":"March","desktop":237,"mobile":120},{"month":"April","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"June","desktop":214,"mobile":140}]'>
@@ -382,7 +384,7 @@ Add a `chart-label` to write each row's value on its bar. It sits past the end b
 
 ### Horizontal bar chart with labels
 
-Set `data-sp-position="inside-start"` to write inside the bar from its base, and `data-sp-label-field` to show another field, like the row's name.
+Set `data-sp-position="inside-start"` on a `chart-label` to write inside the bar from its base, and `data-sp-label-field` to show another field. A second label adds the value past the end.
 
 ```html preview preset=base
 <div class="chart h-56 w-full max-w-md" data-sp-horizontal data-sp-value='[{"reason":"Too expensive","customers":14},{"reason":"Missing a feature","customers":11},{"reason":"Switched tools","customers":8},{"reason":"Stopped using it","customers":6},{"reason":"Other","customers":3}]'>
@@ -423,7 +425,7 @@ Add a `chart-zero-line` to mark zero when values go below it.
 
 ### Pie chart
 
-Add a `chart-pie`. Each row becomes a slice, colored from the chart tokens in order.
+Add a `chart-pie` to draw a slice for each row, colored from the `chart-1` to `chart-5` tokens in order.
 
 ```html preview preset=base
 <div class="chart mx-auto aspect-square w-full max-w-64" data-sp-value='[{"label":"Chrome","visitors":275},{"label":"Safari","visitors":200},{"label":"Firefox","visitors":187},{"label":"Edge","visitors":173},{"label":"Other","visitors":90}]'>
@@ -461,7 +463,7 @@ Set `data-sp-inner-radius` to cut out the middle of the pie, in pixels or a perc
 
 ### Donut chart with text
 
-Place content over the svg with `pointer-events-none`, so the slices stay hoverable.
+Lay text over the svg with `pointer-events-none` so the slices stay hoverable.
 
 ```html preview preset=base
 <div class="chart mx-auto aspect-square w-full max-w-64" data-sp-value='[{"label":"Chrome","visitors":275},{"label":"Safari","visitors":200},{"label":"Firefox","visitors":187},{"label":"Edge","visitors":173},{"label":"Other","visitors":90}]'>
@@ -479,7 +481,7 @@ Place content over the svg with `pointer-events-none`, so the slices stay hovera
 
 ### Pie chart hover styles
 
-The hovered slice gets `data-active` and the others `data-inactive`. Style them with Tailwind's data variants.
+Style the hovered slice with `data-active:` and the others with `data-inactive:`.
 
 ```html preview preset=base
 <div class="chart mx-auto aspect-square w-full max-w-64" data-sp-value='[{"label":"Chrome","visitors":275},{"label":"Safari","visitors":200},{"label":"Firefox","visitors":187},{"label":"Edge","visitors":173},{"label":"Other","visitors":90}]'>
@@ -491,7 +493,7 @@ The hovered slice gets `data-active` and the others `data-inactive`. Style them 
 
 ### Chart axes
 
-Pick the parts an axis draws: tick labels, grid lines, the axis line, and tick marks. Format the labels with `data-sp-format`.
+Add `chart-axis-line` and `chart-axis-mark` to an axis to draw its line and tick marks.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"date":"2024-04-01","desktop":222,"mobile":150},{"date":"2024-04-02","desktop":97,"mobile":180},{"date":"2024-04-03","desktop":167,"mobile":120},{"date":"2024-04-04","desktop":242,"mobile":260},{"date":"2024-04-05","desktop":373,"mobile":290},{"date":"2024-04-06","desktop":301,"mobile":340},{"date":"2024-04-07","desktop":245,"mobile":180},{"date":"2024-04-08","desktop":409,"mobile":320},{"date":"2024-04-09","desktop":59,"mobile":110},{"date":"2024-04-10","desktop":261,"mobile":190},{"date":"2024-04-11","desktop":327,"mobile":350},{"date":"2024-04-12","desktop":292,"mobile":210},{"date":"2024-04-13","desktop":342,"mobile":380},{"date":"2024-04-14","desktop":137,"mobile":220},{"date":"2024-04-15","desktop":120,"mobile":170},{"date":"2024-04-16","desktop":138,"mobile":190},{"date":"2024-04-17","desktop":446,"mobile":360},{"date":"2024-04-18","desktop":364,"mobile":410},{"date":"2024-04-19","desktop":243,"mobile":180},{"date":"2024-04-20","desktop":89,"mobile":150},{"date":"2024-04-21","desktop":137,"mobile":200},{"date":"2024-04-22","desktop":224,"mobile":170},{"date":"2024-04-23","desktop":138,"mobile":230},{"date":"2024-04-24","desktop":387,"mobile":290},{"date":"2024-04-25","desktop":215,"mobile":250},{"date":"2024-04-26","desktop":75,"mobile":130},{"date":"2024-04-27","desktop":383,"mobile":420},{"date":"2024-04-28","desktop":122,"mobile":180},{"date":"2024-04-29","desktop":315,"mobile":240},{"date":"2024-04-30","desktop":454,"mobile":380}]'>
@@ -512,7 +514,7 @@ Pick the parts an axis draws: tick labels, grid lines, the axis line, and tick m
 
 ### Chart grid
 
-Add a `chart-axis-grid` line to the y axis for horizontal grid lines, and to the x axis for vertical ones. Style them with utilities like `[stroke-dasharray:3_3]`.
+Add a `chart-axis-grid` to the y axis for horizontal grid lines, and to the x axis for vertical ones.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186},{"month":"February","desktop":305},{"month":"March","desktop":237},{"month":"April","desktop":73},{"month":"May","desktop":209},{"month":"June","desktop":214}]'>
@@ -540,7 +542,7 @@ Add a `chart-axis-grid` line to the y axis for horizontal grid lines, and to the
 
 ### Chart with start and end labels
 
-Set `data-sp-tick-count="2"` on the x axis to label only the first and last row. The data then runs edge to edge, with the two labels aligned inward.
+Set `data-sp-tick-count="2"` on the x axis to label only the two ends and run the data edge to edge.
 
 ```html preview preset=base
 <div class="chart h-40 w-full max-w-xl" data-sp-value='[{"date":"2024-04-01","users":1831},{"date":"2024-04-02","users":1880},{"date":"2024-04-03","users":1930},{"date":"2024-04-04","users":1972},{"date":"2024-04-05","users":2027},{"date":"2024-04-06","users":2025},{"date":"2024-04-07","users":2033},{"date":"2024-04-08","users":2048},{"date":"2024-04-09","users":2062},{"date":"2024-04-10","users":2028},{"date":"2024-04-11","users":2016},{"date":"2024-04-12","users":2015},{"date":"2024-04-13","users":1954},{"date":"2024-04-14","users":1934},{"date":"2024-04-15","users":1909},{"date":"2024-04-16","users":1863},{"date":"2024-04-17","users":1865},{"date":"2024-04-18","users":1825},{"date":"2024-04-19","users":1854},{"date":"2024-04-20","users":1862},{"date":"2024-04-21","users":1835},{"date":"2024-04-22","users":1889},{"date":"2024-04-23","users":1890},{"date":"2024-04-24","users":1952},{"date":"2024-04-25","users":1992},{"date":"2024-04-26","users":2029},{"date":"2024-04-27","users":2109},{"date":"2024-04-28","users":2153},{"date":"2024-04-29","users":2217},{"date":"2024-04-30","users":2219}]'>
@@ -564,7 +566,7 @@ Set `data-sp-tick-count="2"` on the x axis to label only the first and last row.
 
 ### Chart tooltip
 
-Add a `chart-tooltip` with a `chart-value` for each field to show. Add `chart-tooltip-indicator-line` or `chart-tooltip-indicator-dashed` to change the swatch.
+Add a `chart-tooltip` with a `chart-value` for each field to show.
 
 ```html preview preset=base
 <div class="chart aspect-video w-full max-w-xl" data-sp-value='[{"month":"January","desktop":186,"mobile":80},{"month":"February","desktop":305,"mobile":200},{"month":"March","desktop":237,"mobile":120},{"month":"April","desktop":73,"mobile":190},{"month":"May","desktop":209,"mobile":130},{"month":"June","desktop":214,"mobile":140}]'>
@@ -617,7 +619,7 @@ Put the svg in a `chart-viewport` and lay out `chart-legend` items beside it.
 
 ### Chart summary
 
-A `chart-value` anywhere in the chart shows the hovered row, and the last row otherwise. Set `data-sp-fallback` to show something else.
+Add a `chart-value` anywhere in the chart to show the hovered row, or the last row by default.
 
 ```html preview preset=base
 <div class="card w-full max-w-xl">
@@ -641,7 +643,7 @@ A `chart-value` anywhere in the chart shows the hovered row, and the last row ot
 
 ### Stat card with a chart
 
-Make the card's number a `chart-value` to show the hovered day, and add `data-sp-fallback` to show a total until then. A `data-sp-gutter` of `4 0 0` runs an area down to the card's edge.
+Make the card's number a `chart-value` to show the hovered day, and add `data-sp-fallback` to show a total until then. Add `pb-0` to the card to run the chart to its bottom edge.
 
 ```html preview preset=base
 <div class="grid w-full max-w-3xl gap-4 sm:grid-cols-3">
@@ -768,7 +770,7 @@ Make the card's number a `chart-value` to show the hovered day, and add `data-sp
 
 ### Bar chart card
 
-Put the chart in a `card-content`, with the totals and trend in the `card-footer`.
+Put the chart in a `card-content`, and the totals and trend in the `card-footer`.
 
 ```html preview preset=base
 <div class="card w-full max-w-md">
@@ -806,7 +808,7 @@ Put the chart in a `card-content`, with the totals and trend in the `card-footer
 
 ### Area chart card with a legend
 
-Pin a legend to the top corner with `card-action`.
+Put a legend in the `card-action` to pin it to the top corner.
 
 ```html preview preset=base
 <div class="card w-full max-w-md">
@@ -857,7 +859,7 @@ Pin a legend to the top corner with `card-action`.
 
 ### Donut chart card
 
-Center the chart in the `card-content` with `mx-auto` and a fixed width. The `chart-value`s in the hole follow the hovered slice.
+Put `chart-value`s in the hole to show the hovered slice, with `data-sp-fallback` for the total.
 
 ```html preview preset=base
 <div class="card w-full max-w-sm">
@@ -887,7 +889,7 @@ Center the chart in the `card-content` with `mx-auto` and a fixed width. The `ch
 
 ### Chart card with tabs
 
-Put a chart in each [tab](/components/tabs) panel to switch between views. A chart in a hidden panel draws when it's shown.
+Put a chart in each [tab](/components/tabs) panel. A chart in a hidden panel draws when its tab is shown.
 
 ```html preview preset=base
 <div class="card w-full max-w-2xl">
@@ -950,7 +952,7 @@ Put a chart in each [tab](/components/tabs) panel to switch between views. A cha
 
 ### Chart with a range picker
 
-Change `data-sp-value` and the chart draws the new rows. Here a script slices the data when the range changes, where a server could render the new value instead.
+Set a new `data-sp-value` to redraw the chart, here from a script that slices the rows by range.
 
 ```html preview preset=base
 <div class="card w-full max-w-2xl" id="visitors-range">
@@ -1023,7 +1025,7 @@ Change `data-sp-value` and the chart draws the new rows. Here a script slices th
 
 ### Sparkline chart
 
-A plain array of numbers in `data-sp-value` plots on its own, and without a y axis lines and areas span their own range, while bars still start at zero. Leave a sparkline that only decorates a row unnamed, so screen readers skip it.
+Set `data-sp-value` to a plain array of numbers, and lines and areas without a y axis fit the data's own range. Leave a decorative sparkline's svg unnamed so screen readers skip it.
 
 ```html preview preset=base
 <div class="table-container w-full max-w-2xl">
@@ -1092,7 +1094,7 @@ A plain array of numbers in `data-sp-value` plots on its own, and without a y ax
 
 ### Chart colors
 
-The `chart-1` to `chart-5` tokens color marks through `text-*` classes, and any color utility works the same way. A pie row takes its own color from a `color` field.
+Color marks with `text-*` classes like `text-chart-1`, and pie slices with a `color` field in each row.
 
 ```html preview preset=base
 <div class="chart mx-auto aspect-square w-full max-w-64" data-sp-value='[{"label":"Chrome","visitors":275,"color":"var(--color-emerald-500)"},{"label":"Safari","visitors":200,"color":"var(--color-sky-500)"},{"label":"Firefox","visitors":187,"color":"var(--color-amber-500)"}]'>
@@ -1104,7 +1106,7 @@ The `chart-1` to `chart-5` tokens color marks through `text-*` classes, and any 
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. The rows run from the right and the y axis moves to the right side. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). Rows start on the right, with the y axis on that side.
 
 ```html preview preset=base dir=rtl
 <div id="chart-rtl-demo" class="w-full max-w-xl" dir="rtl" lang="ar">
@@ -1181,6 +1183,8 @@ Set each option with its own `data-sp-*` attribute on the `chart` element.
 
 ### Svg
 
+Set this on the `chart-svg`.
+
 | Attribute        | Values                                         | Default |
 | ---------------- | ---------------------------------------------- | ------- |
 | `data-sp-gutter` | Padding in pixels, one to four values like CSS | `0`     |
@@ -1196,7 +1200,7 @@ Set these on `chart-line`, `chart-area`, `chart-point`, and `chart-bar`.
 | `data-sp-radius` | Corner radius of a bar, its end then its base    | `4`, or `0` in a stack |
 | `data-sp-width`  | Bar thickness, a percentage of the row or pixels | `80%`                  |
 
-Set `data-sp-width` on a `chart-group` or `chart-stack` to size its bars together, and `data-sp-offset="expand"` on a `chart-stack` to fill every row to 100%.
+Inside a `chart-group` or `chart-stack`, bars take `data-sp-width` from the wrapper, not from themselves. Set `data-sp-offset="expand"` on a `chart-stack` to fill each row to 100%.
 
 ### Label
 
@@ -1213,6 +1217,8 @@ Set these on a `chart-label`.
 
 ### Pie
 
+Set these on a `chart-pie`.
+
 | Attribute              | Values                                | Default |
 | ---------------------- | ------------------------------------- | ------- |
 | `data-sp-field`        | Field that sets each slice's size     | `value` |
@@ -1221,19 +1227,21 @@ Set these on a `chart-label`.
 
 ### Axis
 
-| Attribute             | Values                                                                               | Default                              |
-| --------------------- | ------------------------------------------------------------------------------------ | ------------------------------------ |
-| `data-sp-axis`        | `x` or `y`                                                                           | `x`                                  |
-| `data-sp-field`       | Field that labels the rows                                                           | The row number                       |
-| `data-sp-position`    | `top`, `bottom`, `start`, `end`, `left`, or `right`                                  | `bottom` for x, `start` for y        |
-| `data-sp-scale`       | `categorical`, `time`, or `linear`                                                   | `time` for dates, else `categorical` |
-| `data-sp-tick-count`  | Number of ticks to aim for, or `2` for only the two ends, with the data edge to edge | Fits the space                       |
-| `data-sp-tick-start`  | `min` or a number                                                                    | `0`, or below negative values        |
-| `data-sp-tick-end`    | `max` or a number                                                                    | The first tick at or above the max   |
-| `data-sp-tick-values` | JSON array of numbers                                                                | None                                 |
-| `data-sp-tick-prefix` | Text before each label                                                               | None                                 |
-| `data-sp-tick-suffix` | Text after each label                                                                | None                                 |
-| `data-sp-format`      | JSON of `Intl.NumberFormat` or `Intl.DateTimeFormat` options                         | None                                 |
+Set these on a `chart-axis`.
+
+| Attribute             | Values                                                               | Default                              |
+| --------------------- | -------------------------------------------------------------------- | ------------------------------------ |
+| `data-sp-axis`        | `x` or `y`                                                           | `x`                                  |
+| `data-sp-field`       | Field that labels the rows                                           | The row index, from `0`              |
+| `data-sp-position`    | `top`, `bottom`, `start`, `end`, `left`, or `right`                  | `bottom` for x, `start` for y        |
+| `data-sp-scale`       | `categorical`, `time`, or `linear`, always `categorical` with bars   | `time` for dates, else `categorical` |
+| `data-sp-tick-count`  | Number of ticks to aim for, or `2` for only the ends on the row axis | Fits the space                       |
+| `data-sp-tick-start`  | `min` or a number                                                    | `0`, or below negative values        |
+| `data-sp-tick-end`    | `max` or a number                                                    | The first tick at or above the max   |
+| `data-sp-tick-values` | JSON array of numbers                                                | None                                 |
+| `data-sp-tick-prefix` | Text before each label                                               | None                                 |
+| `data-sp-tick-suffix` | Text after each label                                                | None                                 |
+| `data-sp-format`      | JSON of `Intl.NumberFormat` or `Intl.DateTimeFormat` options         | None                                 |
 
 ```html
 <g class="chart-axis" data-sp-axis="y" data-sp-tick-prefix="$" data-sp-format='{"notation":"compact"}'>
@@ -1242,6 +1250,8 @@ Set these on a `chart-label`.
 ```
 
 ### Cursor
+
+Set this on a `chart-cursor`.
 
 | Attribute      | Values           | Default |
 | -------------- | ---------------- | ------- |
@@ -1265,10 +1275,10 @@ Set these on a `chart-value`.
 
 Get the instance with `sp.chart(el)`, then call its methods:
 
-| Method              | Description                                       |
-| ------------------- | ------------------------------------------------- |
-| `setValue(rows)`    | Replace the data and draw the chart again          |
-| `setActive(index)`  | Point the chart at a row, or at none with `null`  |
+| Method             | Description                                        |
+| ------------------ | -------------------------------------------------- |
+| `setValue(rows)`   | Replace the rows and redraw the chart              |
+| `setActive(index)` | Highlight a row as if hovered, or none with `null` |
 
 ```js
 const chart = sp.chart(document.querySelector("#my-chart"));
@@ -1276,4 +1286,4 @@ const chart = sp.chart(document.querySelector("#my-chart"));
 chart.setValue([{ month: "July", desktop: 214 }]);
 ```
 
-Changing `data-sp-value` draws the chart again too, so data swapped in by the server needs no script.
+Changing `data-sp-value` also redraws the chart, so server-rendered updates need no script.
