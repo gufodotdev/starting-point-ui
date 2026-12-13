@@ -3,7 +3,7 @@ title: RTL Support
 description: Every Tailwind CSS component mirrors automatically for right-to-left languages like Arabic and Hebrew, with nothing to install or configure.
 ---
 
-Every component supports right-to-left layouts out of the box, so interfaces for languages like Arabic, Hebrew, and Persian look and behave the way their readers expect. Layout, alignment, overlay positioning, and keyboard navigation all mirror automatically, with nothing to install or configure.
+Components mirror for right-to-left languages like Arabic, Hebrew, and Persian. Layout, alignment, overlay positions, and arrow keys in menus and tabs follow the text direction.
 
 ```html preview preset=lg dir=rtl
 <div id="card-rtl-demo" class="w-full max-w-sm" dir="rtl">
@@ -56,7 +56,7 @@ Every component supports right-to-left layouts out of the box, so interfaces for
 
 ## Usage
 
-Add `dir="rtl"` to the `<html>` element, or any container, and everything inside follows the text direction.
+Add `dir="rtl"` to `<html>` or any container, and everything inside follows the text direction.
 
 ```html
 <html dir="rtl">
@@ -66,19 +66,19 @@ Add `dir="rtl"` to the `<html>` element, or any container, and everything inside
 
 ## How it works
 
-The component styles use CSS logical properties instead of physical ones: paddings, margins, insets, borders, and text alignment are all expressed as start and end rather than left and right. The browser resolves them against the element's direction, so the same stylesheet renders correctly in both directions with no separate build and no RTL flag.
+The styles use CSS logical properties, so paddings, margins, insets, borders, and text alignment say start and end instead of left and right. One stylesheet renders both directions.
 
-The JavaScript follows the same rule. Overlay placements resolve their start and end alignments against the text direction, arrow-key navigation in [tabs](/components/tabs) follows the reading direction, and [dropdown](/components/dropdown) submenus open and close with the arrows pointing toward them. Direction is read at the moment of each interaction, so switching languages at runtime just works.
+The JavaScript does the same. Overlay placements and arrow keys in [tabs](/components/tabs) and [dropdown](/components/dropdown) submenus follow the direction, which is read on every interaction, so switching languages at runtime works.
 
 ## What you control
 
-A few things are choices only you can make:
+A few things are up to you:
 
-- **Side classes.** [Sheet](/components/sheet) and [sidebar](/components/sidebar) default to the logical start and end sides (`sheet-end`, `sidebar-start`), which follow the text direction. Use `sheet-left`, `sheet-right`, `sidebar-left`, or `sidebar-right` when you want a fixed physical edge instead.
-- **Placements.** `data-sp-placement` accepts the logical sides `inline-start` and `inline-end` alongside the physical Floating UI values, so a submenu authored once opens toward the reading direction in both modes.
-- **Icons.** Directional icons in your markup, like chevrons pointing into a submenu, need the `rtl:rotate-180` utility. Symmetric icons need nothing.
-- **Toasts.** Toaster positions like `toaster-bottom-right` are physical viewport anchors by design. Pick the corner you want per direction.
+- **Side classes.** [Sheet](/components/sheet) and [sidebar](/components/sidebar) default to the start and end sides, which follow the text direction. Use `sheet-left` or `sheet-right` to pin a sheet to a physical edge.
+- **Placements.** `data-sp-placement` accepts `inline-start` and `inline-end` next to the physical sides, so a submenu opens toward the reading direction either way.
+- **Icons.** Flip directional icons, like a chevron pointing into a submenu, with `rtl:rotate-180`.
+- **Toasts.** Toast positions like `bottom-right` are physical corners by design, so pick one per direction.
 
 ## Examples
 
-Every [component page](/components) has an RTL example at the end of its examples section, with a language picker in the preview toolbar to switch between English, Arabic, and Hebrew.
+Every [component page](/components) ends with an RTL example, switchable between English, Arabic, and Hebrew.
