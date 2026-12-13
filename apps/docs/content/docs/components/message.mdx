@@ -3,7 +3,7 @@ title: Chat Message
 description: Beautiful, modern chat message component for Tailwind CSS. Use it to lay out one row of a chat, like in a messaging app or an AI assistant. Easily customizable.
 ---
 
-Use the message component to lay out one row of a chat, like in a messaging app or an AI assistant. Fill it with [bubbles](/components/bubble) and scroll the rows in a [message scroller](/components/message-scroller).
+A chat message row with an avatar and bubbles, like in a messaging app or an AI assistant.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -61,7 +61,7 @@ Use the message component to lay out one row of a chat, like in a messaging app 
         </div>
         <div class="bubble bubble-muted">
           <div class="bubble-content">Alright, let me take a look.</div>
-          <div class="bubble-reactions" aria-label="Reactions: thumbs up">
+          <div class="bubble-reactions" role="img" aria-label="Reaction: thumbs up">
             <span>👍</span>
           </div>
         </div>
@@ -78,13 +78,13 @@ Use the message component to lay out one row of a chat, like in a messaging app 
 
 ## Usage
 
-Add the `message` class to a container. Inside it, add a `message-content` element holding the row's [bubbles](/components/bubble). Add `message-end` to align the row to your own side of the conversation, and pick whichever parts the row needs around the content: an avatar, a header, a footer.
+Add the `message` class to each chat row and put its [bubbles](/components/bubble) in a `message-content`.
 
 | Class             | Description                                                          |
 | ----------------- | -------------------------------------------------------------------- |
 | `message`         | Add to the container for one chat row                                |
-| `message-end`     | Add to `message` to align the row to your side                       |
-| `message-group`   | Add to a wrapper stacking consecutive rows tighter                   |
+| `message-end`     | Add to `message` to align the row to the end, for your own messages  |
+| `message-group`   | Add to a wrapper around consecutive rows to stack them closer        |
 | `message-avatar`  | Add to the element holding the sender's [avatar](/components/avatar) |
 | `message-content` | Add to the element holding the bubbles                               |
 | `message-header`  | Add to the sender name above the bubbles                             |
@@ -161,7 +161,7 @@ Wrap an [avatar](/components/avatar) in `message-avatar` to identify the sender.
 
 ### Message group
 
-Wrap consecutive rows from the same sender in `message-group`, and an empty `message-avatar` keeps the rows aligned.
+Wrap one sender's rows in `message-group`, with an empty `message-avatar` to keep them aligned.
 
 ```html preview preset=sm
 <div class="message-group w-full max-w-sm">
@@ -193,7 +193,7 @@ Wrap consecutive rows from the same sender in `message-group`, and an empty `mes
 
 ### Message header and footer
 
-`message-header` names the sender above the bubbles, and `message-footer` carries status below them.
+Put the sender name in `message-header` and a status in `message-footer`.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -222,7 +222,7 @@ Wrap consecutive rows from the same sender in `message-group`, and an empty `mes
 
 ### Message actions
 
-Put [buttons](/components/button) in `message-footer` for per-message actions, and give icon-only ones an `aria-label`.
+Put [buttons](/components/button) in `message-footer` for per-message actions.
 
 ```html preview preset=base
 <div class="flex w-full max-w-sm flex-col gap-8">
@@ -264,7 +264,7 @@ Put [buttons](/components/button) in `message-footer` for per-message actions, a
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="message-rtl-demo" dir="rtl" class="flex w-full max-w-sm flex-col gap-6">
