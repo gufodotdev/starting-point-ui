@@ -3,7 +3,7 @@ title: Toggle Switch
 description: Beautiful, modern toggle switch component for Tailwind CSS. Use it to turn a setting on or off, like notifications or dark mode. Easily customizable.
 ---
 
-Use the switch component to turn a setting on or off with immediate effect, like notifications or dark mode. For options that are submitted with a form, reach for the [checkbox](/components/checkbox).
+A checkbox styled as a toggle for turning a setting on or off.
 
 ```html preview preset=sm
 <div class="field field-horizontal w-full max-w-sm">
@@ -14,7 +14,7 @@ Use the switch component to turn a setting on or off with immediate effect, like
 
 ## Usage
 
-Add the `switch` class to an `<input type="checkbox">` with `role="switch"`, so it looks and announces like a toggle.
+Add `switch` to an `<input type="checkbox">` with `role="switch"`.
 
 | Class       | Description                                       |
 | ----------- | ------------------------------------------------- |
@@ -46,7 +46,7 @@ Pair the switch with a label and description in a horizontal [field](/components
 
 ### Switch choice card
 
-Wrap the field in a [label](/components/label) and the whole card toggles the switch.
+Wrap the field in a [label](/components/label) so a click anywhere on the card toggles the switch.
 
 ```html preview preset=base
 <div class="field-group w-full max-w-sm gap-3">
@@ -83,7 +83,7 @@ Wrap the field in a [label](/components/label) and the whole card toggles the sw
 
 ### Switch group
 
-Stack switches in a [field set](/components/field) to build a settings group.
+Stack switches in a [field set](/components/field#fieldset) to build a settings group.
 
 ```html preview preset=base
 <fieldset class="field-set w-full max-w-sm">
@@ -208,7 +208,7 @@ Add `switch-sm` for a smaller size.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="switch-rtl-demo" class="field field-horizontal max-w-sm" dir="rtl">
