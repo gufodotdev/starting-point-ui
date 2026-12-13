@@ -3,7 +3,7 @@ title: Checkbox
 description: Beautiful, modern checkbox component for Tailwind CSS. Use it to toggle options on and off, like accepting terms or selecting rows. Easily customizable.
 ---
 
-Use the checkbox component to toggle a single option on or off, like accepting terms or picking items from a list. For a setting that takes effect immediately, reach for the [switch](/components/switch), and for choosing one option among several, a [radio group](/components/radio-group).
+A styled native checkbox for toggling a single option on or off.
 
 ```html preview preset=base
 <div class="field-group w-full max-w-sm">
@@ -80,7 +80,7 @@ Add the `checkbox` class to an `<input type="checkbox">`.
 
 ### Basic checkbox
 
-Lay the checkbox out with its [label](/components/label) in a horizontal [field](/components/field).
+Put the checkbox and its [label](/components/label) in a [field](/components/field) with `field-horizontal`.
 
 ```html preview preset=sm
 <div class="field field-horizontal w-full max-w-sm">
@@ -98,7 +98,7 @@ Lay the checkbox out with its [label](/components/label) in a horizontal [field]
 
 ### Checkbox with a description
 
-Add supporting text under the label with a `field-content` block.
+Wrap the label and a `field-description` in a `field-content` to add text under the label.
 
 ```html preview preset=sm
 <div class="field field-horizontal w-full max-w-sm">
@@ -122,7 +122,7 @@ Add supporting text under the label with a `field-content` block.
 
 ### Disabled
 
-Add `disabled` and the label dims with the checkbox.
+Add `disabled` to the checkbox, and the label in its field dims with it.
 
 ```html preview preset=sm
 <div class="field field-horizontal w-full max-w-sm">
@@ -141,7 +141,7 @@ Add `disabled` and the label dims with the checkbox.
 
 ### Invalid
 
-Set `aria-invalid` on the checkbox for the error state.
+Set `aria-invalid="true"` on the checkbox to show the error state.
 
 ```html preview preset=sm
 <div class="field field-horizontal w-full max-w-sm">
@@ -160,7 +160,7 @@ Set `aria-invalid` on the checkbox for the error state.
 
 ### Checkbox group
 
-Use multiple fields to create a checkbox list.
+Stack horizontal fields in a `field-group` inside a `field-set` to build a checkbox list.
 
 ```html preview preset=base
 <fieldset class="field-set w-full max-w-sm">
@@ -206,7 +206,7 @@ Use multiple fields to create a checkbox list.
 
 ### Checkboxes in a table
 
-Use checkboxes in the first column of a [table](/components/table) to make rows selectable. Without visible labels, give them an `aria-label`.
+Put checkboxes in the first column of a [table](/components/table) to make rows selectable.
 
 ```html preview preset=base
 <table class="table w-full max-w-lg">
@@ -239,7 +239,7 @@ Use checkboxes in the first column of a [table](/components/table) to make rows 
         <input type="checkbox" class="checkbox" aria-label="Select row" />
       </td>
       <td class="table-cell font-medium">Camille Laurent</td>
-      <td class="table-cell">emma@example.com</td>
+      <td class="table-cell">camille@example.com</td>
       <td class="table-cell">Member</td>
     </tr>
     <tr class="table-row">
@@ -247,7 +247,7 @@ Use checkboxes in the first column of a [table](/components/table) to make rows 
         <input type="checkbox" class="checkbox" aria-label="Select row" />
       </td>
       <td class="table-cell font-medium">Theo Marchetti</td>
-      <td class="table-cell">michael@example.com</td>
+      <td class="table-cell">theo@example.com</td>
       <td class="table-cell">Member</td>
     </tr>
   </tbody>
@@ -256,7 +256,7 @@ Use checkboxes in the first column of a [table](/components/table) to make rows 
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base dir=rtl
 <div id="checkbox-rtl-demo" dir="rtl" class="w-full max-w-sm">
