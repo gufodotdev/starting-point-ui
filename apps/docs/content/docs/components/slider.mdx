@@ -3,7 +3,7 @@ title: Range Slider
 description: Beautiful, modern range slider component for Tailwind CSS. Use it to pick a value from a range, like a volume level or a price cap. Easily customizable.
 ---
 
-Use the slider component to pick a numeric value from a range by dragging a thumb along a track, like a volume level or a price cap. For showing progress rather than picking a value, use the [progress](/components/progress) bar.
+A range slider built on the native range input, for picking a value by dragging a thumb.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -33,7 +33,7 @@ Use the slider component to pick a numeric value from a range by dragging a thum
 
 ## Usage
 
-Add the `slider` class to an `<input type="range">`. The filled part of the track follows the value. Set the inline `--val` to match the initial `value` so the fill paints before JavaScript loads.
+Add `slider` to an `<input type="range">` and set `--val` inline to its value as a percentage. The script keeps `--val` in sync, and the inline value fills the track before the script loads.
 
 | Class             | Description                                                     |
 | ----------------- | --------------------------------------------------------------- |
@@ -56,7 +56,7 @@ Add the `slider` class to an `<input type="range">`. The filled part of the trac
 
 ### Range slider
 
-Overlay two sliders in a `slider-range` to pick a range with two thumbs. The wrapper paints the shared fill and keeps the thumbs from crossing.
+Put two sliders in a `slider-range` for a range with two thumbs that can't cross.
 
 ```html preview preset=sm
 <div class="slider-range w-full max-w-sm" style="--val-min: 25%; --val-max: 50%">
@@ -81,7 +81,7 @@ Overlay two sliders in a `slider-range` to pick a range with two thumbs. The wra
 
 ### Multiple thumbs
 
-The wrapper takes any number of sliders, and a dragged thumb pushes its neighbors along.
+A `slider-range` takes any number of sliders, and a dragged thumb pushes its neighbors along.
 
 ```html preview preset=sm
 <div class="slider-range w-full max-w-sm" style="--val-min: 10%; --val-max: 70%">
@@ -141,7 +141,7 @@ Add `slider-vertical` for a bottom-to-top slider.
 
 ### Showing the value
 
-Point an element at the slider with `data-sp-slider-value` and it mirrors the value automatically.
+Add `data-sp-slider-value="<id>"` to any element to show the value of the slider with that `id`.
 
 ```html preview preset=sm
 <div class="grid w-full max-w-sm gap-3">
@@ -216,7 +216,7 @@ Wrap the slider in a [field](/components/field) with a title and description.
 
 ### Slider steps
 
-Use `step` to snap the value to increments.
+Set `step` to snap the value to increments.
 
 ```html preview preset=sm
 <div class="field w-full max-w-sm">
@@ -264,7 +264,7 @@ Add `disabled` and the slider mutes itself and blocks interaction.
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=sm dir=rtl
 <div id="slider-rtl-demo" dir="rtl" class="w-full max-w-sm">
@@ -300,7 +300,7 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 ### Events
 
-The slider is a native input, so listen to the native events: `input` fires on every change while dragging, `change` once the value settles.
+Listen for the native `input` event while dragging, and for `change` once the value settles.
 
 ```js
 slider.addEventListener("input", (e) => {
@@ -310,7 +310,7 @@ slider.addEventListener("input", (e) => {
 
 ### Methods
 
-The fill updates on init and on user input. After changing `value`, `min`, or `max` programmatically, refresh with `update()`:
+After setting a value in code, call `update()` on the slider, and in a range on `sp.sliderRange(el)` too:
 
 ```js
 const slider = document.querySelector("#volume");
