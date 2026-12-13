@@ -38,10 +38,12 @@ export interface ToastInstance {
 }
 
 const DEFAULT_DURATION = 4000;
-// Gap and peek distance; matches the 14px values in toast.css.
-const GAP = 14;
+// Matches the 0.75rem gap in toast.css.
+const GAP = 12;
 // Collapsed stacks show the front toast plus this many peeking behind it.
 const VISIBLE = 3;
+const CLOSE =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 const TYPE_CLASSES = ["toast-success", "toast-error", "toast-warning", "toast-info", "toast-loading"];
 
 interface ToastEntry {
@@ -51,7 +53,6 @@ interface ToastEntry {
   timer: ReturnType<typeof setTimeout> | null;
   duration: number;
   position: string;
-  type: ToastType;
 }
 
 let toastCounter = 0;
@@ -143,24 +144,18 @@ function renderContent(el: HTMLElement, title: string, type: ToastType, descript
   const content = el.querySelector<HTMLElement>(".toast-content")!;
   const titleEl = content.querySelector<HTMLElement>(".toast-title")!;
 
-  let icon = titleEl.querySelector<HTMLElement>(".toast-icon");
+  let icon = el.querySelector<HTMLElement>(".toast-icon");
   if (type !== "default") {
     if (!icon) {
       icon = document.createElement("div");
       icon.className = "toast-icon";
-      titleEl.prepend(icon);
+      el.prepend(icon);
     }
   } else if (icon) {
     icon.remove();
   }
 
-  // Update only the title text node, preserving the icon child.
-  let textNode = [...titleEl.childNodes].find((n) => n.nodeType === Node.TEXT_NODE);
-  if (!textNode) {
-    textNode = document.createTextNode("");
-    titleEl.appendChild(textNode);
-  }
-  textNode.textContent = title;
+  titleEl.textContent = title;
 
   let descEl = content.querySelector<HTMLElement>(".toast-description");
   if (description) {
@@ -186,8 +181,6 @@ function createToastElement(
   el.setAttribute("role", "status");
   el.setAttribute("data-sp-toast-id", id);
 
-  if (options.dismissible !== false) addCloseButton(el);
-
   const content = document.createElement("div");
   content.className = "toast-content";
   const titleEl = document.createElement("div");
@@ -198,18 +191,19 @@ function createToastElement(
   renderContent(el, title, type, options.description);
 
   if (options.action) {
-    const wrap = document.createElement("div");
-    wrap.className = "toast-action";
     const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-outline btn-sm toast-action";
     btn.setAttribute("data-sp-toast-action", "");
     btn.textContent = options.action.label;
     btn.addEventListener("click", () => {
       options.action!.onClick();
       dismiss(id);
     });
-    wrap.appendChild(btn);
-    el.appendChild(wrap);
+    el.appendChild(btn);
   }
+
+  if (options.dismissible !== false) addCloseButton(el);
 
   return el;
 }
@@ -227,7 +221,7 @@ function show(title: string, type: ToastType, options: ToastOptions): ToastInsta
   const height = element.getBoundingClientRect().height;
 
   // Add to front of list (newest first = closest to edge)
-  const entry: ToastEntry = { id, element, height, timer: null, duration, position, type };
+  const entry: ToastEntry = { id, element, height, timer: null, duration, position };
   container.toasts.unshift(entry);
   byId.set(id, entry);
 
@@ -298,9 +292,11 @@ export async function dismiss(id?: string) {
 
 function addCloseButton(el: HTMLElement) {
   const close = document.createElement("button");
-  close.className = "toast-close";
+  close.type = "button";
+  close.className = "btn btn-ghost btn-sm btn-icon toast-close";
   close.setAttribute("aria-label", "Close");
   close.setAttribute("data-sp-toast-dismiss", "");
+  close.innerHTML = CLOSE;
   el.appendChild(close);
 }
 
@@ -310,13 +306,6 @@ export function update(id: string, options: ToastUpdateOptions) {
 
   const type = options.type ?? "default";
   renderContent(entry.element, options.title, type, options.description);
-
-  // A loading toast is created without a close button; leaving the loading
-  // state makes it dismissible like any other toast.
-  if (entry.type === "loading" && type !== "loading" && !entry.element.querySelector(".toast-close")) {
-    addCloseButton(entry.element);
-  }
-  entry.type = type;
 
   entry.height = entry.element.getBoundingClientRect().height;
   updateOffsets(entry.position);
@@ -332,7 +321,7 @@ export function update(id: string, options: ToastUpdateOptions) {
 export function toast(title: string, options: ToastOptions = {}): ToastInstance {
   const type = options.type ?? "default";
   if (type === "loading") {
-    options = { ...options, duration: options.duration ?? 0, dismissible: options.dismissible ?? false };
+    options = { ...options, duration: options.duration ?? 0 };
   }
   return show(title, type, options);
 }

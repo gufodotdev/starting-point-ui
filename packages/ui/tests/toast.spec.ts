@@ -118,9 +118,34 @@ test("the action button runs its callback and dismisses", async ({ page }) => {
       action: { label: "Undo", onClick: () => ((window as any).__undone = true) },
     });
   });
-  await page.click(".toast-action button");
+  await page.click(".toast-action");
   expect(await page.evaluate(() => (window as any).__undone)).toBe(true);
   await expect(toasts(page)).toHaveCount(0);
+});
+
+test("renders the icon, content, action and close button in one row", async ({ page }) => {
+  await page.evaluate(() =>
+    (window as any).sp.toast.success("Saved", {
+      duration: 0,
+      description: "All changes are stored.",
+      action: { label: "Undo", onClick: () => {} },
+    }),
+  );
+  const parts = await toasts(page).evaluate((el) =>
+    [...el.children].map((child) => child.classList[child.classList.length - 1]),
+  );
+  expect(parts).toEqual(["toast-icon", "toast-content", "toast-action", "toast-close"]);
+});
+
+test("a loading toast keeps its row order once it settles", async ({ page }) => {
+  await page.evaluate(() => {
+    const t = (window as any).sp.toast.loading("Saving...", { action: { label: "Cancel", onClick: () => {} } });
+    t.update({ title: "Saved", type: "success", duration: 0 });
+  });
+  const parts = await toasts(page).evaluate((el) =>
+    [...el.children].map((child) => child.classList[child.classList.length - 1]),
+  );
+  expect(parts).toEqual(["toast-icon", "toast-content", "toast-action", "toast-close"]);
 });
 
 test("update swaps content and type in place", async ({ page }) => {
@@ -143,10 +168,19 @@ test("sugar methods set the type", async ({ page }) => {
   expect(await page.locator(".toast-icon").count()).toBe(1);
 });
 
-test("loading toasts are sticky and not dismissible", async ({ page }) => {
+test("loading toasts are sticky and dismissible", async ({ page }) => {
   await page.evaluate(() => (window as any).sp.toast("Working", { type: "loading" }));
   await page.waitForTimeout(300);
   await expect(toasts(page)).toHaveCount(1);
+  expect(await page.locator(".toast-close").count()).toBe(1);
+});
+
+test("a non-dismissible loading toast stays without a close button once it settles", async ({ page }) => {
+  await page.evaluate(() => {
+    const t = (window as any).sp.toast.loading("Saving...", { dismissible: false });
+    t.update({ title: "Saved", type: "success", duration: 0 });
+  });
+  await expect(page.locator(".toast-title")).toHaveText("Saved");
   expect(await page.locator(".toast-close").count()).toBe(0);
 });
 

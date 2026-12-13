@@ -1,32 +1,37 @@
 /* Toast classes are applied by JS at runtime, so they never appear in the
    user's source files for Tailwind to scan. Force-emit them. */
-@source inline("{toaster,toast,toast-content,toast-title,toast-description,toast-icon,toast-close,toast-action,toast-success,toast-error,toast-warning,toast-info,toast-loading,toaster-top-left,toaster-top-right,toaster-top-center,toaster-bottom-left,toaster-bottom-right,toaster-bottom-center}");
+@source inline("{toaster,toast,toast-content,toast-title,toast-description,toast-icon,toast-close,toast-action,toast-success,toast-error,toast-warning,toast-info,toast-loading,toaster-top-left,toaster-top-right,toaster-top-center,toaster-bottom-left,toaster-bottom-right,toaster-bottom-center,btn,btn-outline,btn-ghost,btn-sm,btn-icon}");
 
 @utility toaster {
   @layer l1.l2 {
     inset: auto;
     width: auto;
     height: auto;
-    @apply fixed pointer-events-none list-none m-0 p-0 bg-transparent border-0 overflow-visible max-w-[356px];
-    @apply max-sm:inset-x-4 max-sm:mx-auto sm:w-[356px];
+    @apply fixed pointer-events-none list-none m-0 p-0 bg-transparent border-0 overflow-visible max-w-sm;
+    @apply max-sm:inset-x-4 max-sm:mx-auto sm:w-full;
 
     &:popover-open {
       display: block;
     }
 
-    /* Hovering the stack expands it to the full list. */
-    &:hover :is(.toast.show, .toast.shown) {
+    /* Hovering the stack, or moving keyboard focus into it, expands it to the
+       full list. */
+    &:is(:hover, :has(:focus-visible)) :is(.toast.show, .toast.shown) {
       transform: translateY(var(--offset, 0px));
       height: auto;
     }
 
-    /* While collapsed, back toasts take the front toast's height and the
-       stack shows at most three. */
-    &:not(:hover) .toast[data-sp-stacked] {
+    /* While collapsed, back toasts take the front toast's height, hide their
+       content, and the stack shows at most three. */
+    &:not(:hover, :has(:focus-visible)) .toast[data-sp-stacked] {
       height: var(--front-toast-height, auto);
       overflow: hidden;
+
+      & > * {
+        opacity: 0;
+      }
     }
-    &:not(:hover) .toast[data-sp-stack-overflow] {
+    &:not(:hover, :has(:focus-visible)) .toast[data-sp-stack-overflow] {
       opacity: 0;
     }
   }
@@ -34,64 +39,73 @@
 
 @utility toast {
   @layer l1.l2 {
-    @apply pointer-events-auto absolute w-full flex items-center gap-2 rounded-lg border border-border bg-popover p-4 text-[13px] text-popover-foreground shadow-[0_4px_12px_rgba(0,0,0,0.1)];
+    @apply pointer-events-auto absolute w-full flex items-center gap-3 rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-lg;
+    --scale: max(0, 1 - var(--index, 0) * 0.1);
 
     /* The base state doubles as enter-from and exit-to; .hide falls back to it. */
-    transition: transform 300ms, opacity 150ms, height 300ms;
+    transition:
+      transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 500ms,
+      height 150ms;
     opacity: 0;
-    transform: translateY(var(--enter-from, 100%));
+    transform: translateY(var(--enter-from, 150%));
+
+    /* Zero specificity so the action and close keep their own btn transition. */
+    :where(& > *) {
+      transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
     /* Invisible bridge across the stack gap so :hover survives the pointer
        moving between expanded toasts. */
     &::after {
       content: "";
-      @apply absolute left-0 right-0 h-[14px];
+      @apply absolute left-0 right-0 h-[calc(0.75rem+1px)];
     }
 
-    /* Collapsed stack: each toast peeks 14px behind the front one, slightly
-       scaled down. The front toast (index 0) sits at the edge unchanged. */
+    /* Collapsed stack: each toast scales down from the screen edge and peeks
+       0.75rem past the one in front of it. */
     &.show,
     &.shown {
       opacity: 1;
-      transform: translateY(calc(var(--lift, -1) * var(--index, 0) * 14px))
-        scale(calc(1 - var(--index, 0) * 0.05));
+      transform: translateY(calc(var(--lift, -1) * (var(--index, 0) * 0.75rem + (1 - var(--scale)) * var(--front-toast-height, 0px))))
+        scale(var(--scale));
     }
   }
 }
 
 @utility toaster-bottom-right {
   @layer l1 {
-    @apply bottom-6 sm:right-6;
+    @apply bottom-4 sm:right-4;
   }
 }
 
 @utility toaster-bottom-left {
   @layer l1 {
-    @apply bottom-6 sm:left-6;
+    @apply bottom-4 sm:left-4;
   }
 }
 
 @utility toaster-bottom-center {
   @layer l1 {
-    @apply bottom-6 sm:left-1/2 sm:-translate-x-1/2;
+    @apply bottom-4 sm:left-1/2 sm:-translate-x-1/2;
   }
 }
 
 @utility toaster-top-right {
   @layer l1 {
-    @apply top-6 sm:right-6;
+    @apply top-4 sm:right-4;
   }
 }
 
 @utility toaster-top-left {
   @layer l1 {
-    @apply top-6 sm:left-6;
+    @apply top-4 sm:left-4;
   }
 }
 
 @utility toaster-top-center {
   @layer l1 {
-    @apply top-6 sm:left-1/2 sm:-translate-x-1/2;
+    @apply top-4 sm:left-1/2 sm:-translate-x-1/2;
   }
 }
 
@@ -101,6 +115,7 @@
 
     & .toast {
       bottom: 0;
+      transform-origin: bottom;
 
       &::after {
         bottom: 100%;
@@ -113,7 +128,8 @@
 
     & .toast {
       top: 0;
-      --enter-from: -100%;
+      transform-origin: top;
+      --enter-from: -150%;
 
       &::after {
         top: 100%;
@@ -124,7 +140,7 @@
 
 @utility toast-icon {
   @layer l1.l2 {
-    @apply shrink-0 size-4 mt-[2px] -ms-[3px];
+    @apply shrink-0 size-4;
 
     &::before {
       @apply block size-full;
@@ -139,53 +155,31 @@
 
 @utility toast-content {
   @layer l1.l2 {
-    @apply flex flex-1 flex-col gap-1;
+    @apply flex min-w-0 flex-1 flex-col gap-1;
   }
 }
 
 @utility toast-title {
   @layer l1.l2 {
-    /* Icon gap measured from sonner's rendering, not its declared margins. */
-    @apply flex items-start gap-[11px] text-[13px] leading-[20px] font-medium;
+    @apply text-sm font-medium;
   }
 }
 
 @utility toast-description {
   @layer l1.l2 {
-    @apply text-[13px] leading-[20px] text-muted-foreground;
-
-    /* Align under title text when an icon is present (icon 16px - 3px pull + 11px gap). */
-    .toast-title:has(.toast-icon) + & {
-      @apply ms-6;
-    }
+    @apply text-sm text-muted-foreground;
   }
 }
 
 @utility toast-close {
   @layer l1.l2 {
-    @apply absolute -top-2.5 -start-2.5 flex size-5 items-center justify-center rounded-full border border-border bg-popover cursor-pointer opacity-0 transition-opacity;
-
-    .toast:hover & {
-      @apply opacity-100;
-    }
-
-    &::before {
-      @apply block size-3;
-      content: "";
-      background-color: currentColor;
-      mask-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cline x1='18' x2='6' y1='6' y2='18'/%3e%3cline x1='6' x2='18' y1='6' y2='18'/%3e%3c/svg%3e");
-      mask-size: 100% 100%;
-    }
+    @apply relative shrink-0 text-muted-foreground hover:text-foreground after:absolute after:-inset-2 after:content-[''];
   }
 }
 
 @utility toast-action {
   @layer l1.l2 {
-    @apply ms-auto self-center;
-
-    & button {
-      @apply rounded-sm px-2 h-6 text-xs font-medium bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer;
-    }
+    @apply shrink-0;
   }
 }
 
@@ -213,6 +207,7 @@
   @layer l1 {
     & .toast-icon {
       --toast-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m15 9-6 6'/%3e%3cpath d='M2.586 16.726A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2h6.624a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586z'/%3e%3cpath d='m9 9 6 6'/%3e%3c/svg%3e");
+      @apply text-destructive;
     }
   }
 }
