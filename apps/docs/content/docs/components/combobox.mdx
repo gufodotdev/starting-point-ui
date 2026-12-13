@@ -3,7 +3,7 @@ title: Combobox
 description: Beautiful, modern combobox component for Tailwind CSS. Use it as a searchable select with autocomplete, like for countries or tags. Easily customizable.
 ---
 
-Use the combobox component to pair a text field with a filterable list of options, like a country picker, a timezone field, or a tag input with chips. For a short static set of options, reach for the [select](/components/select), and for a menu of actions, the [dropdown](/components/dropdown).
+An autocomplete text field with a filterable list of options, like a searchable select.
 
 ```html preview preset=base align=top open=.combobox
 <div class="field w-full max-w-sm">
@@ -31,21 +31,21 @@ Use the combobox component to pair a text field with a filterable list of option
 
 ## Usage
 
-Add the `combobox` class to the panel and point `data-sp-toggle` at the field: an [input group](/components/input-group) holding a regular input (single select), or a `combobox-chips` container (multi select). Each option wraps a hidden radio or checkbox that holds its state, so forms, `change` events, and `:checked` queries work like any native control.
+Add a `combobox` after the field and point its `data-sp-toggle` at the field. Each `combobox-item` wraps a hidden radio or checkbox that holds its state and submits with the form.
 
-| Class                  | Description                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------ |
-| `combobox`             | Add to the floating panel, which carries the `data-sp-*` options               |
-| `combobox-empty`       | Add to the "no results" element shown when nothing matches                     |
-| `combobox-list`        | Add to the scrollable element wrapping the options                             |
-| `combobox-group`       | Add around a label and its options, hidden when the filter empties it          |
-| `combobox-label`       | Add to a heading above a group of options                                      |
-| `combobox-item`        | Add to each option, wrapping a hidden `<input type="radio/checkbox">`          |
-| `combobox-separator`   | Add to an element between groups                                               |
-| `combobox-chips`       | Add to the multi-select field, with a bare `<input>` inside as the query field |
-| `combobox-chip`        | Add to a selected choice in the chips field, one per pre-checked option        |
-| `combobox-chip-remove` | Add to the remove button inside a chip                                         |
-| `combobox-clear`       | Add to a field button that clears the selection                                |
+| Class                  | Description                                                      |
+| ---------------------- | ---------------------------------------------------------------- |
+| `combobox`             | Add to the floating panel, which carries the `data-sp-*` options |
+| `combobox-empty`       | Add to the message shown when nothing matches                    |
+| `combobox-list`        | Add to the scrollable wrapper around the options                 |
+| `combobox-group`       | Add to a wrapper around a label and its options                  |
+| `combobox-label`       | Add to a heading above a group of options                        |
+| `combobox-item`        | Add to each option, around a hidden radio or checkbox input      |
+| `combobox-separator`   | Add to a divider between groups                                  |
+| `combobox-chips`       | Add to the multi-select field, around a bare `<input>`           |
+| `combobox-chip`        | Add to a chip in the chips field, one per pre-checked option     |
+| `combobox-chip-remove` | Add to the remove button inside a chip                           |
+| `combobox-clear`       | Add to a field button that clears the selection                  |
 
 ```html
 <!-- This is the field -->
@@ -67,7 +67,7 @@ Add the `combobox` class to the panel and point `data-sp-toggle` at the field: a
 
 ### Basic combobox
 
-Type in the field to filter the list. Choosing an option fills the field and checks its hidden input.
+Typing filters the list, and choosing an option fills the field and checks its hidden input.
 
 ```html preview preset=base align=top open=.combobox
 <div class="input-group w-full max-w-sm" id="cb-basic-field">
@@ -91,7 +91,7 @@ Type in the field to filter the list. Choosing an option fills the field and che
 
 ### Preselected value
 
-Author `checked` on the options and the selection renders before JavaScript loads. For single select, mirror the label into the field's `value`. For multi select, author one chip per checked option.
+Add `checked` to the selected options. To show the choice before JavaScript loads, also set the input's `value` to the label for single select, or add a `combobox-chip` per checked option for multi select.
 
 ```html preview preset=base align=top
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -134,7 +134,7 @@ Author `checked` on the options and the selection renders before JavaScript load
 
 ### Multiple selection
 
-Point the combobox at a `combobox-chips` field and use checkbox inputs: every choice renders as a removable chip, and Backspace in the empty input removes the newest one.
+Point the combobox at a `combobox-chips` field, and use checkbox inputs for multi select.
 
 ```html preview preset=base align=top open=.combobox
 <div class="combobox-chips w-full max-w-sm" id="cb-multi-chips">
@@ -157,7 +157,7 @@ Point the combobox at a `combobox-chips` field and use checkbox inputs: every ch
 
 ### Clear button
 
-Add a `combobox-clear` button to the field. It shows while something is selected.
+Add a `combobox-clear` button to the field, shown only while an option is selected.
 
 ```html preview preset=base align=top
 <div class="input-group w-full max-w-sm" id="cb-clear-field">
@@ -181,7 +181,7 @@ Add a `combobox-clear` button to the field. It shows while something is selected
 
 ### Combobox groups
 
-Wrap a `combobox-label` and its options in a `combobox-group`, and the group hides when the filter empties it.
+Wrap a `combobox-label` and its options in a `combobox-group`, which hides when the filter empties it.
 
 ```html preview preset=base align=top open=.combobox
 <div class="input-group w-full max-w-sm" id="cb-groups-field">
@@ -229,7 +229,7 @@ Wrap a `combobox-label` and its options in a `combobox-group`, and the group hid
 
 ### Custom items
 
-Options can hold any markup. Set `data-sp-label` so filtering and the field text use that label instead.
+Put any markup in an option, and set its `data-sp-label` for the text used in filtering and the field.
 
 ```html preview preset=base align=top open=.combobox
 <div class="input-group w-full max-w-sm" id="cb-custom-field">
@@ -381,7 +381,7 @@ Options can hold any markup. Set `data-sp-label` so filtering and the field text
 
 ### Invalid
 
-Set `aria-invalid` on the input and the field shows the error ring.
+Set `aria-invalid="true"` on the input to show the error ring on the field.
 
 ```html preview preset=base align=top
 <div class="field w-full max-w-sm">
@@ -409,7 +409,7 @@ Set `aria-invalid` on the input and the field shows the error ring.
 
 ### Disabled
 
-Add `disabled` to the input and the whole field mutes itself and stops opening.
+Add `disabled` to the input to disable the field and keep the list closed.
 
 ```html preview preset=base align=top
 <div class="field w-full max-w-sm">
@@ -437,7 +437,7 @@ Add `disabled` to the input and the whole field mutes itself and stops opening.
 
 ### Auto highlight
 
-Add `data-sp-auto-highlight` and the first match highlights while the user types, so Enter selects it right away.
+Add `data-sp-auto-highlight` to highlight the first match while typing, so Enter selects it.
 
 ```html preview preset=base align=top open=.combobox
 <div class="input-group w-full max-w-sm" id="cb-auto-field">
@@ -461,7 +461,7 @@ Add `data-sp-auto-highlight` and the first match highlights while the user types
 
 ### Combobox in an input group
 
-The field is a regular [input group](/components/input-group), so addons like a leading icon compose in.
+Add a leading icon or other addons, since the field is a regular [input group](/components/input-group).
 
 ```html preview preset=base align=top open=.combobox
 <div class="input-group w-full max-w-sm" id="cb-addon-field">
@@ -508,7 +508,7 @@ The field is a regular [input group](/components/input-group), so addons like a 
 
 ### Reading the values
 
-The hidden inputs are real form fields, so the selections submit with the form: read a single select with `FormData.get` and a multi select with `FormData.getAll`, or query `input[name]:checked` directly.
+Read the hidden inputs with `FormData.get` or `FormData.getAll`, since they submit with the form.
 
 ```html preview preset=base align=top
 <form id="cb-form" class="field-group w-full max-w-sm">
@@ -565,7 +565,7 @@ The hidden inputs are real form fields, so the selections submit with the form: 
 
 ### RTL
 
-Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-left. See the [RTL guide](/guides/rtl) for details.
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 
 ```html preview preset=base align=top open=.combobox dir=rtl
 <div id="combobox-rtl-demo" dir="rtl" class="w-full max-w-sm">
@@ -616,13 +616,15 @@ Add `dir="rtl"` to any parent element, typically `<html>`, to render right-to-le
 
 Set each option with its own `data-sp-*` attribute on the `combobox` element.
 
-| Attribute                | Values       | Default                        |
-| ------------------------ | ------------ | ------------------------------ |
-| `data-sp-toggle`         | CSS selector | None                           |
-| `data-sp-offset`         | Number       | `4`                            |
-| `data-sp-match-width`    | Boolean      | `true`                         |
-| `data-sp-auto-highlight` | Boolean      | `false`                        |
-| `data-sp-item`           | CSS selector | `.combobox-item:not([hidden])` |
+| Attribute                | Values                | Default                        |
+| ------------------------ | --------------------- | ------------------------------ |
+| `data-sp-toggle`         | CSS selector          | None                           |
+| `data-sp-placement`      | Floating UI placement | `bottom-start`                 |
+| `data-sp-offset`         | Number                | `4`                            |
+| `data-sp-align-offset`   | Number                | `0`                            |
+| `data-sp-match-width`    | Boolean               | `true`                         |
+| `data-sp-auto-highlight` | Boolean               | `false`                        |
+| `data-sp-item`           | CSS selector          | `.combobox-item:not([hidden])` |
 
 ```html
 <div class="combobox" data-sp-toggle="#my-field" data-sp-auto-highlight="true">
@@ -632,7 +634,7 @@ Set each option with its own `data-sp-*` attribute on the `combobox` element.
 
 ### Events
 
-Lifecycle events fire on the combobox element. The `before*` events are cancelable. Selection changes fire a native `change` event on the option's hidden input, which bubbles through the panel.
+Events fire on the `combobox` element. Picking an option fires a native `change` from its hidden input.
 
 | Event           | When                        |
 | --------------- | --------------------------- |
