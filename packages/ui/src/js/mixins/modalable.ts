@@ -14,9 +14,14 @@ export const Modalable: Mixin = {
       this.hide();
     });
 
-    // target === el means the press landed on the backdrop, not the content.
+    // target === el means the backdrop, not the content. The press is tracked
+    // too, as selecting text and releasing over the backdrop also clicks it.
+    let pressedInside = false;
+    this.on(this.el, "pointerdown", (e) => {
+      pressedInside = e.target !== this.el;
+    });
     this.on(this.el, "click", (e) => {
-      if (e.target !== this.el) return;
+      if (e.target !== this.el || pressedInside) return;
       if (this.config.static) this.emit("hideprevented");
       else this.hide();
     });

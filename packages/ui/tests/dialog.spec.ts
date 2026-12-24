@@ -107,6 +107,21 @@ test("closes when the backdrop (the dialog element itself) is clicked", async ({
   await expect(dialog(page)).not.toHaveClass(/shown/);
 });
 
+test("stays open when a text selection ends over the backdrop", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.click("#trigger");
+  await expect(dialog(page)).toHaveClass(/shown/);
+  const box = (await page.locator(".dialog-description").boundingBox())!;
+  await page.mouse.move(box.x + 20, box.y + 5);
+  await page.mouse.down();
+  await page.mouse.move(2, 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(dialog(page)).toHaveClass(/shown/);
+
+  await page.mouse.click(2, 2);
+  await waitClosed(page);
+});
+
 test("emits the lifecycle events in order", async ({ page }) => {
   await mount(page, BASIC);
   const events = await page.evaluate(async () => {
