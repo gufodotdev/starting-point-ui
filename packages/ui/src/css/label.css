@@ -3,7 +3,7 @@
 @utility label {
   @layer l1.l2 {
     @apply flex items-center gap-2 text-sm leading-none font-medium select-none;
-    @apply in-[.field:has(:is(input,select,textarea):disabled)]:pointer-events-none in-[.field:has(:is(input,select,textarea):disabled)]:opacity-50;
+    @apply in-[.field:has(:is(input:not([type=hidden]),select,textarea):disabled)]:pointer-events-none in-[.field:has(:is(input:not([type=hidden]),select,textarea):disabled)]:opacity-50;
 
     /* Inside a field, labels breathe like shadcn's FieldLabel. */
     @apply in-[.field]:leading-snug;
