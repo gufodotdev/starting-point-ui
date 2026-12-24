@@ -10,6 +10,7 @@ import { HoverOutHide } from "./mixins/hover-out-hide";
 import { ClickOutsideHide } from "./mixins/click-outside-hide";
 import { FocusOutsideHide } from "./mixins/focus-outside-hide";
 import { Escapable } from "./mixins/escapable";
+import { Dismissable } from "./mixins/dismissable";
 import { Popoverable } from "./mixins/popoverable";
 import { Anchorable } from "./mixins/anchorable";
 
@@ -24,6 +25,7 @@ export const Popover = define({
     ClickOutsideHide,
     FocusOutsideHide,
     Escapable,
+    Dismissable,
     Popoverable,
     Anchorable,
   ],

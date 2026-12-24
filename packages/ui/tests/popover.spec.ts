@@ -98,6 +98,20 @@ test("stays open when clicking inside the panel", async ({ page }) => {
   await expect(popover(page)).toHaveClass(/shown/);
 });
 
+test("a dismiss button closes the popover, not the dialog around it", async ({ page }) => {
+  await mount(page, `
+    <dialog id="dialog" class="dialog shown">
+      <button id="trigger">Open</button>
+      <div id="pop" class="popover" data-sp-toggle="#trigger"><button id="done" data-sp-dismiss>Done</button></div>
+    </dialog>`);
+  await page.click("#trigger");
+  await expect(popover(page)).toHaveClass(/shown/);
+  await page.click("#done");
+  await expect(popover(page)).toHaveClass("popover");
+  await expect(page.locator("#dialog")).toHaveClass("dialog shown");
+  await expect(page.locator("#trigger")).toBeFocused();
+});
+
 test("stays below a trigger near the edge, and flips up only without room", async ({ page }) => {
   const at = (top: string) => `
     <button id="trigger" style="position: fixed; left: 8px; top: ${top}; width: 80px; height: 36px">Open</button>
