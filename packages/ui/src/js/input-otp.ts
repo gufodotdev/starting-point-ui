@@ -58,6 +58,7 @@ export const InputOtp = define({
     const watch = () => {
       if (input.value !== seen) {
         seen = input.value;
+        length = Math.min(length, seen.length);
         sync();
       }
       this._frame = requestAnimationFrame(watch);
@@ -68,6 +69,7 @@ export const InputOtp = define({
       input.setSelectionRange(Math.min(size, max() - 1), size);
       sync();
       seen = input.value;
+      length = Math.min(length, seen.length);
       this._frame = requestAnimationFrame(watch);
     };
 
@@ -85,7 +87,8 @@ export const InputOtp = define({
     this.on(input, "input", () => {
       sync();
       if (input.value.length >= max() && length < max()) this.emit("complete", { value: input.value });
-      length = input.value.length;
+      seen = input.value;
+      length = seen.length;
     });
     this.on(this.el, "click", (e) => {
       const index = boxes().indexOf((e.target as Element).closest("span") as HTMLElement);

@@ -127,6 +127,21 @@ test("emits sp-complete once the last box is filled", async ({ page }) => {
   expect(await page.evaluate(() => (window as unknown as { completed: string[] }).completed)).toEqual(["1234"]);
 });
 
+test("emits sp-complete again for a code pasted after script clears a wrong one", async ({ page }) => {
+  await mount(page, otp());
+  await page.evaluate(() => {
+    (window as any).completed = [];
+    document.getElementById("otp")!.addEventListener("sp-complete", (e) => (window as any).completed.push((e as CustomEvent).detail.value));
+  });
+  await page.fill("#code", "1111");
+  await page.evaluate(() => {
+    (document.getElementById("code") as HTMLInputElement).value = "";
+  });
+  await settle(page);
+  await page.fill("#code", "2222");
+  expect(await page.evaluate(() => (window as any).completed)).toEqual(["1111", "2222"]);
+});
+
 test("follows a value set from script", async ({ page }) => {
   await mount(page, otp("1234"));
   await page.focus("#code");
