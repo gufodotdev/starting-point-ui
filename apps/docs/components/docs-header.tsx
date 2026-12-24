@@ -18,14 +18,14 @@ export function DocsHeader() {
       {group && page && (
         <>
           <div className="separator separator-vertical me-2 h-4 self-auto!" />
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link href={group.items[0].href} className="breadcrumb-item">
+          <nav className="breadcrumb min-w-0 flex-nowrap" aria-label="Breadcrumb">
+            <Link href={group.items[0].href} className="breadcrumb-item max-sm:hidden">
               {group.title}
             </Link>
-            <span className="breadcrumb-separator">
+            <span className="breadcrumb-separator max-sm:hidden">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
             </span>
-            <Link href={page.href} className="breadcrumb-item active">
+            <Link href={page.href} className="breadcrumb-item active block truncate">
               {page.title}
             </Link>
           </nav>
