@@ -423,6 +423,30 @@ test("a hidden carousel keeps its authored state until it can lay out", async ({
   await expect(page.locator("#prev")).toBeEnabled();
 });
 
+test("a hidden loop clones its edges once it shows", async ({ page }) => {
+  await mount(page, `<div id="wrap" style="display:none">${BASIC.replace('class="carousel"', 'class="carousel" data-sp-loop')}</div>`);
+  await expect(page.locator("[data-sp-clone]")).toHaveCount(0);
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>("#wrap")!.style.display = "block";
+  });
+  await expect(page.locator("[data-sp-clone]")).toHaveCount(2);
+  await expect.poll(() => scrollLeft(page)).toBe(200);
+  await page.click("#prev");
+  await expect.poll(() => scrollLeft(page)).toBe(600);
+});
+
+test("a loop sent to a slide as it shows lands on that slide", async ({ page }) => {
+  await mount(page, `<div id="wrap" style="display:none">${BASIC.replace('class="carousel"', 'class="carousel" data-sp-loop')}</div>`);
+  await trackChanges(page);
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>("#wrap")!.style.display = "block";
+    window.sp.carousel(document.querySelector("#c")!)!.to(2);
+  });
+  await expect.poll(() => scrollLeft(page)).toBe(600);
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => window.sp.carousel(document.querySelector("#c")!)!.index())).toBe(2);
+});
+
 test("a nested carousel keeps its own controls", async ({ page }) => {
   await mount(
     page,

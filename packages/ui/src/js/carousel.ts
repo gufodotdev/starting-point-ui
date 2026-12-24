@@ -37,7 +37,7 @@ export const Carousel = define({
     this._pendingIndex = 0;
     this._fade = this.el.classList.contains("carousel-fade");
     this._vertical = this.el.classList.contains("carousel-vertical");
-    if (this.config.loop && !this._fade) this._cloneEdges();
+    if (!this._fade) this._cloneEdges();
 
     this.el.setAttribute("role", "region");
     if (!this.el.hasAttribute("aria-roledescription")) {
@@ -108,9 +108,21 @@ export const Carousel = define({
     this._autoplaySetup();
     this.on(content, "pointerdown", (e) => this._drag(e as PointerEvent));
     this._sync();
+    // A carousel hidden at first, in a dialog or tab, has no size to loop with
+    // until it shows.
+    this._resizeObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(this._resizeFrame as number);
+      this._resizeFrame = requestAnimationFrame(() => {
+        this._cloneEdges();
+        this._sync();
+      });
+    });
+    this._resizeObserver.observe(content);
   },
 
   destroy(this: SpInstance) {
+    (this._resizeObserver as ResizeObserver | undefined)?.disconnect();
+    cancelAnimationFrame(this._resizeFrame as number);
     clearInterval(this._autoplayTimer as number);
     cancelAnimationFrame(this._glideFrame as number);
     this._glideActive = false;
@@ -166,8 +178,8 @@ export const Carousel = define({
     _cloneEdges(this: SpInstance): void {
       const content = this._content as HTMLElement;
       const items = this._items();
-      if (items.length < 2) return;
       const viewport = this._vertical ? content.clientHeight : content.clientWidth;
+      if (!this.config.loop || items.length < 2 || !viewport || content.querySelector(":scope > [data-sp-clone]")) return;
       const size = (el: HTMLElement) => {
         const rect = el.getBoundingClientRect();
         return this._vertical ? rect.height : rect.width;
@@ -227,6 +239,7 @@ export const Carousel = define({
       }
       const content = this._content as HTMLElement;
       if (!content) return;
+      this._cloneEdges();
       let target: HTMLElement | undefined;
       if (loop && (index === count || index === -1)) {
         const twin = index === count ? 0 : count - 1;
