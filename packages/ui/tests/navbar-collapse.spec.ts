@@ -35,7 +35,8 @@ test("the toggle opens the drawer in the top layer and closes it", async ({ page
   await expect(page.locator("#collapse")).toHaveAttribute("popover", "manual");
   expect(await page.evaluate(() => document.getElementById("collapse")!.matches(":popover-open"))).toBe(true);
   await expect(page.locator("#toggle")).toHaveAttribute("aria-expanded", "true");
-  await page.click("#toggle");
+  // The page behind is inert, so the press lands beside the drawer.
+  await page.click("#toggle", { force: true });
   await expect(page.locator("#collapse")).not.toHaveClass(/shown/);
   await expect(page.locator("#collapse")).not.toHaveAttribute("popover", "manual");
 });

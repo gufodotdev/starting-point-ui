@@ -71,9 +71,139 @@ test.describe("mobile drawer", () => {
     await expect(panel(page)).toHaveClass(/shown/);
     await expect(trigger(page)).toHaveAttribute("aria-expanded", "true");
 
-    await trigger(page).click();
+    // The page behind is inert, so the press lands beside the drawer.
+    await trigger(page).click({ force: true });
     await expect(panel(page)).not.toHaveClass(/shown/);
     await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("a press beside the drawer doesn't reach the page", async ({ page }) => {
+    await mount(page, BASIC.replace("</main>", '<button id="delete" style="margin: 200px" onclick="this.dataset.clicked = true">Delete</button></main>'));
+    const box = (await page.locator("#delete").boundingBox())!;
+    const press = () => page.mouse.click(box.x + 5, box.y + 5);
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await press();
+    await expect(panel(page)).not.toHaveAttribute("popover", "manual");
+    await expect(page.locator("#delete")).not.toHaveAttribute("data-clicked", "true");
+    await press();
+    await expect(page.locator("#delete")).toHaveAttribute("data-clicked", "true");
+  });
+
+  test("a press beside the drawer doesn't reach a container that holds a menu", async ({ page }) => {
+    await mount(
+      page,
+      BASIC.replace(
+        "</main>",
+        `<div id="card" style="height: 200px" onclick="this.dataset.clicked = true"><button id="more">More</button>
+        <div class="dropdown" data-sp-toggle="#more"><button class="dropdown-item">Edit</button></div></div></main>`,
+      ),
+    );
+    const box = (await page.locator("#card").boundingBox())!;
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.mouse.click(box.x + 100, box.y + 100);
+    await expect(panel(page)).not.toHaveAttribute("popover", "manual");
+    await expect(page.locator("#card")).not.toHaveAttribute("data-clicked", "true");
+    await trigger(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(panel(page)).toHaveClass(/shown/);
+  });
+
+  test("a drawer opened from another drawer is usable, and closing either keeps the page inert", async ({ page }) => {
+    await mount(
+      page,
+      BASIC.replace("</aside>", '<button id="open-second">Second</button></aside>').replace(
+        "</main>",
+        '<aside id="second" class="sidebar" data-sp-toggle="#open-second"><button id="in-second">Item</button></aside></main>',
+      ),
+    );
+    await trigger(page).click();
+    await page.click("#open-second");
+    await expect(page.locator("#in-second")).toBeFocused();
+    await page.evaluate(() => (window as any).sp.sidebar(document.querySelector("#panel")).hide());
+    await expect(panel(page)).not.toHaveAttribute("popover", "manual");
+    await expect(trigger(page)).toHaveAttribute("inert", "");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[inert]")).toHaveCount(0);
+  });
+
+  test("Tab stays out of the page while the drawer is open", async ({ page }) => {
+    await mount(page, BASIC);
+    await trigger(page).click();
+    await expect(page.locator("#first-item")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(trigger(page)).not.toBeFocused();
+  });
+
+  test("a menu and a dialog that sit in the page work from the drawer", async ({ page }) => {
+    await mount(
+      page,
+      BASIC.replace("</aside>", '<button id="user">User</button><button id="search">Search</button></aside>').replace(
+        "</main>",
+        `<div id="menu" class="dropdown" data-sp-toggle="#user"><button id="account" class="dropdown-item">Account</button></div>
+        <dialog id="dialog" class="dialog" data-sp-toggle="#search"><input id="query" /></dialog></main>`,
+      ),
+    );
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.click("#user");
+    await page.click("#account");
+    await expect(page.locator("#menu")).not.toHaveClass(/shown/);
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.click("#search");
+    await page.fill("#query", "x");
+    await expect(page.locator("#query")).toHaveValue("x");
+  });
+
+  test("frees the page again when a snapshot of it closing is restored", async ({ page }) => {
+    await mount(page, BASIC.replace('id="panel" class="sidebar"', 'id="panel" class="sidebar hide"').replace('<main class="sidebar-page"', '<main class="sidebar-page" inert data-sp-inert'));
+    await expect(page.locator("main")).not.toHaveAttribute("inert", "");
+  });
+
+  test("clicks work after a snapshot taken while it closed is restored", async ({ page }) => {
+    await mount(page, BASIC.replace("</main>", '<button id="save" onclick="this.dataset.clicked = true">Save</button></main>'));
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.evaluate(() => {
+      (window as any).sp.sidebar(document.querySelector("#panel")).hide();
+      document.body.innerHTML = document.body.innerHTML;
+    });
+    await page.click("#save", { force: true });
+    await expect(page.locator("#save")).toHaveAttribute("data-clicked", "true");
+  });
+
+  test("a button that stops pointerdown still gets its click after the drawer closed", async ({ page }) => {
+    await mount(page, BASIC.replace("</main>", '<button id="handle" onpointerdown="event.stopPropagation()" onclick="this.dataset.clicked = true">Handle</button></main>'));
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.mouse.click(480, 700);
+    await expect(panel(page)).not.toHaveAttribute("popover", "manual");
+    await page.click("#handle");
+    await expect(page.locator("#handle")).toHaveAttribute("data-clicked", "true");
+  });
+
+  test("a morph that strips the open drawer closes it, and it opens again", async ({ page }) => {
+    await mount(page, BASIC);
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await panel(page).evaluate((el) => {
+      el.className = "sidebar";
+      el.removeAttribute("popover");
+      el.removeAttribute("data-sp-open");
+    });
+    await expect(page.locator("main")).not.toHaveAttribute("inert", "");
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+  });
+
+  test("removing the open drawer frees the page", async ({ page }) => {
+    await mount(page, BASIC);
+    await trigger(page).click();
+    await expect(page.locator("main")).toHaveAttribute("inert", "");
+    await panel(page).evaluate((el) => el.remove());
+    await expect(page.locator("main")).not.toHaveAttribute("inert", "");
   });
 
   test("a press outside the drawer closes it", async ({ page }) => {

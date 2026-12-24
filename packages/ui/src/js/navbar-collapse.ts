@@ -8,6 +8,7 @@ import { Togglable } from "./mixins/togglable";
 import { ClickToShow } from "./mixins/click-to-show";
 import { ClickOutsideHide } from "./mixins/click-outside-hide";
 import { Escapable } from "./mixins/escapable";
+import { InertOutside } from "./mixins/inert-outside";
 import { Navigable } from "./mixins/navigable";
 
 const CLOSE =
@@ -16,7 +17,7 @@ const CLOSE =
 export const NavbarCollapse = define({
   name: "navbar-collapse",
   selector: ".navbar-collapse",
-  mixins: [Togglable, ClickToShow, ClickOutsideHide, Escapable, Navigable],
+  mixins: [Togglable, ClickToShow, ClickOutsideHide, Escapable, InertOutside, Navigable],
 
   props: {
     item: { type: String, default: ".navbar-nav > .navbar-link, .navbar-content:is(.show, .shown) .navbar-link" },

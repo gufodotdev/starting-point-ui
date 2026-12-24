@@ -10,11 +10,12 @@ import { Togglable } from "./mixins/togglable";
 import { ClickToShow } from "./mixins/click-to-show";
 import { ClickOutsideHide } from "./mixins/click-outside-hide";
 import { Escapable } from "./mixins/escapable";
+import { InertOutside } from "./mixins/inert-outside";
 
 export const Sidebar = define({
   name: "sidebar",
   selector: ".sidebar",
-  mixins: [Togglable, ClickToShow, ClickOutsideHide, Escapable],
+  mixins: [Togglable, ClickToShow, ClickOutsideHide, Escapable, InertOutside],
 
   init(this: SpInstance) {
     // Authored on the panel so the collapse mode's first paint is correct
