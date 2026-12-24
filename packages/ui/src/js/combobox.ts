@@ -57,7 +57,7 @@ export const Combobox = define({
       anchorInput.setAttribute("role", "combobox");
       anchorInput.setAttribute("aria-autocomplete", "list");
       anchorInput.setAttribute("autocomplete", "off");
-      anchorInput.setAttribute("aria-expanded", "false");
+      anchorInput.setAttribute("aria-expanded", String(this._isMounted()));
       if (list) anchorInput.setAttribute("aria-controls", ensureId(list));
       for (const type of ["sp-beforeshow", "sp-beforehide"]) {
         this.on(this.el, type, (e) => {

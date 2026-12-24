@@ -27,7 +27,7 @@ export const Togglable: Mixin = {
   },
 
   destroy(this: SpInstance) {
-    layers.delete(this);
+    if (!this._restarting) layers.delete(this);
   },
 
   methods: {

@@ -3,9 +3,15 @@
 // the element leaves the DOM.
 
 import type { ComponentFactory, SpInstance } from "./define";
+import { findToggle } from "./utils";
 
 const instances = new WeakMap<HTMLElement, Map<ComponentFactory, SpInstance>>();
 let components: ComponentFactory[] = [];
+
+// Instances that listen on a trigger elsewhere in the page, and whether one of
+// them has a new trigger to move to once it closes or settles.
+const linked = new Set<SpInstance>();
+let waiting = false;
 
 export const stats = { created: 0, disposed: 0 };
 
@@ -18,6 +24,7 @@ function ensure(el: HTMLElement, factory: ComponentFactory): SpInstance {
     stats.created++;
     map.set(factory, instance);
     instances.set(el, map);
+    if (instance._toggle !== undefined) linked.add(instance);
   }
   return instance;
 }
@@ -40,11 +47,14 @@ function initEl(el: HTMLElement): void {
 function disposeEl(el: HTMLElement): void {
   const map = instances.get(el);
   if (!map) return;
-  for (const instance of map.values()) {
-    instance.dispose();
-    stats.disposed++;
-  }
+  map.forEach(dispose);
   instances.delete(el);
+}
+
+function dispose(instance: SpInstance): void {
+  instance.dispose();
+  linked.delete(instance);
+  stats.disposed++;
 }
 
 // Frameworks often keep an element and swap its class, like a skeleton that
@@ -56,10 +66,33 @@ function rematch(el: HTMLElement): void {
     if (el.matches(create.selector)) {
       if (!instance) tryEnsure(el, create);
     } else if (instance) {
-      instance.dispose();
-      stats.disposed++;
+      dispose(instance);
       map!.delete(create);
     }
+  }
+}
+
+// Frameworks and server responses replace a trigger with a new element, or
+// insert it after its panel. The panel starts over with it.
+function relink(): void {
+  waiting = false;
+  for (const instance of linked) {
+    const { el } = instance;
+    if (instance._toggle?.isConnected) continue;
+    const selector = el.getAttribute("data-sp-toggle");
+    const trigger = selector && findToggle(selector);
+    if (!trigger || trigger === instance._toggle) continue;
+    instance._toggle = null;
+    // An open modal keeps its trigger out of reach, and an open context menu
+    // stays where it was opened, so both can wait for the class change on close.
+    const modal = instance._isModal?.() && instance._isMounted();
+    if (modal || instance._anchor || el.matches(".show, .hide, .expanding, .collapsing")) {
+      waiting = true;
+      if (modal && instance._opener === instance.trigger) instance._opener = trigger;
+      if (modal) instance.trigger = trigger;
+      continue;
+    }
+    instance._restart();
   }
 }
 
@@ -81,11 +114,13 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
   // same node in one batch. Re-init is a no-op (WeakMap guard) so the instance
   // survives; only dispose nodes that actually left the DOM (!isConnected).
   new MutationObserver((records) => {
+    let changed = false;
     for (const rec of records) {
       if (rec.type === "attributes") {
         if ((rec.target as HTMLElement).isConnected) rematch(rec.target as HTMLElement);
         continue;
       }
+      changed = true;
       rec.addedNodes.forEach((node) => eachMatch(node, initEl));
       rec.removedNodes.forEach((node) =>
         eachMatch(node, (el) => {
@@ -93,6 +128,7 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
         }),
       );
     }
+    if (changed || waiting) relink();
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter });
 }
 
@@ -100,8 +136,7 @@ export function reinit(el: HTMLElement, factory: ComponentFactory): void {
   const map = instances.get(el);
   const instance = map?.get(factory);
   if (!instance) return;
-  instance.dispose();
-  stats.disposed++;
+  dispose(instance);
   map!.delete(factory);
   if (el.isConnected && el.matches(factory.selector)) ensure(el, factory);
 }

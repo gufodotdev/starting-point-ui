@@ -59,6 +59,9 @@ export const Modalable: Mixin = {
   },
 
   methods: {
+    _isModal(): boolean {
+      return true;
+    },
     _isMounted(this: SpInstance): boolean {
       return (this.el as HTMLDialogElement).open;
     },

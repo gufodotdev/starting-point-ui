@@ -66,6 +66,11 @@ export const Anchorable: Mixin = {
     });
   },
 
+  // Restarted while open, with a new trigger.
+  ready(this: SpInstance) {
+    if (!this.config.static && this._isMounted() && !this._stopAnchorFn) this._startAnchor();
+  },
+
   destroy(this: SpInstance) {
     this._stopAnchor();
   },

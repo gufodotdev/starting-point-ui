@@ -40,5 +40,7 @@ export const HoverOutHide: Mixin = {
     // the bridge: entering the panel cancels a pending hide; leaving schedules it
     this.on(this.el, "pointerenter", () => clearTimeout(this._hoverT as ReturnType<typeof setTimeout>));
     this.on(this.el, "pointerleave", leave);
+    // Restarted while open: a new trigger may no longer be under the pointer.
+    if (this._restarting && this._isMounted()) scheduleHide();
   },
 };

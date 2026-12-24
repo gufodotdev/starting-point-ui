@@ -207,3 +207,176 @@ test.describe("element reuse (class swap)", () => {
     await expect(page.locator("#box > *")).toHaveCount(0);
   });
 });
+
+test.describe("a trigger that changes", () => {
+  const TRIGGER = `<button id="trigger" class="btn">New</button>`;
+  const replace = (page: Page) =>
+    page.evaluate((html) => (document.getElementById("trigger")!.outerHTML = html), TRIGGER);
+
+  test("a replaced trigger opens the panel, once per click", async ({ page }) => {
+    await scene(page);
+    for (let i = 0; i < 3; i++) await replace(page);
+    await expect(page.locator("#trigger")).toHaveAttribute("aria-controls", "pop");
+    await expect(page.locator("#trigger")).toHaveAttribute("aria-haspopup", "dialog");
+    await page.click("#trigger");
+    await expect(page.locator("#pop")).toHaveClass(/shown/);
+    await page.click("#trigger");
+    await expect(page.locator("#pop")).toBeHidden();
+  });
+
+  test("a trigger replaced while its panel is open takes over", async ({ page }) => {
+    await scene(page);
+    await page.evaluate(() => (document.getElementById("trigger")!.style.marginLeft = "300px"));
+    await page.click("#trigger");
+    await expect(page.locator("#pop")).toHaveClass(/shown/);
+    const left = () => page.evaluate(() => document.getElementById("pop")!.getBoundingClientRect().left);
+    expect(await left()).toBeGreaterThan(200);
+    await page.evaluate((html) => {
+      document.getElementById("trigger")!.outerHTML = html.replace("<button", `<button style="margin-left:500px"`);
+    }, TRIGGER);
+    await expect.poll(left).toBeGreaterThan(400);
+    await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", "true");
+    await page.click("#trigger");
+    await expect(page.locator("#pop")).toBeHidden();
+    await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", "false");
+    await page.click("#trigger");
+    await expect(page.locator("#pop")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#pop")).toBeHidden();
+  });
+
+  test("a trigger replaced while its panel opens or closes takes over afterwards", async ({ page }) => {
+    await scene(page);
+    for (const visible of [true, false]) {
+      await page.evaluate((html) => {
+        document.getElementById("trigger")!.click();
+        document.getElementById("trigger")!.outerHTML = html;
+      }, TRIGGER);
+      await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", String(visible));
+      await expect(page.locator("#pop")).toBeVisible({ visible });
+    }
+    await page.click("#trigger");
+    await expect(page.locator("#pop")).toBeVisible();
+  });
+
+  test("an open modal gives focus back to its new trigger", async ({ page }) => {
+    await page.evaluate(async (html) => {
+      document.body.innerHTML = `${html}<dialog id="dlg" class="dialog" data-sp-toggle="#trigger"><div class="dialog-panel"><button id="in">In</button></div></dialog>`;
+      await new Promise((r) => requestAnimationFrame(r));
+    }, TRIGGER);
+    await page.focus("#trigger");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#dlg")).toHaveClass(/shown/);
+    await replace(page);
+    await page.waitForTimeout(50);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#dlg")).toBeHidden();
+    await expect(page.locator("#trigger")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#dlg")).toBeVisible();
+  });
+
+  test("an expanded collapsible stays expanded and follows its new trigger", async ({ page }) => {
+    await page.evaluate(async (html) => {
+      document.body.innerHTML = `${html}<div id="panel" class="collapsible" data-sp-toggle="#trigger">Body</div>`;
+      await new Promise((r) => requestAnimationFrame(r));
+    }, TRIGGER);
+    await page.click("#trigger");
+    await expect(page.locator("#panel")).toHaveClass(/expanded/);
+    await replace(page);
+    await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#panel")).toHaveClass(/expanded/);
+    await page.click("#trigger");
+    await expect(page.locator("#panel")).not.toHaveClass(/expanded/);
+  });
+
+  test("a trigger that leaves only after its replacement arrived hands over", async ({ page }) => {
+    await scene(page);
+    await page.evaluate(async (html) => {
+      const old = document.getElementById("trigger")!;
+      old.insertAdjacentHTML("afterend", html);
+      await new Promise((r) => setTimeout(r, 30));
+      old.remove();
+    }, TRIGGER);
+    await page.click("#trigger");
+    await expect(page.locator("#pop")).toHaveClass(/shown/);
+  });
+
+  test("a tooltip whose trigger is replaced stays while it is hovered and hides after", async ({ page }) => {
+    await page.evaluate(async (html) => {
+      document.body.innerHTML = `${html}<p id="away" style="margin-top:300px">Away</p><div id="tip" class="tooltip" data-sp-toggle="#trigger">Tip</div>`;
+      await new Promise((r) => requestAnimationFrame(r));
+    }, TRIGGER);
+    await page.hover("#trigger");
+    await expect(page.locator("#tip")).toHaveClass(/shown/);
+    await replace(page);
+    await page.waitForTimeout(300);
+    await expect(page.locator("#tip")).toBeVisible();
+    await page.hover("#away");
+    await replace(page);
+    await expect(page.locator("#tip")).toBeHidden();
+  });
+
+  test("an instance the app holds on to keeps working", async ({ page }) => {
+    await page.evaluate(async (html) => {
+      document.body.innerHTML = `${html}<dialog id="dlg" class="dialog" data-sp-toggle="#trigger"><div class="dialog-panel"><button id="in" data-sp-dismiss>Close</button></div></dialog>`;
+      await new Promise((r) => requestAnimationFrame(r));
+      (window as any).held = window.sp.dialog(document.querySelector("#dlg")!);
+    }, TRIGGER);
+    await replace(page);
+    for (const close of [() => page.click("#in"), () => page.keyboard.press("Escape")]) {
+      await page.evaluate(() => (window as any).held.show());
+      await expect(page.locator("#dlg")).toHaveClass(/shown/);
+      await close();
+      await expect(page.locator("#dlg")).toBeHidden();
+    }
+    await page.click("#trigger");
+    await expect(page.locator("#dlg")).toBeVisible();
+    await page.evaluate(() => (window as any).held.hide());
+    await expect(page.locator("#dlg")).toBeHidden();
+  });
+
+  test("Escape still closes a submenu before the menu whose trigger was replaced", async ({ page }) => {
+    await page.evaluate(async (html) => {
+      document.body.innerHTML = `${html}
+        <div id="menu" class="dropdown" data-sp-toggle="#trigger"><button id="more" class="dropdown-item">More</button></div>
+        <div id="sub" class="dropdown" data-sp-toggle="#more"><button id="leaf" class="dropdown-item">Leaf</button></div>`;
+      await new Promise((r) => requestAnimationFrame(r));
+    }, TRIGGER);
+    await page.click("#trigger");
+    await page.focus("#more");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#leaf")).toBeFocused();
+    await expect(page.locator("#menu")).toHaveClass(/shown/);
+    await expect(page.locator("#sub")).toHaveClass(/shown/);
+    await replace(page);
+    await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#sub")).toBeHidden();
+    await expect(page.locator("#menu")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#menu")).toBeHidden();
+  });
+
+  test("a trigger that is rendered after its panel opens it", async ({ page }) => {
+    await page.evaluate(async (html) => {
+      document.body.innerHTML = html;
+      await new Promise((r) => requestAnimationFrame(r));
+    }, POP_HTML);
+    await page.evaluate((html) => document.body.insertAdjacentHTML("afterbegin", html), TRIGGER);
+    await page.click("#trigger");
+    await expect(page.locator("#pop")).toHaveClass(/shown/);
+  });
+
+  test("a sidebar keeps one tooltip per button when its trigger is replaced", async ({ page }) => {
+    await page.evaluate(async (html) => {
+      document.body.innerHTML = `${html}<aside id="bar" class="sidebar" data-sp-toggle="#trigger" data-sp-collapse="icon"><ul class="sidebar-menu"><li><a class="sidebar-menu-button"><span>Home</span></a></li></ul></aside>`;
+      await new Promise((r) => requestAnimationFrame(r));
+    }, TRIGGER);
+    await replace(page);
+    await expect(page.locator("#trigger")).toHaveAttribute("aria-controls", "bar");
+    await expect(page.locator("#bar .tooltip")).toHaveCount(1);
+    await page.click("#trigger");
+    await expect(page.locator("#bar")).toHaveClass(/collapsed/);
+  });
+});

@@ -70,4 +70,10 @@ export const InertOutside: Mixin = {
     drawers.delete(this.el);
     update();
   },
+
+  methods: {
+    _isModal(): boolean {
+      return true;
+    },
+  },
 };

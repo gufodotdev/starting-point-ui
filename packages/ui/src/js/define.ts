@@ -97,17 +97,28 @@ export function define(def: Definition): ComponentFactory {
         cleanups.forEach((fn) => fn());
         cleanups.length = 0;
       },
+
+      // Starts over in place, as apps hold on to the instance.
+      _restart() {
+        instance._restarting = true;
+        instance.dispose();
+        instance.trigger = undefined;
+        begin();
+        instance._restarting = false;
+      },
     };
 
     for (const [key, fn] of Object.entries(methods)) {
       instance[key] = fn.bind(instance);
     }
 
-    instance.config = readConfig(el, props);
-
     // init across all parts, then ready (ready can rely on every init having run)
-    for (const fn of hooks.init) fn.call(instance);
-    for (const fn of hooks.ready) fn.call(instance);
+    const begin = () => {
+      instance.config = readConfig(el, props);
+      for (const fn of hooks.init) fn.call(instance);
+      for (const fn of hooks.ready) fn.call(instance);
+    };
+    begin();
 
     return instance;
   }

@@ -52,6 +52,22 @@ test("repeats the brand and adds a close button at the top", async ({ page }) =>
   await expect(page.locator("#collapse")).not.toHaveClass(/shown/);
 });
 
+test("the close button works after the toggle is replaced and after the bar is put back", async ({ page }) => {
+  await mount(page, BAR);
+  for (const change of [
+    () => (document.getElementById("toggle")!.outerHTML = `<button id="toggle" class="navbar-toggle">New</button>`),
+    () => (document.body.innerHTML = document.body.innerHTML),
+  ]) {
+    await page.evaluate(change);
+    await expect(page.locator("#toggle")).toHaveAttribute("aria-controls", "collapse");
+    await page.click("#toggle");
+    await expect(page.locator("#collapse")).toHaveClass(/shown/);
+    await expect(page.locator(".navbar-close")).toHaveCount(1);
+    await page.click(".navbar-close");
+    await expect(page.locator("#collapse")).not.toHaveClass(/shown|hide/);
+  }
+});
+
 test("the open drawer is a dialog with focus inside, and gives focus back", async ({ page }) => {
   await mount(page, BAR);
   await page.click("#toggle");

@@ -86,6 +86,8 @@ export function resolveTrigger(instance: any): HTMLElement | null {
   if (instance.trigger === undefined) {
     const sel = instance.config.toggle as string | undefined;
     instance.trigger = sel ? findToggle(sel) : null;
+    // What the listeners sit on, while trigger follows what opened the panel.
+    instance._toggle = instance.trigger;
   }
   return instance.trigger ?? null;
 }

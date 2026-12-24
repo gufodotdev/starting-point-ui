@@ -129,6 +129,7 @@ export const Sidebar = define({
     // button's label only while that label is hidden: while the rail is
     // collapsed, or always for icon-only buttons with an sr-only label.
     _buildTooltips(this: SpInstance): void {
+      for (const tip of this.el.querySelectorAll(":scope > .tooltip[data-sp-clone]")) tip.remove();
       const buttons = this.el.querySelectorAll<HTMLElement>(".sidebar-menu .sidebar-menu-button");
       for (const button of buttons) {
         const span = button.querySelector<HTMLElement>(":scope > span");
@@ -137,6 +138,7 @@ export const Sidebar = define({
 
         const tip = document.createElement("div");
         tip.className = "tooltip";
+        tip.setAttribute("data-sp-clone", "");
         tip.textContent = label;
         // Decorative: the button is already its own accessible name.
         tip.setAttribute("aria-hidden", "true");

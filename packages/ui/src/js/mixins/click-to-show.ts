@@ -12,8 +12,9 @@ export const ClickToShow: Mixin = {
     const trigger = resolveTrigger(this);
     if (!trigger) return;
 
-    if (!trigger.hasAttribute("aria-expanded")) {
-      trigger.setAttribute("aria-expanded", "false");
+    const open = this._isMounted();
+    if (open || !trigger.hasAttribute("aria-expanded")) {
+      trigger.setAttribute("aria-expanded", String(open));
     }
     trigger.setAttribute("aria-controls", ensureId(this.el));
 

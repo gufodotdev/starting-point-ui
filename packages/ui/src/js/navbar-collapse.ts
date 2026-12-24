@@ -44,10 +44,11 @@ export const NavbarCollapse = define({
       close.className = "btn btn-ghost btn-icon navbar-close";
       close.setAttribute("aria-label", "Close");
       close.innerHTML = CLOSE;
-      this.on(close, "click", () => this.hide());
       header.append(close);
       this.el.prepend(header);
     }
+    const close = this.el.querySelector<HTMLElement>(":scope > .navbar-collapse-header .navbar-close");
+    if (close) this.on(close, "click", () => this.hide());
 
     this.on(this.el, "sp-show", (e) => {
       if (e.target !== this.el) return;
