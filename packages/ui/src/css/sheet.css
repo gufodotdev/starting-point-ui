@@ -59,10 +59,10 @@
       @apply inset-y-0 start-0 h-full w-[calc(100%-2.5rem)] max-w-sm border-e;
     }
     &.show > .sheet-panel {
-      @apply slide-in-from-start-10;
+      @apply slide-in-from-left-[calc(10%*var(--sp-dir,1))];
     }
     &.hide > .sheet-panel {
-      @apply slide-out-to-start-10;
+      @apply slide-out-to-left-[calc(10%*var(--sp-dir,1))];
     }
   }
 }
@@ -73,10 +73,10 @@
       @apply inset-y-0 end-0 h-full w-[calc(100%-2.5rem)] max-w-sm border-s;
     }
     &.show > .sheet-panel {
-      @apply slide-in-from-end-10;
+      @apply slide-in-from-right-[calc(10%*var(--sp-dir,1))];
     }
     &.hide > .sheet-panel {
-      @apply slide-out-to-end-10;
+      @apply slide-out-to-right-[calc(10%*var(--sp-dir,1))];
     }
   }
 }

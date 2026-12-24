@@ -22,11 +22,11 @@
 
     /* In RTL ::before is on the right, so a panel pinned to a physical side
        needs its gap on the other end. */
-    &:dir(rtl):has(> .sidebar-left)::before {
-      @apply order-last;
+    &:has(> .sidebar-left)::before {
+      order: calc((1 - var(--sp-dir, 1)) * 9999);
     }
-    &:dir(rtl):has(> .sidebar-right)::after {
-      @apply order-first;
+    &:has(> .sidebar-right)::after {
+      order: calc((var(--sp-dir, 1) - 1) * 9999);
     }
 
     /* Left gap (::before) mirrors the left panel's collapsed width. */
@@ -182,7 +182,7 @@
 @utility sidebar-start {
   @layer l1 {
     @apply start-0 end-auto border-e in-[.sidebar-inset]:border-e-0;
-    @apply [&.show]:slide-in-from-start-10 [&.hide]:slide-out-to-start-10;
+    @apply [&.show]:slide-in-from-left-[calc(10%*var(--sp-dir,1))] [&.hide]:slide-out-to-left-[calc(10%*var(--sp-dir,1))];
 
     &.collapsed[data-sp-collapse="offcanvas"] {
       @apply sidebar:start-[calc(var(--sidebar-width)*-1)];
@@ -193,7 +193,7 @@
 @utility sidebar-end {
   @layer l1 {
     @apply start-auto end-0 border-s in-[.sidebar-inset]:border-s-0;
-    @apply [&.show]:slide-in-from-end-10 [&.hide]:slide-out-to-end-10;
+    @apply [&.show]:slide-in-from-right-[calc(10%*var(--sp-dir,1))] [&.hide]:slide-out-to-right-[calc(10%*var(--sp-dir,1))];
 
     &.collapsed[data-sp-collapse="offcanvas"] {
       @apply sidebar:end-[calc(var(--sidebar-width)*-1)];
@@ -226,10 +226,10 @@
       @apply sidebar:me-2;
     }
     /* A panel pinned to a physical side keeps the same margins in RTL. */
-    .sidebar-inset:has(> .sidebar-left:not(.collapsed[data-sp-collapse="offcanvas"])):not(:has(> .sidebar:is(.sidebar-right, .sidebar-end))) &:dir(rtl) {
+    .sidebar-inset:has(> .sidebar-left:not(.collapsed[data-sp-collapse="offcanvas"])):not(:has(> .sidebar:is(.sidebar-right, .sidebar-end))) > & {
       @apply sidebar:ml-0 sidebar:mr-2;
     }
-    .sidebar-inset:has(> .sidebar-right:not(.collapsed[data-sp-collapse="offcanvas"])):not(:has(> .sidebar:not(.sidebar-right, .sidebar-end))) &:dir(rtl) {
+    .sidebar-inset:has(> .sidebar-right:not(.collapsed[data-sp-collapse="offcanvas"])):not(:has(> .sidebar:not(.sidebar-right, .sidebar-end))) > & {
       @apply sidebar:ml-2 sidebar:mr-0;
     }
   }
@@ -365,7 +365,7 @@
 
 @utility sidebar-menu-sub {
   @layer l1.l2 {
-    @apply border-sidebar-border mx-3.5 flex min-w-0 translate-x-px rtl:-translate-x-px flex-col gap-1 border-s px-2.5 py-0.5;
+    @apply border-sidebar-border mx-3.5 flex min-w-0 translate-x-[calc(1px*var(--sp-dir,1))] flex-col gap-1 border-s px-2.5 py-0.5;
   }
 }
 
@@ -377,7 +377,7 @@
 
 @utility sidebar-menu-sub-button {
   @layer l1.l2 {
-    @apply text-sidebar-foreground flex h-7 min-w-0 -translate-x-px rtl:translate-x-px items-center gap-2 overflow-hidden rounded-md px-2 text-sm outline-none;
+    @apply text-sidebar-foreground flex h-7 min-w-0 translate-x-[calc(-1px*var(--sp-dir,1))] items-center gap-2 overflow-hidden rounded-md px-2 text-sm outline-none;
     @apply hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
     @apply ring-sidebar-ring focus-visible:ring-2;
     @apply [&.active]:bg-sidebar-accent [&.active]:text-sidebar-accent-foreground;

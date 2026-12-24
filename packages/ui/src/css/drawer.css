@@ -143,10 +143,10 @@
       @apply drawer:inset-y-2 drawer:start-2 drawer:h-auto drawer:w-3/4 drawer:max-w-sm drawer:rounded-xl drawer:border;
     }
     &.show > .drawer-panel {
-      @apply drawer:slide-in-from-start-[calc(100%+1rem)];
+      @apply drawer:slide-in-from-left-[calc((100%+1rem)*var(--sp-dir,1))];
     }
     &.hide > .drawer-panel {
-      @apply drawer:slide-out-to-start-[calc(100%+1rem)];
+      @apply drawer:slide-out-to-left-[calc((100%+1rem)*var(--sp-dir,1))];
     }
   }
 }
@@ -159,10 +159,10 @@
       @apply drawer:inset-y-2 drawer:end-2 drawer:h-auto drawer:w-3/4 drawer:max-w-sm drawer:rounded-xl drawer:border;
     }
     &.show > .drawer-panel {
-      @apply drawer:slide-in-from-end-[calc(100%+1rem)];
+      @apply drawer:slide-in-from-right-[calc((100%+1rem)*var(--sp-dir,1))];
     }
     &.hide > .drawer-panel {
-      @apply drawer:slide-out-to-end-[calc(100%+1rem)];
+      @apply drawer:slide-out-to-right-[calc((100%+1rem)*var(--sp-dir,1))];
     }
   }
 }

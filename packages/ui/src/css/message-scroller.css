@@ -30,11 +30,8 @@
 
 @utility message-scroller-button {
   @layer l1.l2 {
-    @apply absolute start-1/2 bottom-4 z-10 -translate-x-1/2 translate-y-full scale-95 opacity-0 transition-[translate,scale,opacity] duration-400 ease-[cubic-bezier(0.7,0,0.84,0)];
+    @apply absolute start-1/2 bottom-4 z-10 translate-x-[calc(-50%*var(--sp-dir,1))] translate-y-full scale-95 opacity-0 transition-[translate,scale,opacity] duration-400 ease-[cubic-bezier(0.7,0,0.84,0)];
     @apply pointer-events-none;
-    &:dir(rtl) {
-      @apply translate-x-1/2;
-    }
     &.active {
       @apply pointer-events-auto translate-y-0 scale-100 opacity-100 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)];
     }

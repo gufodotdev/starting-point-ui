@@ -48,9 +48,6 @@
         oklch(from currentColor max(0.8, calc(l + 0.4)) c h / calc(alpha + 0.4))
       );
     }
-    &:dir(rtl) {
-      animation-direction: reverse;
-    }
     @media (prefers-reduced-motion: reduce) {
       animation: none;
       background-image: none;
@@ -110,9 +107,9 @@
 
 @keyframes shimmer {
   from {
-    background-position: 100% 0;
+    background-position: calc(50% + 50% * var(--sp-dir, 1)) 0;
   }
   to {
-    background-position: 0 0;
+    background-position: calc(50% - 50% * var(--sp-dir, 1)) 0;
   }
 }

@@ -183,6 +183,21 @@
 }
 
 @layer base {
+  /* For calc() where no logical property exists. Used instead of :dir() and rtl:,
+     which build tools can rewrite to :lang() and then miss the dir attribute. */
+  [dir="ltr"] {
+    --sp-dir: 1;
+  }
+  [dir="rtl"] {
+    --sp-dir: -1;
+  }
+  [dir="auto"]:dir(ltr) {
+    --sp-dir: 1;
+  }
+  [dir="auto"]:dir(rtl) {
+    --sp-dir: -1;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

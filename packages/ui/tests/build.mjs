@@ -32,4 +32,8 @@ export const files = {
   // observer auto-initializes it.
   "/index.html": `<!doctype html><meta charset="utf-8"><script type="module" src="/index.js"></script>`,
   "/styled.html": `<!doctype html><meta charset="utf-8"><style>${css}</style><script type="module" src="/index.js"></script>`,
+  // Build tools targeting browsers without :dir() rewrite it to :lang().
+  "/lowered.html": `<!doctype html><meta charset="utf-8"><style>${css
+    .replaceAll(":dir(rtl)", ":lang(ar)")
+    .replaceAll(":dir(ltr)", ":not(:lang(ar))")}</style><script type="module" src="/index.js"></script>`,
 };

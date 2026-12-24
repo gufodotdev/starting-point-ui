@@ -129,7 +129,7 @@
     --_scroll-fade-size-s: var(--scroll-fade-s-size, var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10))));
     --_scroll-fade-size-e: var(--scroll-fade-e-size, var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10))));
     --scroll-fade-inline: linear-gradient(
-      to right,
+      calc(90deg * var(--sp-dir, 1)),
       transparent 0,
       #000 var(--scroll-fade-s, 0px),
       #000 calc(100% - var(--scroll-fade-e, 0px)),
@@ -138,16 +138,6 @@
     mask-image: var(--scroll-fade-mask, var(--scroll-fade-inline));
     mask-composite: intersect;
     mask-repeat: no-repeat;
-
-    &:dir(rtl) {
-      --scroll-fade-inline: linear-gradient(
-        to left,
-        transparent 0,
-        #000 var(--scroll-fade-s, 0px),
-        #000 calc(100% - var(--scroll-fade-e, 0px)),
-        transparent 100%
-      );
-    }
 
     @supports (animation-timeline: scroll()) {
       animation:
@@ -249,14 +239,10 @@
 @utility scroll-fade-s {
   @layer l1.l2 {
     --_scroll-fade-size-s: var(--scroll-fade-s-size, var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10))));
-    --scroll-fade-mask: linear-gradient(to right, transparent 0, #000 var(--scroll-fade-s, 0px), #000 100%);
+    --scroll-fade-mask: linear-gradient(calc(90deg * var(--sp-dir, 1)), transparent 0, #000 var(--scroll-fade-s, 0px), #000 100%);
     mask-image: var(--scroll-fade-mask);
     mask-composite: intersect;
     mask-repeat: no-repeat;
-
-    &:dir(rtl) {
-      --scroll-fade-mask: linear-gradient(to left, transparent 0, #000 var(--scroll-fade-s, 0px), #000 100%);
-    }
 
     @supports (animation-timeline: scroll()) {
       animation: scroll-fade-reveal-s 1ms ease-in-out;
@@ -273,14 +259,10 @@
 @utility scroll-fade-e {
   @layer l1.l2 {
     --_scroll-fade-size-e: var(--scroll-fade-e-size, var(--scroll-fade-size, min(12%, calc(var(--spacing) * 10))));
-    --scroll-fade-mask: linear-gradient(to right, #000 0, #000 calc(100% - var(--scroll-fade-e, 0px)), transparent 100%);
+    --scroll-fade-mask: linear-gradient(calc(90deg * var(--sp-dir, 1)), #000 0, #000 calc(100% - var(--scroll-fade-e, 0px)), transparent 100%);
     mask-image: var(--scroll-fade-mask);
     mask-composite: intersect;
     mask-repeat: no-repeat;
-
-    &:dir(rtl) {
-      --scroll-fade-mask: linear-gradient(to left, #000 0, #000 calc(100% - var(--scroll-fade-e, 0px)), transparent 100%);
-    }
 
     @supports (animation-timeline: scroll()) {
       animation: scroll-fade-reveal-e 1ms ease-in-out;

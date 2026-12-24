@@ -267,8 +267,8 @@
     @apply navbar:contents;
     /* The sizes undo the native popover defaults. */
     @apply max-navbar:hidden max-navbar:fixed max-navbar:inset-y-0 max-navbar:end-0 max-navbar:start-auto max-navbar:m-0 max-navbar:h-auto max-navbar:w-[min(18rem,100%-2.5rem)] max-navbar:flex-col max-navbar:overflow-hidden max-navbar:border-0 max-navbar:border-s max-navbar:bg-background max-navbar:p-0 max-navbar:text-foreground;
-    @apply max-navbar:[&.show]:flex max-navbar:[&.show]:animate-in max-navbar:[&.show]:fade-in-0 max-navbar:[&.show]:slide-in-from-end-10 max-navbar:[&.show]:duration-200 max-navbar:[&.show]:[animation-fill-mode:forwards];
-    @apply max-navbar:[&.hide]:flex max-navbar:[&.hide]:animate-out max-navbar:[&.hide]:fade-out-0 max-navbar:[&.hide]:slide-out-to-end-10 max-navbar:[&.hide]:duration-200 max-navbar:[&.hide]:[animation-fill-mode:forwards];
+    @apply max-navbar:[&.show]:flex max-navbar:[&.show]:animate-in max-navbar:[&.show]:fade-in-0 max-navbar:[&.show]:slide-in-from-right-[calc(10%*var(--sp-dir,1))] max-navbar:[&.show]:duration-200 max-navbar:[&.show]:[animation-fill-mode:forwards];
+    @apply max-navbar:[&.hide]:flex max-navbar:[&.hide]:animate-out max-navbar:[&.hide]:fade-out-0 max-navbar:[&.hide]:slide-out-to-right-[calc(10%*var(--sp-dir,1))] max-navbar:[&.hide]:duration-200 max-navbar:[&.hide]:[animation-fill-mode:forwards];
 
     &:is(.shown, [data-sp-open]) {
       @apply max-navbar:flex;
@@ -290,7 +290,7 @@
       @apply max-navbar:hidden;
     }
     & .navbar-link > .icon-end {
-      @apply max-navbar:ms-auto max-navbar:size-4 max-navbar:-rotate-90 rtl:max-navbar:rotate-90;
+      @apply max-navbar:ms-auto max-navbar:size-4 max-navbar:rotate-[calc(-90deg*var(--sp-dir,1))];
     }
     & .navbar-link[aria-expanded="true"] > .icon-end {
       @apply max-navbar:rotate-0;
@@ -326,7 +326,7 @@
         }
       }
       .navbar-collapse .navbar-content .navbar-link {
-        @apply sidebar-menu-sub-button h-9 translate-x-0 flex-row py-0 ps-5 text-sm font-medium leading-normal whitespace-normal text-muted-foreground hover:text-foreground rtl:translate-x-0;
+        @apply sidebar-menu-sub-button h-9 translate-x-0 flex-row py-0 ps-5 text-sm font-medium leading-normal whitespace-normal text-muted-foreground hover:text-foreground;
 
         &.active:not(:hover) {
           @apply bg-transparent text-muted-foreground;
