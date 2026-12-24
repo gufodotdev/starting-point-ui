@@ -136,7 +136,7 @@
 
 @utility sidebar-left {
   @layer l1 {
-    @apply left-0 border-r in-[.sidebar-inset]:border-r-0;
+    @apply left-0 right-auto border-r in-[.sidebar-inset]:border-r-0;
     @apply [&.show]:slide-in-from-left-10 [&.hide]:slide-out-to-left-10;
 
     /* Offcanvas: slide the fixed panel fully off the left edge. */
@@ -159,7 +159,7 @@
 
 @utility sidebar-start {
   @layer l1 {
-    @apply start-0 border-e in-[.sidebar-inset]:border-e-0;
+    @apply start-0 end-auto border-e in-[.sidebar-inset]:border-e-0;
     @apply [&.show]:slide-in-from-start-10 [&.hide]:slide-out-to-start-10;
 
     &.collapsed[data-sp-collapse="offcanvas"] {
@@ -170,7 +170,7 @@
 
 @utility sidebar-end {
   @layer l1 {
-    @apply end-0 border-s in-[.sidebar-inset]:border-s-0;
+    @apply start-auto end-0 border-s in-[.sidebar-inset]:border-s-0;
     @apply [&.show]:slide-in-from-end-10 [&.hide]:slide-out-to-end-10;
 
     &.collapsed[data-sp-collapse="offcanvas"] {
