@@ -351,6 +351,55 @@ test.describe("desktop column", () => {
     await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
   });
 
+  for (const container of ["sidebar-container", "sidebar-container sidebar-inset"]) {
+    for (const side of ["sidebar-left", "sidebar-right"]) {
+      test(`a ${container} keeps the page beside a ${side} in RTL`, async ({ page }) => {
+        await page.goto("/styled.html");
+        const layout = async (dir: string) => {
+          await mount(
+            page,
+            `<div dir="${dir}">${BASIC.replace('"sidebar-container"', `"${container}"`).replace('class="sidebar"', `class="sidebar ${side}"`)}</div>`,
+          );
+          return { panel: (await panel(page).boundingBox())!, main: (await page.locator("main").boundingBox())! };
+        };
+        const ltr = await layout("ltr");
+        const [first, second] = side === "sidebar-left" ? [ltr.panel, ltr.main] : [ltr.main, ltr.panel];
+        expect(first.x + first.width).toBe(second.x);
+        expect(await layout("rtl")).toEqual(ltr);
+      });
+    }
+  }
+
+  const inset = (panels: string[], content = "content") =>
+    `<div class="sidebar-container sidebar-inset">
+      ${panels.map((classes) => `<aside class="sidebar ${classes}" data-sp-collapse="offcanvas"></aside>`).join("")}
+      <main class="sidebar-page">${content}</main>
+    </div>`;
+  const boxes = (page: Page) =>
+    page.locator(".sidebar, .sidebar-page").evaluateAll((els) =>
+      els.map((el) => {
+        const { left, right } = el.getBoundingClientRect();
+        return [left, right];
+      }),
+    );
+
+  for (const panels of [["sidebar-left collapsed"], ["sidebar-right collapsed"], ["sidebar-left", "sidebar-right"]]) {
+    test(`an inset page beside ${panels.join(" and ")} is laid out the same in RTL`, async ({ page }) => {
+      await page.goto("/styled.html");
+      await mount(page, `<div dir="ltr">${inset(panels)}</div>`);
+      const ltr = await boxes(page);
+      await mount(page, `<div dir="rtl">${inset(panels)}</div>`);
+      expect(await boxes(page)).toEqual(ltr);
+    });
+  }
+
+  test("an inset container keeps its own gutters inside another one", async ({ page }) => {
+    await page.goto("/styled.html");
+    await mount(page, inset(["sidebar-left"], inset(["sidebar-left collapsed"])));
+    await expect(page.locator(".sidebar-page .sidebar-page")).toHaveCSS("margin-left", "8px");
+    await expect(page.locator(".sidebar-page .sidebar-page")).toHaveCSS("margin-right", "8px");
+  });
+
   test.describe("collapsed offcanvas", () => {
     const COLLAPSED = BASIC.replace('id="panel" class="sidebar"', 'id="panel" class="sidebar collapsed"');
 

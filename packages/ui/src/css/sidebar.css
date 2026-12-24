@@ -20,6 +20,15 @@
       content: "";
     }
 
+    /* In RTL ::before is on the right, so a panel pinned to a physical side
+       needs its gap on the other end. */
+    &:dir(rtl):has(> .sidebar-left)::before {
+      @apply order-last;
+    }
+    &:dir(rtl):has(> .sidebar-right)::after {
+      @apply order-first;
+    }
+
     /* Left gap (::before) mirrors the left panel's collapsed width. */
     &:has(> .sidebar:not(.sidebar-right, .sidebar-end).collapsed[data-sp-collapse="offcanvas"])::before {
       @apply sidebar:w-0;
@@ -215,6 +224,13 @@
     }
     .sidebar-inset:has(> .sidebar:is(.sidebar-right, .sidebar-end).collapsed[data-sp-collapse="offcanvas"]) & {
       @apply sidebar:me-2;
+    }
+    /* A panel pinned to a physical side keeps the same margins in RTL. */
+    .sidebar-inset:has(> .sidebar-left:not(.collapsed[data-sp-collapse="offcanvas"])):not(:has(> .sidebar:is(.sidebar-right, .sidebar-end))) &:dir(rtl) {
+      @apply sidebar:ml-0 sidebar:mr-2;
+    }
+    .sidebar-inset:has(> .sidebar-right:not(.collapsed[data-sp-collapse="offcanvas"])):not(:has(> .sidebar:not(.sidebar-right, .sidebar-end))) &:dir(rtl) {
+      @apply sidebar:ml-2 sidebar:mr-0;
     }
   }
 }
