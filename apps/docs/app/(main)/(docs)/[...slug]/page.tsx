@@ -5,6 +5,10 @@ import { CustomMDX } from "@/components/mdx";
 import { PageActions } from "@/components/page-actions";
 import type { Metadata } from "next";
 
+// Pages and examples are read from disk, which Turbopack doesn't watch.
+// Importing them makes edits show up live.
+import.meta.glob(["/content/**/*.{mdx,html}", "/examples/**/*.tsx"], { query: "?raw" });
+
 type Props = {
   params: Promise<{ slug: string[] }>;
 };

@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   staticPageGenerationTimeout: 300,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+  turbopack: { rules: { "*": { condition: { query: "?raw" }, type: "text" } } },
   serverExternalPackages: ["@tailwindcss/node", "@tailwindcss/oxide", "lightningcss"],
   async headers() {
     return [{ source: "/frame/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
