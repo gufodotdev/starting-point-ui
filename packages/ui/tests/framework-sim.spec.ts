@@ -368,6 +368,27 @@ test.describe("a trigger that changes", () => {
     await expect(page.locator("#pop")).toHaveClass(/shown/);
   });
 
+  test("data-sp-toggle set or changed after the panel started connects it", async ({ page }) => {
+    await page.evaluate(async () => {
+      document.body.innerHTML = `<button id="one">One</button><button id="two">Two</button><div id="pop" class="popover">Body</div>`;
+      await new Promise((r) => requestAnimationFrame(r));
+      document.getElementById("pop")!.setAttribute("data-sp-toggle", "#one");
+    });
+    await page.click("#one");
+    await expect(page.locator("#pop")).toHaveClass(/shown/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#pop")).toBeHidden();
+    await page.evaluate(() => document.getElementById("pop")!.setAttribute("data-sp-toggle", "#two"));
+    await page.click("#two");
+    await expect(page.locator("#pop")).toBeVisible();
+    await expect(page.locator("#one")).not.toHaveAttribute("aria-controls");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#pop")).toBeHidden();
+    await page.click("#one");
+    await page.waitForTimeout(100);
+    await expect(page.locator("#pop")).toBeHidden();
+  });
+
   test("a sidebar keeps one tooltip per button when its trigger is replaced", async ({ page }) => {
     await page.evaluate(async (html) => {
       document.body.innerHTML = `${html}<aside id="bar" class="sidebar" data-sp-toggle="#trigger" data-sp-collapse="icon"><ul class="sidebar-menu"><li><a class="sidebar-menu-button"><span>Home</span></a></li></ul></aside>`;

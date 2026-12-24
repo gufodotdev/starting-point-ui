@@ -72,13 +72,13 @@ function rematch(el: HTMLElement): void {
   }
 }
 
-// Frameworks and server responses replace a trigger with a new element, or
-// insert it after its panel. The panel starts over with it.
-function relink(): void {
+// Frameworks and server responses replace a trigger with a new element, insert
+// it after its panel, or set data-sp-toggle late. The panel starts over with it.
+function relink(retargeted: Set<Node>): void {
   waiting = false;
   for (const instance of linked) {
     const { el } = instance;
-    if (instance._toggle?.isConnected) continue;
+    if (instance._toggle?.isConnected && !retargeted.has(el)) continue;
     const selector = el.getAttribute("data-sp-toggle");
     const trigger = selector && findToggle(selector);
     if (!trigger || trigger === instance._toggle) continue;
@@ -108,14 +108,16 @@ function eachMatch(node: Node, fn: (el: HTMLElement) => void): void {
 export function start(componentList: ComponentFactory[], root: HTMLElement = document.body): void {
   components = componentList;
   eachMatch(root, initEl);
-  const attributeFilter = [...new Set(["class", ...components.flatMap((c) => [...c.selector.matchAll(/\[([\w-]+)/g)].map((m) => m[1]))])];
+  const attributeFilter = [...new Set(["class", "data-sp-toggle", ...components.flatMap((c) => [...c.selector.matchAll(/\[([\w-]+)/g)].map((m) => m[1]))])];
 
   // A moved node (framework reorder/portal) shows up as removal + addition of the
   // same node in one batch. Re-init is a no-op (WeakMap guard) so the instance
   // survives; only dispose nodes that actually left the DOM (!isConnected).
   new MutationObserver((records) => {
+    const retargeted = new Set<Node>();
     let changed = false;
     for (const rec of records) {
+      if (rec.attributeName === "data-sp-toggle") retargeted.add(rec.target);
       if (rec.type === "attributes") {
         if ((rec.target as HTMLElement).isConnected) rematch(rec.target as HTMLElement);
         continue;
@@ -128,7 +130,7 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
         }),
       );
     }
-    if (changed || waiting) relink();
+    if (changed || waiting || retargeted.size) relink(retargeted);
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter });
 }
 
