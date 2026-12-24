@@ -329,3 +329,95 @@ test.describe("framework rendering", () => {
     await expect(page.locator(".toast-title")).toHaveText(["Saved", "Deleted"]);
   });
 });
+
+test.describe("with a modal dialog", () => {
+  const DIALOG = `
+    <button id="open">Open</button>
+    <dialog id="dialog" class="dialog" data-sp-toggle="#open"><div class="dialog-panel">Panel</div></dialog>`;
+
+  const open = async (page: Page) => {
+    await page.click("#open");
+    await expect(page.locator("#dialog")).toHaveClass(/shown/);
+  };
+  const add = (page: Page, title: string) =>
+    page.evaluate(
+      (t) => (window as any).sp.toast(t, { duration: 0, action: { label: "Undo", onClick: () => ((window as any).undone = t) } }),
+      title,
+    );
+  // Hit testing skips what is inert or lies behind the dialog.
+  const reachable = (page: Page) =>
+    page.locator(".toast-action").last().evaluate((el) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return document.elementFromPoint(x + width / 2, y + height / 2) === el;
+    });
+
+  test.beforeEach(async ({ page }) => {
+    await page.evaluate((html) => (document.body.innerHTML = html), DIALOG);
+  });
+
+  test("a toast's action runs and the dialog stays open", async ({ page }) => {
+    await open(page);
+    await add(page, "Saved");
+    await page.locator(".toast-action").click();
+    expect(await page.evaluate(() => (window as any).undone)).toBe("Saved");
+    await expect(page.locator("#dialog")).toHaveClass(/shown/);
+    await expect(toasts(page)).toHaveCount(0);
+  });
+
+  test("toasts already on screen move over the dialog, and back when it closes", async ({ page }) => {
+    await add(page, "First");
+    await open(page);
+    expect(await reachable(page)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#dialog")).toHaveClass("dialog");
+    expect(await reachable(page)).toBe(true);
+    await expect(page.locator("body > .toaster")).toHaveCount(1);
+  });
+
+  test("toasts follow the topmost dialog, whatever its place on the page", async ({ page }) => {
+    await page.evaluate(() => document.body.insertAdjacentHTML("afterbegin", '<dialog id="confirm" class="dialog">Sure?</dialog>'));
+    await open(page);
+    await add(page, "Saved");
+    await page.evaluate(() => (window as any).sp.dialog(document.querySelector("#confirm")).show());
+    await expect(page.locator("#confirm > .toaster")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#dialog > .toaster")).toHaveCount(1);
+    expect(await reachable(page)).toBe(true);
+  });
+
+  test("a toast fired while the dialog closes slides in on the page", async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => (window as any).sp.dialog(document.querySelector("#dialog")).hide());
+    await add(page, "Saved");
+    await expect(page.locator("body > .toaster")).toHaveCount(1);
+  });
+
+  test("a toast that arrives with new dialog content joins the ones there", async ({ page }) => {
+    await open(page);
+    await add(page, "First");
+    await page.evaluate(() => (document.querySelector("#dialog")!.innerHTML = '<div class="dialog-panel" data-sp-toast="Second">New</div>'));
+    await expect(toasts(page)).toHaveCount(2);
+    await page.evaluate(() => {
+      document.querySelector("#dialog")!.remove();
+      (window as any).sp.toast("Third", { duration: 0 });
+    });
+    await expect(toasts(page)).toHaveCount(3);
+    await expect(page.locator(".toaster")).toHaveCount(1);
+  });
+
+  test("toasts outlive a dialog that is closed natively, removed or morphed", async ({ page }) => {
+    await open(page);
+    await add(page, "Saved");
+    await page.evaluate(() => document.querySelector("#dialog > .toaster")!.remove());
+    await expect(page.locator("#dialog > .toaster")).toHaveCount(1);
+    expect(await reachable(page)).toBe(true);
+
+    await page.evaluate(() => document.querySelector<HTMLDialogElement>("#dialog")!.close());
+    await expect(page.locator("body > .toaster")).toHaveCount(1);
+
+    await open(page);
+    await page.evaluate(() => document.querySelector("#dialog")!.remove());
+    await expect(page.locator("body > .toaster")).toHaveCount(1);
+    expect(await reachable(page)).toBe(true);
+  });
+});

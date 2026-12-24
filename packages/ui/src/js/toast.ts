@@ -72,10 +72,58 @@ function emit(el: HTMLElement, type: string) {
   el.dispatchEvent(new CustomEvent(`sp-${type}`, { bubbles: true }));
 }
 
+// The topmost open modal dialog. Everything outside it is inert, so the toasts
+// live inside it while it is open.
+let host: HTMLElement | null = null;
+let hostObserver: MutationObserver | undefined;
+
+function place(position: string, container: HTMLElement) {
+  const parent = host?.isConnected ? host : document.body;
+  if (container.parentElement === parent) return;
+  parent.append(container);
+  // Moving it closed it, and may have skipped the events that resume the timers.
+  container.showPopover();
+  resumeTimers(position);
+}
+
+// Puts a container back when a dialog left or was re-rendered with it. One that
+// went with the page, like Turbo or htmx boost swapping <body>, stays gone.
+function recover(position: string): boolean {
+  const element = containers.get(position)?.element;
+  if (!element || !(element.isConnected || host?.isConnected || element.closest("dialog"))) return false;
+  place(position, element);
+  return true;
+}
+
+export function hostToasts(dialog: HTMLElement | null) {
+  host = dialog;
+  const recoverAll = () => [...containers.keys()].forEach(recover);
+  recoverAll();
+  hostObserver?.disconnect();
+  if (!host) return;
+  hostObserver = new MutationObserver(recoverAll);
+  hostObserver.observe(host, { childList: true });
+}
+
+function pauseTimers(position: string) {
+  for (const t of containers.get(position)?.toasts ?? []) {
+    if (t.timer) {
+      clearTimeout(t.timer);
+      t.timer = null;
+    }
+  }
+}
+
+function resumeTimers(position: string) {
+  for (const t of containers.get(position)?.toasts ?? []) {
+    if (t.duration > 0 && !t.timer) {
+      t.timer = setTimeout(() => dismiss(t.id), t.duration);
+    }
+  }
+}
+
 function getContainer(position: string) {
-  let entry = containers.get(position);
-  // A page that swaps <body>, like Turbo or htmx boost, takes the container with it.
-  if (entry?.element.isConnected) return entry;
+  if (recover(position)) return containers.get(position)!;
 
   const container = document.createElement("ol");
   container.classList.add("toaster", `toaster-${position}`);
@@ -83,36 +131,22 @@ function getContainer(position: string) {
   container.setAttribute("aria-live", "polite");
   container.setAttribute("aria-atomic", "false");
   container.setAttribute("popover", "manual");
-  document.body.appendChild(container);
-  container.showPopover();
+  place(position, container);
 
   // Interacting with the stack expands it (CSS :hover) and pauses every timer.
-  const pauseAll = () => {
-    for (const t of containers.get(position)?.toasts ?? []) {
-      if (t.timer) {
-        clearTimeout(t.timer);
-        t.timer = null;
-      }
-    }
-  };
-  const resumeAll = () => {
-    for (const t of containers.get(position)?.toasts ?? []) {
-      if (t.duration > 0 && !t.timer) {
-        t.timer = setTimeout(() => dismiss(t.id), t.duration);
-      }
-    }
-  };
-  container.addEventListener("pointerenter", pauseAll);
-  container.addEventListener("pointerleave", resumeAll);
-  container.addEventListener("focusin", pauseAll);
-  container.addEventListener("focusout", resumeAll);
+  for (const type of ["pointerenter", "focusin"]) {
+    container.addEventListener(type, () => pauseTimers(position));
+  }
+  for (const type of ["pointerleave", "focusout"]) {
+    container.addEventListener(type, () => resumeTimers(position));
+  }
   container.addEventListener("focusin", (e) => {
     const from = e.relatedTarget;
     if (from instanceof Node && container.contains(from)) return;
     containers.get(position)!.returnFocus = from instanceof HTMLElement ? from : null;
   });
 
-  entry = { element: container, toasts: [], returnFocus: null };
+  const entry: ToastContainer = { element: container, toasts: [], returnFocus: null };
   containers.set(position, entry);
 
   return entry;

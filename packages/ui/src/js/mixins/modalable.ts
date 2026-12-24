@@ -3,6 +3,16 @@
 // is refused (sp-hideprevented) but Escape still closes.
 
 import type { Mixin, SpInstance } from "../define";
+import { hostToasts } from "../toast";
+
+// Open modals, last opened last.
+const modals = new Set<HTMLElement>();
+
+function track(el: HTMLElement, open: boolean): void {
+  modals.delete(el);
+  if (open) modals.add(el);
+  hostToasts([...modals].pop() ?? null);
+}
 
 export const Modalable: Mixin = {
   props: { static: Boolean },
@@ -22,6 +32,12 @@ export const Modalable: Mixin = {
       if (!this._isMounted()) this._settleHidden();
     });
 
+    for (const type of ["sp-show", "sp-hide"]) {
+      this.on(this.el, type, (e) => {
+        if (e.target === this.el) track(this.el, type === "sp-show");
+      });
+    }
+
     // target === el means the backdrop, not the content. The press is tracked
     // too, as selecting text and releasing over the backdrop also clicks it.
     let pressedInside = false;
@@ -33,6 +49,10 @@ export const Modalable: Mixin = {
       if (this.config.static) this.emit("hideprevented");
       else this.hide();
     });
+  },
+
+  destroy(this: SpInstance) {
+    track(this.el, false);
   },
 
   methods: {
