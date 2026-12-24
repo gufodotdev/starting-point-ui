@@ -22,9 +22,18 @@ function ensure(el: HTMLElement, factory: ComponentFactory): SpInstance {
   return instance;
 }
 
+// An element that fails to start is reported without stopping the others.
+function tryEnsure(el: HTMLElement, factory: ComponentFactory): void {
+  try {
+    ensure(el, factory);
+  } catch (error) {
+    reportError(error);
+  }
+}
+
 function initEl(el: HTMLElement): void {
   for (const create of components) {
-    if (el.matches?.(create.selector)) ensure(el, create);
+    if (el.matches?.(create.selector)) tryEnsure(el, create);
   }
 }
 
@@ -45,7 +54,7 @@ function rematch(el: HTMLElement): void {
   for (const create of components) {
     const instance = map?.get(create);
     if (el.matches(create.selector)) {
-      if (!instance) ensure(el, create);
+      if (!instance) tryEnsure(el, create);
     } else if (instance) {
       instance.dispose();
       stats.disposed++;

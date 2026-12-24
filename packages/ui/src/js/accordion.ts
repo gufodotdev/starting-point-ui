@@ -8,7 +8,7 @@ import { define } from "./define";
 import type { SpInstance } from "./define";
 import { getInstance } from "./observer";
 import { Collapsible } from "./collapsible";
-import { ensureId } from "./utils";
+import { ensureId, findToggle } from "./utils";
 
 const PANEL = ".accordion-panel";
 
@@ -32,7 +32,7 @@ export const Accordion = define({
       // The trigger is the one the collapsible points at (data-sp-toggle); label
       // the panel as a region named by it, per the APG accordion pattern.
       const toggle = panel.getAttribute("data-sp-toggle");
-      const trigger = toggle && document.querySelector<HTMLElement>(toggle);
+      const trigger = toggle && findToggle(toggle);
       if (!trigger) continue;
       if (!panel.hasAttribute("role")) panel.setAttribute("role", "region");
       if (!panel.hasAttribute("aria-labelledby")) {

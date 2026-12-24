@@ -22,6 +22,17 @@ function scrollParent(el: HTMLElement): HTMLElement {
   return document.scrollingElement as HTMLElement;
 }
 
+// The heading a hash points at, matched like the browser does: as written, then
+// decoded. A bare "%" can't be decoded.
+function hashTarget(hash: string): HTMLElement | null {
+  const id = hash.slice(1);
+  try {
+    return document.getElementById(id) ?? document.getElementById(decodeURIComponent(id));
+  } catch {
+    return null;
+  }
+}
+
 export const Toc = define({
   name: "toc",
   selector: ".toc",
@@ -107,7 +118,7 @@ export const Toc = define({
       for (const link of this.el.querySelectorAll<HTMLAnchorElement>("a.toc-link")) {
         const hash = link.hash;
         if (!hash || link.pathname !== location.pathname) continue;
-        const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+        const target = hashTarget(hash);
         if (target) entries.push({ link, target });
       }
       return entries;

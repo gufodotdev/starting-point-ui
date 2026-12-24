@@ -4,7 +4,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { ensureId, isDisabled } from "./utils";
+import { ensureId, findToggle, isDisabled } from "./utils";
 import { Navigable } from "./mixins/navigable";
 
 const TAB = ".tab";
@@ -71,7 +71,7 @@ export const Tabs = define({
     // The panel a tab controls, resolved from its data-sp-toggle selector.
     _panel(this: SpInstance, tab: HTMLElement): HTMLElement | null {
       const sel = tab.getAttribute("data-sp-toggle");
-      return sel ? document.querySelector<HTMLElement>(sel) : null;
+      return sel ? findToggle(sel) : null;
     },
 
     select(this: SpInstance, tab: HTMLElement): void {

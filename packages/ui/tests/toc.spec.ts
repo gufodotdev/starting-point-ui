@@ -267,3 +267,22 @@ test("stops following once removed", async ({ page }) => {
     .poll(() => page.evaluate(() => (window as unknown as { detached: HTMLElement }).detached.querySelector(".active")?.id))
     .toBe("link-a");
 });
+
+test("finds headings whose id holds a percent sign or encoded characters", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await mount(
+    page,
+    `<nav id="toc" class="toc" style="position: fixed; top: 0">
+      <a id="link-a" class="toc-link" href="#save-50%">Save</a>
+      <a id="link-b" class="toc-link" href="#größe">Size</a>
+      <a class="toc-link" href="#missing-%">Missing</a>
+    </nav>
+    <h2 id="save-50%" style="margin: 0">Save</h2><div style="height: 960px"></div>
+    <h2 id="größe" style="margin: 0">Size</h2><div style="height: 2000px"></div>`,
+  );
+  await expect(page.locator("#link-a")).toHaveClass(/active/);
+  await scrollTo(page, 1200);
+  await expect(page.locator("#link-b")).toHaveClass(/active/);
+  expect(errors).toEqual([]);
+});
