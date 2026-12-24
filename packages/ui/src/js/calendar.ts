@@ -5,6 +5,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
+import { isDisabled } from "./utils";
 
 const DAY = 86_400_000;
 
@@ -322,7 +323,9 @@ export const Calendar = define({
     _render(this: SpInstance): void {
       const body = this._body as HTMLElement;
       const count = this.config.months as number;
+      const controls = () => [...body.querySelectorAll<HTMLElement>(".calendar-nav button, .calendar-dropdown select")];
       const hadFocus = body.contains(document.activeElement);
+      const control = controls().indexOf(document.activeElement as HTMLElement);
       const values = this._values() as string[];
       const selected = new Set(values);
       const from = this._mode === "range" ? (this._inputs[0] as HTMLInputElement).value : "";
@@ -362,7 +365,7 @@ export const Calendar = define({
             const cellClass = classes.join(" ");
             const dayClass = cellClass.replace("calendar-cell", "calendar-day");
             cells.push(
-              `<td class="${cellClass}" role="gridcell" aria-selected="${selected.has(iso)}"><button type="button" class="${dayClass}" data-date="${iso}" tabindex="${iso === this._focus ? 0 : -1}" aria-label="${dayFmt.format(d)}" aria-selected="${selected.has(iso)}"${this._dayDisabled(d) ? " disabled" : ""}>${d.getDate()}</button></td>`,
+              `<td class="${cellClass}" role="gridcell" aria-selected="${selected.has(iso)}"><button type="button" class="${dayClass}" data-date="${iso}" tabindex="${iso === this._focus ? 0 : -1}" aria-label="${dayFmt.format(d)}" aria-selected="${selected.has(iso)}"${this._dayDisabled(d) ? ' aria-disabled="true"' : ""}>${d.getDate()}</button></td>`,
             );
           }
           rows.push(`<tr class="calendar-week">${cells.join("")}</tr>`);
@@ -381,8 +384,8 @@ export const Calendar = define({
       const lastVisible = addMonths(this._month as Date, count);
       const nextDisabled = this._max ? toIso(lastVisible) > this._max : false;
       body.innerHTML = `<div class="calendar-nav">
-  <button type="button" class="calendar-previous" aria-label="Previous month"${prevDisabled ? " disabled" : ""}>${CHEVRON_LEFT}</button>
-  <button type="button" class="calendar-next" aria-label="Next month"${nextDisabled ? " disabled" : ""}>${CHEVRON_RIGHT}</button>
+  <button type="button" class="calendar-previous" aria-label="Previous month"${prevDisabled ? ' aria-disabled="true"' : ""}>${CHEVRON_LEFT}</button>
+  <button type="button" class="calendar-next" aria-label="Next month"${nextDisabled ? ' aria-disabled="true"' : ""}>${CHEVRON_RIGHT}</button>
 </div>${months.join("")}`;
 
       // Keep exactly one day tabbable; the focus target may have scrolled out of view.
@@ -390,13 +393,13 @@ export const Calendar = define({
         const fallback =
           body.querySelector<HTMLElement>(`.calendar-day.selected`) ??
           body.querySelector<HTMLElement>(`.calendar-day.today`) ??
-          body.querySelector<HTMLElement>(`.calendar-day:not(.outside):not([disabled])`);
+          body.querySelector<HTMLElement>(`.calendar-day:not(.outside, .disabled)`);
         if (fallback) {
           fallback.tabIndex = 0;
           this._focus = fallback.dataset.date;
         }
       }
-      if (hadFocus) body.querySelector<HTMLElement>(`.calendar-day[data-date="${this._focus}"]`)?.focus();
+      if (hadFocus) (controls()[control] ?? body.querySelector<HTMLElement>(`.calendar-day[data-date="${this._focus}"]`))?.focus();
     },
 
     // Two-letter abbreviations where they stay distinct ("Su Mo"), otherwise
@@ -448,6 +451,7 @@ export const Calendar = define({
 
     _onClick(this: SpInstance, e: MouseEvent): void {
       const target = e.target as HTMLElement;
+      if (isDisabled(target.closest<HTMLElement>("button") ?? target)) return;
       const month = target.closest<HTMLElement>(".calendar-month");
       if (target.closest(".calendar-previous")) {
         this._month = addMonths(this._month as Date, -1);
@@ -460,7 +464,7 @@ export const Calendar = define({
         return;
       }
       const day = target.closest<HTMLButtonElement>(".calendar-day");
-      if (!day || day.disabled || !month) return;
+      if (!day || !month) return;
       this._focus = day.dataset.date;
       this._pick(day.dataset.date as string);
     },
@@ -508,7 +512,7 @@ export const Calendar = define({
         case "Enter":
         case " ":
           e.preventDefault();
-          if (!(day as HTMLButtonElement).disabled) this._pick(day.dataset.date as string);
+          if (!isDisabled(day)) this._pick(day.dataset.date as string);
           return;
         default:
           return;

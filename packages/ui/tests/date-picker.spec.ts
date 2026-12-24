@@ -244,6 +244,45 @@ test.describe("keyboard", () => {
   });
 });
 
+test.describe("keyboard focus", () => {
+  test("arrow keys cross a disabled day, which Enter can't pick", async ({ page }) => {
+    await mount(page, LIMITS.replace('name="date" />', 'name="date" value="2026-09-09" />'));
+    await open(page);
+    await page.keyboard.press("ArrowRight");
+    await expect(day(page, "2026-09-10")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#date")).toHaveValue("2026-09-09");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+    await expect(day(page, "2026-09-13")).toBeFocused();
+  });
+
+  test("the month buttons keep focus, also at the last month", async ({ page }) => {
+    await mount(page, PRESET.replace('data-sp-month="2026-09"', 'data-sp-month="2026-09" data-sp-max="2026-11-15"'));
+    await open(page);
+    const next = page.locator(".calendar-next");
+    await next.focus();
+    for (const month of ["October", "November", "November"]) {
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".calendar-caption")).toHaveText(`${month} 2026`);
+      await expect(next).toBeFocused();
+    }
+    await expect(next).toBeDisabled();
+    await expect(page.locator("#date")).toHaveValue("2026-09-12");
+  });
+
+  test("the month and year selects keep focus", async ({ page }) => {
+    await mount(page, SINGLE.replace('data-sp-month="2026-09"', 'data-sp-month="2026-09" data-sp-caption="dropdown"'));
+    await open(page);
+    for (const [name, option] of [["month", "3"], ["year", "2024"]]) {
+      const select = page.locator(`.calendar-${name}-select`);
+      await select.focus();
+      await select.selectOption(option);
+      await expect(select).toHaveValue(option);
+      await expect(select).toBeFocused();
+    }
+  });
+});
+
 test.describe("navigation", () => {
   test("next and previous buttons move a month", async ({ page }) => {
     await mount(page, SINGLE);
