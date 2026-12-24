@@ -221,6 +221,6 @@
   }
 
   .dark {
-    @apply text-foreground;
+    @apply scheme-dark text-foreground;
   }
 }
