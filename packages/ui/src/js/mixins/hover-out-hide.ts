@@ -31,10 +31,14 @@ export const HoverOutHide: Mixin = {
       }, 120);
     };
 
-    this.on(trigger, "pointerleave", scheduleHide);
+    const leave = (e: Event) => {
+      if ((e as PointerEvent).pointerType !== "touch") scheduleHide();
+    };
+
+    this.on(trigger, "pointerleave", leave);
     this.on(trigger, "focusout", scheduleHide);
     // the bridge: entering the panel cancels a pending hide; leaving schedules it
     this.on(this.el, "pointerenter", () => clearTimeout(this._hoverT as ReturnType<typeof setTimeout>));
-    this.on(this.el, "pointerleave", scheduleHide);
+    this.on(this.el, "pointerleave", leave);
   },
 };

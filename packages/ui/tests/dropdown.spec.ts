@@ -350,6 +350,44 @@ test.describe("submenu composition", () => {
     await expect(menu(page)).toHaveClass(/shown/);
   });
 
+  test("clicking a sub trigger keeps the submenu that hover opened", async ({ page }) => {
+    await mount(page, SUBMENU);
+    await page.click("#trigger");
+    await page.hover("#subtrigger");
+    await expect(page.locator("#submenu")).toHaveClass(/shown/);
+    await page.click("#subtrigger");
+    await page.waitForTimeout(200);
+    await expect(page.locator("#submenu")).toHaveClass(/shown/);
+    await page.hover("#i1");
+    await expect(page.locator("#submenu")).toHaveClass("dropdown dropdown-sub");
+    await expect(menu(page)).toHaveClass(/shown/);
+  });
+
+  test("opening a submenu closes the one next to it, even with focus inside", async ({ page }) => {
+    await mount(page, `
+      <button id="trigger" class="btn">Open</button>
+      <div id="menu" class="dropdown" data-sp-toggle="#trigger">
+        <button id="view" class="dropdown-item">View</button>
+        <button id="sort" class="dropdown-item">Sort</button>
+      </div>
+      <div id="view-sub" class="dropdown dropdown-sub" data-sp-toggle="#view" data-sp-mode="hover" data-sp-placement="right-start">
+        <div id="grid" class="dropdown-item-checkbox dropdown-item"><input type="checkbox">Grid</div>
+      </div>
+      <div id="sort-sub" class="dropdown dropdown-sub" data-sp-toggle="#sort" data-sp-mode="hover" data-sp-placement="right-start">
+        <button class="dropdown-item">Name</button>
+      </div>`);
+    await page.click("#trigger");
+    await page.hover("#view");
+    await page.click("#grid");
+    await expect(page.locator("#grid")).toBeFocused();
+    await page.hover("#sort");
+    await expect(page.locator("#sort-sub")).toHaveClass(/shown/);
+    await expect(page.locator("#view-sub")).toHaveClass("dropdown dropdown-sub");
+    await page.waitForTimeout(200);
+    await expect(page.locator("#sort-sub")).toHaveClass(/shown/);
+    await expect(menu(page)).toHaveClass(/shown/);
+  });
+
   test("choosing a submenu item closes both menus", async ({ page }) => {
     await mount(page, SUBMENU);
     await page.click("#trigger");
@@ -358,6 +396,22 @@ test.describe("submenu composition", () => {
     await page.click("#s1");
     await expect(page.locator("#submenu")).not.toHaveClass(/shown/);
     await expect(menu(page)).not.toHaveClass(/shown/);
+  });
+});
+
+test.describe("submenus on touch", () => {
+  test.use({ hasTouch: true });
+
+  test("a quick tap on a sub trigger opens the submenu", async ({ page }) => {
+    await mount(page, SUBMENU);
+    await page.tap("#trigger");
+    await expect(menu(page)).toHaveClass(/shown/);
+    await page.tap("#subtrigger");
+    await expect(page.locator("#submenu")).toHaveClass(/shown/);
+    await page.waitForTimeout(200);
+    await expect(page.locator("#submenu")).toHaveClass(/shown/);
+    await page.tap("#s1");
+    await expect(menu(page)).toHaveClass("dropdown");
   });
 });
 

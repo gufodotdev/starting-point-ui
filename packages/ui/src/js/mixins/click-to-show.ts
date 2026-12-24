@@ -25,13 +25,9 @@ export const ClickToShow: Mixin = {
       // The browser default is never wanted on a toggle trigger: an untyped
       // <button> in a form would submit it, a link would navigate.
       e.preventDefault();
-      // On touch, HoverToShow arms _preventClick so the tap that opened us isn't
-      // toggled shut by the synthesized click.
-      if (this._preventClick) {
-        this._preventClick = null;
-        return;
-      }
-      this.toggle({ trigger });
+      // The pointer has already opened a hover panel, so toggling would close it.
+      if (this._opensOnHover) this.show({ trigger });
+      else this.toggle({ trigger });
     });
     this.on(trigger, "keydown", (e) => {
       // A menu-item trigger's keys are the parent menu's to handle; it opens

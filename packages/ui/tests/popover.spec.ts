@@ -179,6 +179,17 @@ test("sp.popover(el) returns the instance with the public API", async ({ page })
 });
 
 test.describe("hover mode", () => {
+  test("stays open when the trigger is clicked, until the pointer leaves", async ({ page }) => {
+    await mount(page, HOVER);
+    await page.hover("#trigger");
+    await expect(popover(page)).toHaveClass(/shown/);
+    await page.click("#trigger");
+    await page.waitForTimeout(200);
+    await expect(popover(page)).toHaveClass(/shown/);
+    await page.mouse.move(0, 0);
+    await expect(popover(page)).toHaveClass("popover");
+  });
+
   test("stays closed when Escape returns focus to the trigger", async ({ page }) => {
     await mount(page, HOVER.replace("<p>Hover content</p>", '<button id="inside">Inside</button>'));
     await page.keyboard.press("Tab");

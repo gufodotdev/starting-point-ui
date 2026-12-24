@@ -14,12 +14,16 @@ export const HoverToShow: Mixin = {
     if (this.config.mode !== "hover") return;
     const trigger = resolveTrigger(this);
     if (!trigger) return;
+    this._opensOnHover = true;
 
     const show = () => {
       clearTimeout(this._hoverT as ReturnType<typeof setTimeout>);
       this._hoverT = setTimeout(() => this.show({ trigger }), 60);
     };
-    this.on(trigger, "pointerenter", show);
+    // A tap clicks as well, which ClickToShow opens on.
+    this.on(trigger, "pointerenter", (e) => {
+      if ((e as PointerEvent).pointerType !== "touch") show();
+    });
     this.on(trigger, "focusin", (e) => {
       // Not after a click, or when the closing panel returns focus.
       if (!(e.target as Element).matches(":focus-visible")) return;
@@ -28,12 +32,6 @@ export const HoverToShow: Mixin = {
       // submenu opens with ArrowRight/Enter instead (APG menu pattern).
       if (trigger.matches('[role^="menuitem"]')) return;
       show();
-    });
-
-    // On touch, a tap also fires a click that would toggle us shut; flag it so
-    // ClickToShow swallows that click.
-    this.on(trigger, "pointerdown", (e) => {
-      this._preventClick = (e as PointerEvent).pointerType === "touch" ? true : null;
     });
   },
 

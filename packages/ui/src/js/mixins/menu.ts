@@ -5,7 +5,7 @@
 
 import type { ComponentFactory, Mixin, SpInstance } from "../define";
 import { getInstance } from "../observer";
-import { ensureId, isDisabled, resolveTrigger } from "../utils";
+import { anchoredPanels, ensureId, isDisabled, resolveTrigger } from "../utils";
 
 export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
   return {
@@ -57,13 +57,14 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
 
       // Closing this menu closes any submenus opened from it.
       this.on(this.el, "sp-hide", (e) => {
-        if (e.target !== this.el) return;
-        this.el
-          .querySelectorAll<HTMLElement>('[aria-controls][aria-expanded="true"]')
-          .forEach((trig) => {
-            const panel = document.getElementById(trig.getAttribute("aria-controls") as string);
-            if (panel?.classList.contains(prefix)) getInstance(panel, self())?.hide();
-          });
+        if (e.target === this.el) this._hideSubs();
+      });
+
+      // Opening a submenu closes the one next to it, which stays open on its own
+      // while it holds focus.
+      this.on(this.el, "sp-show", (e) => {
+        const parent = this.trigger?.closest(`.${prefix}`) as HTMLElement | null;
+        if (e.target === this.el && parent) getInstance(parent, self())?._hideSubs(this);
       });
 
       // Choosing an item closes the menu; disabled items do nothing. A checkable
@@ -129,6 +130,18 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
         this.el.querySelectorAll<HTMLElement>(`.${prefix}-separator`).forEach((sep) => {
           if (!sep.hasAttribute("role")) sep.setAttribute("role", "separator");
         });
+      },
+
+      _hideSubs(this: SpInstance, except?: SpInstance): void {
+        this.el
+          .querySelectorAll<HTMLElement>('[aria-controls][aria-expanded="true"]')
+          .forEach((trig) => {
+            const panel = document.getElementById(trig.getAttribute("aria-controls") as string);
+            if (!panel?.classList.contains(prefix) || panel === except?.el) return;
+            // Its focus return would otherwise count as focus leaving `except`.
+            if (anchoredPanels(panel).some((p) => p.contains(document.activeElement))) except?.trigger?.focus();
+            getInstance(panel, self())?.hide();
+          });
       },
 
       // Opens the submenu anchored to `item` and moves focus into it. A no-op
