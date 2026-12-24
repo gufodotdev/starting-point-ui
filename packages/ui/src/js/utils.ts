@@ -116,6 +116,12 @@ export function isRestored(input: HTMLInputElement): boolean {
   return input.value !== input.defaultValue;
 }
 
+// Whether the key belongs to an input method still composing a word. Safari
+// ends the composition before the key that confirms it, leaving only the code.
+export function isComposing(e: KeyboardEvent): boolean {
+  return e.isComposing || e.keyCode === 229;
+}
+
 export function findNextEnabled(
   items: HTMLElement[],
   startIndex: number,

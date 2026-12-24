@@ -7,7 +7,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { ensureId, findNextEnabled, isDisabled, resolveTrigger } from "./utils";
+import { ensureId, findNextEnabled, isComposing, isDisabled, resolveTrigger } from "./utils";
 import { Togglable } from "./mixins/togglable";
 import { ClickOutsideHide } from "./mixins/click-outside-hide";
 import { FocusOutsideHide } from "./mixins/focus-outside-hide";
@@ -282,6 +282,7 @@ export const Combobox = define({
     },
 
     _anchorKeydown(this: SpInstance, e: KeyboardEvent): void {
+      if (isComposing(e)) return;
       const key = e.key;
 
       if (key === "ArrowDown" || key === "ArrowUp") {

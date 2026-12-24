@@ -3,7 +3,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { ensureId, isDisabled } from "./utils";
+import { ensureId, isComposing, isDisabled } from "./utils";
 import { Navigable } from "./mixins/navigable";
 
 const ITEM = ".command-item";
@@ -75,7 +75,7 @@ export const Command = define({
     if (input) {
       this.on(input, "input", () => this._sync());
       this.on(input, "keydown", (e) => {
-        if ((e as KeyboardEvent).key !== "Enter") return;
+        if ((e as KeyboardEvent).key !== "Enter" || isComposing(e as KeyboardEvent)) return;
         const active = this.el.querySelector<HTMLElement>(`${ITEM}.active`);
         if (active) {
           e.preventDefault();

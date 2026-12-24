@@ -164,6 +164,21 @@ test("touch pointer movement does not move the highlight", async ({ page }) => {
   await expect(page.locator("#profile")).not.toHaveClass(/active/);
 });
 
+test("Enter that confirms an input method's word runs nothing", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.evaluate(() => {
+    (window as any).ran = 0;
+    document.querySelector(".command")!.addEventListener("sp-select", () => (window as any).ran++);
+  });
+  await page.fill(".command input", "cal");
+  const enter = (init: object) => input(page).dispatchEvent("keydown", { key: "Enter", bubbles: true, ...init });
+  await enter({ isComposing: true });
+  await enter({ keyCode: 229 });
+  expect(await page.evaluate(() => (window as any).ran)).toBe(0);
+  await enter({});
+  expect(await page.evaluate(() => (window as any).ran)).toBe(1);
+});
+
 test("enter runs the highlighted item", async ({ page }) => {
   await mount(page, BASIC);
   await page.evaluate(() => {

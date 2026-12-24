@@ -9,7 +9,7 @@
 // components override both for virtual highlighting.
 
 import type { Mixin, SpInstance } from "../define";
-import { findNextEnabled, isDisabled, resolveTrigger } from "../utils";
+import { findNextEnabled, isComposing, isDisabled, resolveTrigger } from "../utils";
 
 // The nearest item in the next column on screen, wrapping to the far column;
 // null when there is none.
@@ -61,7 +61,7 @@ export const Navigable: Mixin = {
       const key = (e as KeyboardEvent).key;
       const [nextKeys, prevKeys] = keys();
       if (![...nextKeys, ...prevKeys, "Home", "End"].includes(key)) return;
-      if (!this._isMounted()) return;
+      if (!this._isMounted() || isComposing(e as KeyboardEvent)) return;
       // Home/End in a text field move the caret, not the active item.
       if ((key === "Home" || key === "End") && (e.target as HTMLElement).matches("input, textarea")) return;
       e.preventDefault();
