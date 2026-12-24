@@ -53,7 +53,8 @@ export const Navigable: Mixin = {
     const openKeys = (): [string[], string[]] =>
       this.config.orientation === "horizontal" ? keys() : [["ArrowDown"], ["ArrowUp"]];
 
-    const items = () => [...this.el.querySelectorAll<HTMLElement>(this.config.item as string)];
+    const items = () =>
+      [...this.el.querySelectorAll<HTMLElement>(this.config.item as string)].filter((item) => item.getClientRects().length);
     const first = (list: HTMLElement[]) => list.find((item) => !isDisabled(item)) ?? null;
     const last = (list: HTMLElement[]) => [...list].reverse().find((item) => !isDisabled(item)) ?? null;
 

@@ -239,6 +239,17 @@ test.describe("WAI-ARIA compliance", () => {
     expect(await activeId(page)).toBe("t3");
   });
 
+  test("arrow navigation skips hidden tabs", async ({ page }) => {
+    await mount(page, BASIC.replace('id="t2" class="tab"', 'id="t2" class="tab" hidden').replace('id="t3" class="tab"', 'id="t3" class="tab" style="display: none"'));
+    await page.click("#t1");
+    await page.keyboard.press("End");
+    await expect(page.locator("#t1")).toHaveClass(/active/);
+    await page.evaluate(() => (document.getElementById("t3")!.style.display = ""));
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator("#t3")).toBeFocused();
+    await expect(page.locator("#p3")).toHaveClass(/active/);
+  });
+
   test("Tab from the active tab moves into its panel", async ({ page }) => {
     await mount(page, BASIC);
     await page.focus("#t1");
