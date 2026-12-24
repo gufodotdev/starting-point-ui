@@ -35,12 +35,21 @@ export const Togglable: Mixin = {
       return layers.has(this) && this._isMounted() && !this.el.classList.contains("show");
     },
 
+    // htmx gives an element its own classes only after inserting it. One that
+    // has been open stays closed, as frameworks rewrite the authored class.
+    _shownLater(this: SpInstance): void {
+      if (this._isMounted()) return;
+      if (this._opened) this.el.classList.remove("shown");
+      else this.show({ animate: false });
+    },
+
     show(this: SpInstance, { animate = true, trigger = null }: OpenOptions = {}): void {
       // showPopover and showModal throw on an element that left the page.
       if (!this.el.isConnected) return;
       if (layers.has(this) && this._isMounted()) return;
       if (!this.emit("beforeshow")) return;
 
+      this._opened = true;
       if (trigger) this.trigger = trigger;
       this._mount();
       layers.delete(this);

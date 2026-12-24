@@ -401,3 +401,28 @@ test.describe("a trigger that changes", () => {
     await expect(page.locator("#bar")).toHaveClass(/collapsed/);
   });
 });
+
+test.describe("the shown class arriving after the element, as htmx sets it", () => {
+  const DIALOG = `<dialog id="dlg" class="dialog"><div class="dialog-panel"><button id="close" data-sp-dismiss>Close</button></div></dialog>`;
+  const setClass = (page: Page, value: string) =>
+    page.evaluate((v) => (document.getElementById("dlg")!.className = v), value);
+
+  test("opens the dialog as a modal", async ({ page }) => {
+    await page.evaluate((html) => (document.body.innerHTML = html), DIALOG);
+    await page.waitForTimeout(20);
+    await setClass(page, "dialog shown");
+    await expect.poll(() => page.evaluate(() => document.querySelector("#dlg")!.matches(":modal"))).toBe(true);
+    await page.click("#close");
+    await expect(page.locator("#dlg")).toBeHidden();
+  });
+
+  test("a class rewritten after the user closed the dialog leaves it closed", async ({ page }) => {
+    await page.evaluate((html) => (document.body.innerHTML = html), DIALOG.replace('"dialog"', '"dialog shown"'));
+    await expect(page.locator("#dlg")).toBeVisible();
+    await page.click("#close");
+    await expect(page.locator("#dlg")).toBeHidden();
+    await setClass(page, "dialog shown wide");
+    await expect(page.locator("#dlg")).toHaveClass("dialog wide");
+    await expect(page.locator("#dlg")).toBeHidden();
+  });
+});

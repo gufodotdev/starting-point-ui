@@ -119,7 +119,12 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
     for (const rec of records) {
       if (rec.attributeName === "data-sp-toggle") retargeted.add(rec.target);
       if (rec.type === "attributes") {
-        if ((rec.target as HTMLElement).isConnected) rematch(rec.target as HTMLElement);
+        const el = rec.target as HTMLElement;
+        if (!el.isConnected) continue;
+        rematch(el);
+        if (el.classList.contains("shown") && !rec.oldValue?.split(/\s+/).includes("shown")) {
+          instances.get(el)?.forEach((instance) => instance._shownLater?.());
+        }
         continue;
       }
       changed = true;
@@ -131,7 +136,7 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
       );
     }
     if (changed || waiting || retargeted.size) relink(retargeted);
-  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter });
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter });
 }
 
 export function reinit(el: HTMLElement, factory: ComponentFactory): void {
