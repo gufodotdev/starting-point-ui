@@ -71,6 +71,7 @@ export const Combobox = define({
     this._wireItems();
     this._observer = new MutationObserver(() => {
       this._wireItems();
+      this._revealAdded();
       this._syncRequired();
     });
     this._observer.observe(list ?? this.el, { childList: true, subtree: true });
@@ -206,6 +207,16 @@ export const Combobox = define({
           item.setAttribute("aria-selected", String(input.checked));
         }
       });
+    },
+
+    // Options that load while the list is open end its empty state.
+    _revealAdded(this: SpInstance): void {
+      const visible = this.el.querySelectorAll<HTMLElement>(`${ITEM}:not([hidden])`);
+      if (visible.length) this.el.querySelector(".combobox-empty")?.classList.remove("visible");
+      for (const item of visible) {
+        const group = item.closest<HTMLElement>(".combobox-group");
+        if (group) group.hidden = false;
+      }
     },
 
     filter(this: SpInstance, query: string): void {

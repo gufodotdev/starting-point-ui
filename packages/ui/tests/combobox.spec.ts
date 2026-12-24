@@ -294,6 +294,20 @@ test.describe("input-anchored", () => {
     await page.fill("#fw", "");
     await expect(page.locator("#g1")).toBeVisible();
   });
+
+  test("options that load while the list is open replace the empty message", async ({ page }) => {
+    await mount(page, GROUPED);
+    const items = await page.evaluate(() =>
+      [...document.querySelectorAll(".combobox-item")].map((el) => (el.remove(), el.outerHTML)),
+    );
+    await page.click("#fw");
+    await expect(page.locator("#empty")).toHaveClass(/visible/);
+    await page.evaluate((html) => document.querySelector("#g1")!.insertAdjacentHTML("beforeend", html), items[0]);
+    await expect(page.locator("#empty")).not.toHaveClass(/visible/);
+    await expect(page.locator("#i1")).toBeVisible();
+    await expect(page.locator("#g2")).toBeHidden();
+  });
+
 });
 
 test.describe("chips multi-select", () => {
