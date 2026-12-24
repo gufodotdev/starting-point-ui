@@ -243,6 +243,16 @@ test("follows sections inside a scrolling container", async ({ page }) => {
   await expect(page.locator("#link-b")).toHaveClass(/active/);
 });
 
+test("doesn't scroll the container it shares with the sections", async ({ page }) => {
+  await mount(
+    page,
+    `<div id="scroller" style="height: 300px; overflow-y: auto">${TOC.replace('style="position: fixed; top: 0; right: 0"', "")}${SECTIONS}</div>`,
+  );
+  await scrollTo(page, 1300, "#scroller");
+  await expect(page.locator("#link-b")).toHaveClass(/active/);
+  expect(await page.locator("#scroller").evaluate((el) => el.scrollTop)).toBe(1300);
+});
+
 test("labels the nav from its title, authored labels win", async ({ page }) => {
   await mount(page, TOC + SECTIONS);
   await expect(page.locator("#toc")).toHaveAttribute("aria-labelledby", "title");
