@@ -17,6 +17,8 @@ const INTENT_KEYS = new Set([
   " ",
 ]);
 
+const DOWN_KEYS = new Set(["ArrowDown", "End", "PageDown", " "]);
+
 type ScrollToOptions = {
   align?: "start" | "center" | "end" | "nearest";
   behavior?: ScrollBehavior;
@@ -90,10 +92,13 @@ export const MessageScroller = define({
     });
 
     this.on(viewport, "scroll", () => this._syncAfterScroll());
-    this.on(viewport, "wheel", () => this._intent());
-    this.on(viewport, "touchmove", () => this._intent());
+    let touchY = 0;
+    this.on(viewport, "wheel", (e) => this._intent((e as WheelEvent).deltaY >= 0));
+    this.on(viewport, "touchstart", (e) => (touchY = (e as TouchEvent).touches[0].clientY));
+    this.on(viewport, "touchmove", (e) => this._intent((e as TouchEvent).touches[0].clientY <= touchY));
     this.on(viewport, "keydown", (e) => {
-      if (INTENT_KEYS.has((e as KeyboardEvent).key)) this._intent();
+      const { key, shiftKey } = e as KeyboardEvent;
+      if (INTENT_KEYS.has(key)) this._intent(DOWN_KEYS.has(key) && !shiftKey);
     });
 
     const resizeObserver = new ResizeObserver(() => {
@@ -283,7 +288,10 @@ export const MessageScroller = define({
       this._commitFrame = requestAnimationFrame(() => this._commit());
     },
 
-    _intent(this: SpInstance): void {
+    // The reader takes over, unless they scroll down while following or with
+    // nothing below: no scroll event may come after it to resume the following.
+    _intent(this: SpInstance, down: boolean): void {
+      if (down && (this._mode === "following" || !this._scrollable().end)) return;
       if (
         this._mode === "following" ||
         this._mode === "anchored" ||

@@ -195,6 +195,29 @@ test("a navigation key releases following", async ({ page }) => {
   expect(await scrollTop(page)).toBe(40);
 });
 
+test("scrolling down at the end keeps following", async ({ page }) => {
+  await mount(page, fixture({ attrs: "data-sp-auto-scroll" }));
+  await expect.poll(() => scrollTop(page)).toBe(200);
+  await page.locator(".message-scroller-viewport").hover();
+  await page.mouse.wheel(0, 100);
+  await append(page, "m6");
+  await expect.poll(() => scrollTop(page)).toBe(280);
+  await page.locator(".message-scroller-viewport").press("End");
+  await append(page, "m7");
+  await expect.poll(() => scrollTop(page)).toBe(360);
+});
+
+test("scrolling down keeps following when the last message just grew", async ({ page }) => {
+  await mount(page, fixture({ attrs: "data-sp-auto-scroll" }));
+  await expect.poll(() => scrollTop(page)).toBe(200);
+  // Wheel lands before the ResizeObserver has caught up with the new height.
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>("#m5")!.style.height = "160px";
+    document.querySelector(".message-scroller-viewport")!.dispatchEvent(new WheelEvent("wheel", { deltaY: 1 }));
+  });
+  await expect.poll(() => scrollTop(page)).toBe(280);
+});
+
 test("data-sp-preserve-prepend=false leaves prepends uncompensated", async ({
   page,
 }) => {
