@@ -100,7 +100,7 @@ export const Togglable: Mixin = {
       this._token = token;
       requestAnimationFrame(() => {
         if (this._token !== token) return;
-        waitForAnimations([this.el]).then(() => {
+        waitForAnimations(this._panel ? [this.el, this._panel] : [this.el]).then(() => {
           if (this._token === token) fn();
         });
       });

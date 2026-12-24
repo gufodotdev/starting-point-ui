@@ -46,6 +46,8 @@ export const Drawer = define({
 
     this.on(this.el, "sp-show", (e) => {
       if (e.target !== this.el) return;
+      // It may still be sliding out after a drag.
+      this._resetDrag();
       this._enter();
     });
     this.on(this.el, "sp-hide", (e) => {
@@ -406,8 +408,7 @@ export const Drawer = define({
       if (velocity > VELOCITY_THRESHOLD || translate > size * CLOSE_THRESHOLD) {
         this._settleClose();
       } else {
-        this._restack();
-        this._settleTo(0);
+        this._springBack();
       }
     },
 
@@ -415,6 +416,10 @@ export const Drawer = define({
       this._pending = false;
       if (!this._dragging) return;
       this._dragging = false;
+      this._springBack();
+    },
+
+    _springBack(this: SpInstance): void {
       this._restack();
       const snaps = this._snaps as number[];
       this._settleTo(
@@ -437,13 +442,18 @@ export const Drawer = define({
 
     _settleClose(this: SpInstance): void {
       const panel = this._panel as HTMLElement;
-      this._restoreStack();
       this.el.classList.add("dragged");
+      this.hide();
+      if (this._isShown()) {
+        // sp-beforehide was vetoed.
+        this.el.classList.remove("dragged");
+        this._springBack();
+        return;
+      }
       panel.style.transition = "transform var(--drawer-duration, 0.5s) var(--drawer-ease, ease)";
       this.el.style.transition = "background-color var(--drawer-duration, 0.5s) var(--drawer-ease, ease)";
       this._applyTranslate(this._closedOffset());
       this._applyFade(this._size());
-      this._afterSettle(() => this.hide());
     },
 
     // A zero --drawer-duration never fires transitionend; run the callback

@@ -123,12 +123,40 @@ test("sp.drawer(el) returns the instance with the public API", async ({
   });
 });
 
+test("a drawer that refuses to close springs back after a drag", async ({ page }) => {
+  await mount(page, BASIC.replace('class="drawer-panel"', 'class="drawer-panel" style="height: 300px"'));
+  await page.evaluate(() => {
+    (window as any).asked = 0;
+    document.querySelector("dialog")!.addEventListener("sp-beforehide", (e) => {
+      (window as any).asked++;
+      e.preventDefault();
+    });
+  });
+  await page.click("#trigger");
+  await expect(drawer(page)).toHaveClass(/shown/);
+  await drag(page, [100, 200, 300, 400]);
+  await expect(drawer(page)).toHaveClass("drawer shown");
+  await expect(page.locator(".drawer-panel")).toHaveCSS("transform", "none");
+  expect(await page.evaluate(() => (window as any).asked)).toBe(1);
+});
+
+test("a drawer opened again while a drag slides it out comes back", async ({ page }) => {
+  await mount(page, BASIC.replace('class="drawer"', 'class="drawer" style="--drawer-duration: 300ms"').replace('class="drawer-panel"', 'class="drawer-panel" style="height: 300px"'));
+  await page.click("#trigger");
+  await expect(drawer(page)).toHaveClass(/shown/);
+  await drag(page, [100, 200, 300, 400]);
+  await expect(drawer(page)).toHaveClass(/dragged/);
+  await page.evaluate(() => (window as any).sp.drawer(document.querySelector("dialog")).show());
+  await expect(drawer(page)).toHaveClass("drawer shown");
+  await expect(page.locator(".drawer-panel")).toHaveCSS("transform", "none");
+});
+
 test("a long downward drag dismisses the drawer", async ({ page }) => {
   await mount(page, BASIC);
   await page.click("#trigger");
   await expect(drawer(page)).toHaveClass(/shown/);
   await drag(page, [100, 200, 300, 400]);
-  await expect(drawer(page)).not.toHaveClass(/shown/, { timeout: 3000 });
+  await expect(drawer(page)).toHaveClass("drawer");
   expect(await drawer(page).evaluate((el: HTMLDialogElement) => el.open)).toBe(
     false,
   );
