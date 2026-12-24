@@ -104,7 +104,7 @@ export const MessageScroller = define({
 
     const resizeObserver = new ResizeObserver(() => {
       cancelAnimationFrame(this._resizeFrame as number);
-      if (this._mode === "following" && this.config.autoScroll) {
+      if (!this._positionApplied || (this._mode === "following" && this.config.autoScroll)) {
         this._handleResize();
         return;
       }
@@ -179,17 +179,27 @@ export const MessageScroller = define({
       const styles = getComputedStyle(viewport);
       const padStart = parseFloat(styles.paddingBlockStart) || 0;
       const padEnd = parseFloat(styles.paddingBlockEnd) || 0;
-      const box = viewport.getBoundingClientRect();
       let height = padStart + padEnd;
       const items: HTMLElement[] = this._items();
       for (const item of items) {
-        const rect = item.getBoundingClientRect();
-        height = Math.max(
-          height,
-          rect.bottom - box.top + viewport.scrollTop + padEnd,
-        );
+        const place = this._place(item);
+        height = Math.max(height, place.top + place.height + padEnd);
       }
       return height;
+    },
+
+    // An item's place in the scrolled content. Rects scale with a dialog that
+    // zooms in, scroll positions don't.
+    _place(this: SpInstance, item: HTMLElement): { top: number; height: number } {
+      const viewport = this._viewport as HTMLElement;
+      const box = viewport.getBoundingClientRect();
+      const rect = item.getBoundingClientRect();
+      const content = this._content as HTMLElement;
+      const scale = content.getBoundingClientRect().height / content.offsetHeight || 1;
+      return {
+        top: (rect.top - box.top) / scale + viewport.scrollTop,
+        height: rect.height / scale,
+      };
     },
 
     _scrollable(this: SpInstance): { start: boolean; end: boolean } {
@@ -386,11 +396,7 @@ export const MessageScroller = define({
       const styles = getComputedStyle(viewport);
       const padStart = parseFloat(styles.paddingBlockStart) || 0;
       const padEnd = parseFloat(styles.paddingBlockEnd) || 0;
-      const top =
-        element.getBoundingClientRect().top -
-        viewport.getBoundingClientRect().top +
-        viewport.scrollTop;
-      const height = element.getBoundingClientRect().height;
+      const { top, height } = this._place(element);
       if (align === "center") {
         const space = Math.max(0, viewport.clientHeight - padStart - padEnd);
         return top - padStart - (space - height) / 2 - margin;
@@ -435,6 +441,7 @@ export const MessageScroller = define({
       };
       this._mode = keepPreviousPeek ? "anchored" : "settling";
       this._turn = keepPreviousPeek ? element : null;
+      if (viewport.clientHeight) this._positionApplied = true;
       this._scrollTo(target, options.behavior ?? "auto");
       this._pin = this._measurePin();
       return true;
@@ -523,6 +530,9 @@ export const MessageScroller = define({
       const position = (this.config.position as string) || "end";
       const all: HTMLElement[] = this._items();
       if (this._positionApplied || all.length === 0) return false;
+      // Hidden, in a closed dialog or tab: there is nothing to scroll yet.
+      if (!(this._viewport as HTMLElement).clientHeight) return false;
+      if (this._mode === "anchored" && this._turn?.isConnected) return false;
       let applied: boolean;
       if (position === "last-anchor") {
         const anchors = all.filter((item) =>
@@ -603,6 +613,7 @@ export const MessageScroller = define({
     },
 
     _handleResize(this: SpInstance): void {
+      if (this._applyInitialPosition()) return;
       if (this._mode === "following" && this.config.autoScroll) {
         this._followEnd();
         return;

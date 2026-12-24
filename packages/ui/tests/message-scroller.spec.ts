@@ -303,6 +303,32 @@ test("data-sp-position last-anchor opens pinned at the last anchor", async ({
   await expect.poll(() => scrollTop(page)).toBe(336);
 });
 
+test("a hidden scroller takes its position once it shows", async ({ page }) => {
+  for (const [attrs, top] of [["", 600], ['data-sp-position="last-anchor"', 336]] as const) {
+    await mount(page, `<div id="wrap" style="display:none">${fixture({ items: 10, anchors: [5], attrs })}</div>`);
+    await page.evaluate(() => (document.getElementById("wrap")!.style.display = ""));
+    await expect.poll(() => scrollTop(page)).toBe(top);
+  }
+});
+
+test("last-anchor lands right while a dialog zooms in", async ({ page }) => {
+  await mount(page, `<div id="wrap" style="display:none;scale:0.95">${fixture({ items: 40, anchors: [30], attrs: 'data-sp-position="last-anchor"' })}</div>`);
+  await page.evaluate(() => (document.getElementById("wrap")!.style.display = ""));
+  await expect.poll(async () => Math.abs((await scrollTop(page)) - 2336)).toBeLessThan(2);
+});
+
+test("a turn asked as a hidden scroller shows stays pinned", async ({ page }) => {
+  await mount(page, `<div id="wrap" style="display:none">${fixture({ items: 10 })}</div>`);
+  await page.evaluate(() => {
+    const turn = document.getElementById("m10")!.cloneNode() as HTMLElement;
+    turn.id = "turn";
+    turn.setAttribute("data-sp-anchor", "");
+    document.getElementById("m10")!.after(turn);
+    document.getElementById("wrap")!.style.display = "";
+  });
+  await expect.poll(() => scrollTop(page)).toBe(736);
+});
+
 test("last-anchor falls back to the end when the tail fits", async ({
   page,
 }) => {
