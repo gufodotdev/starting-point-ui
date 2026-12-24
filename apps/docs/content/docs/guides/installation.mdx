@@ -47,7 +47,7 @@ import "starting-point-ui";
 
 ### SSR frameworks
 
-In a server-rendered framework, load the module on the client. In a Next.js App Router project:
+In a server-rendered framework, load the module once the app has mounted, not with a top-level import. In a Next.js App Router project:
 
 ```tsx label="components/starting-point-ui.tsx"
 "use client";
