@@ -11,8 +11,8 @@ import { waitForAnimations } from "../utils";
 // Open overlays, last opened last.
 const layers = new Set<SpInstance>();
 
-// The overlay Escape should close. A native close leaves an entry behind, hence
-// the mounted check.
+// The overlay Escape should close. A native close leaves an entry behind until
+// its event fires, hence the mounted check.
 export function topLayer(): SpInstance | undefined {
   return [...layers].reverse().find((layer) => layer._isMounted() && !layer._defersEscape?.());
 }
@@ -76,6 +76,16 @@ export const Togglable: Mixin = {
         this._unmount();
         this.emit("hidden");
       });
+    },
+
+    // For an overlay closed without hide(): there is no exit left to animate.
+    _settleHidden(this: SpInstance): void {
+      const wasOpen = layers.delete(this);
+      if (!wasOpen && !this.el.classList.contains("hide")) return;
+      this._token = null;
+      this.el.classList.remove("show", "shown", "hide");
+      if (wasOpen) this.emit("hide");
+      this.emit("hidden");
     },
 
     toggle(this: SpInstance, opts?: OpenOptions): void {

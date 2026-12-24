@@ -16,6 +16,12 @@ export const Modalable: Mixin = {
       this.hide();
     });
 
+    // method="dialog", el.close(), or a browser that no longer lets the page
+    // refuse Escape.
+    this.on(this.el, "close", () => {
+      if (!this._isMounted()) this._settleHidden();
+    });
+
     // target === el means the backdrop, not the content. The press is tracked
     // too, as selecting text and releasing over the backdrop also clicks it.
     let pressedInside = false;

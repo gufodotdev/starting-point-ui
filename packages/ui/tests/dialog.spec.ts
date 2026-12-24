@@ -130,6 +130,37 @@ test("stays open when a file picker inside is cancelled", async ({ page }) => {
   await expect(dialog(page)).toHaveClass(/shown/);
 });
 
+for (const [how, close] of [
+  ["el.close()", (page: Page) => page.evaluate(() => document.querySelector("dialog")!.close())],
+  ['a method="dialog" form', (page: Page) => page.click("#save")],
+] as const) {
+  test(`${how} settles it closed, and it opens again`, async ({ page }) => {
+    await mount(page, BASIC.replace("Description</p>", 'Description</p><form method="dialog"><button id="save">Save</button></form>'));
+    await page.evaluate(() => {
+      const log: string[] = ((window as any).log = []);
+      for (const type of ["hide", "hidden"]) document.addEventListener(`sp-${type}`, () => log.push(type));
+    });
+    for (let i = 0; i < 2; i++) {
+      await page.click("#trigger");
+      await expect(dialog(page)).toHaveClass(/shown/);
+      await close(page);
+      await expect(dialog(page)).toHaveClass("dialog");
+      await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", "false");
+      expect(await activeId(page)).toBe("trigger");
+    }
+    expect(await page.evaluate(() => (window as any).log)).toEqual(["hide", "hidden", "hide", "hidden"]);
+  });
+}
+
+test("a refused close leaves the trigger expanded", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.evaluate(() => document.addEventListener("sp-beforehide", (e) => e.preventDefault()));
+  await page.click("#trigger");
+  await page.click("#dismiss");
+  await expect(dialog(page)).toHaveClass(/shown/);
+  await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", "true");
+});
+
 test("emits the lifecycle events in order", async ({ page }) => {
   await mount(page, BASIC);
   const events = await page.evaluate(async () => {

@@ -52,7 +52,7 @@ export const ClickToShow: Mixin = {
         if (e.target === this.el) trigger.setAttribute("aria-expanded", "true");
       });
     }
-    for (const type of ["sp-beforehide", "sp-beforecollapse"]) {
+    for (const type of ["sp-hide", "sp-collapse"]) {
       this.on(this.el, type, (e) => {
         if (e.target === this.el) trigger.setAttribute("aria-expanded", "false");
       });
