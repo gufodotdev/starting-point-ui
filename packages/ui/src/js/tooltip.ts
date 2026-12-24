@@ -1,4 +1,4 @@
-// Anchored label shown on hover/focus.
+// Anchored label shown on hover and keyboard focus, until the trigger is used.
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
@@ -34,7 +34,12 @@ export const Tooltip = define({
     }
 
     const trigger = resolveTrigger(this);
-    if (!trigger || this.el.getAttribute("aria-hidden") === "true") return;
+    if (!trigger) return;
+    this.on(trigger, "click", () => {
+      clearTimeout(this._hoverT as ReturnType<typeof setTimeout>);
+      this.hide();
+    });
+    if (this.el.getAttribute("aria-hidden") === "true") return;
 
     // Append to any existing aria-describedby rather than replacing it.
     const id = ensureId(this.el);

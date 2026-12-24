@@ -15,11 +15,12 @@ export const HoverOutHide: Mixin = {
     const trigger = resolveTrigger(this);
     if (!trigger) return;
 
-    // Hover or focus anywhere on the trigger or the panel chain keeps it open;
-    // a keyboard-opened panel has focus inside but the pointer elsewhere.
+    // Hover or keyboard focus on the trigger, or any focus in the panel chain,
+    // keeps it open; a keyboard-opened panel has the pointer elsewhere.
     const stillActive = () =>
       trigger.matches(":hover") ||
-      trigger.contains(document.activeElement) ||
+      trigger.matches(":focus-visible") ||
+      !!trigger.querySelector(":focus-visible") ||
       anchoredPanels(this.el).some(
         (panel) => panel.matches(":hover") || panel.contains(document.activeElement),
       );

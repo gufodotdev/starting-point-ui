@@ -179,6 +179,18 @@ test("sp.popover(el) returns the instance with the public API", async ({ page })
 });
 
 test.describe("hover mode", () => {
+  test("stays closed when Escape returns focus to the trigger", async ({ page }) => {
+    await mount(page, HOVER.replace("<p>Hover content</p>", '<button id="inside">Inside</button>'));
+    await page.keyboard.press("Tab");
+    await expect(popover(page)).toHaveClass(/shown/);
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#inside")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#trigger")).toBeFocused();
+    await page.waitForTimeout(150);
+    await expect(popover(page)).toHaveClass("popover");
+  });
+
   test("opens on pointer enter and closes on leave", async ({ page }) => {
     await mount(page, HOVER);
     await page.hover("#trigger");

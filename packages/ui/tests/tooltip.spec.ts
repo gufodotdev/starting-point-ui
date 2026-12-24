@@ -48,6 +48,40 @@ test("does NOT open on click (no click trigger)", async ({ page }) => {
   await expect(tooltip(page)).not.toHaveClass(/shown/);
 });
 
+test("closes when its trigger is clicked, and stays closed after the pointer leaves", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.hover("#trigger");
+  await expect(tooltip(page)).toHaveClass(/shown/);
+  await page.mouse.down();
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await expect(tooltip(page)).toHaveClass("tooltip");
+  await page.hover("#other");
+  await page.waitForTimeout(150);
+  await expect(tooltip(page)).toHaveClass("tooltip");
+});
+
+test("opens on keyboard focus and closes on blur", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#trigger")).toBeFocused();
+  await expect(tooltip(page)).toHaveClass(/shown/);
+  await page.keyboard.press("Tab");
+  await expect(tooltip(page)).toHaveClass("tooltip");
+});
+
+test("stays closed when a menu opened with the mouse returns focus to the trigger", async ({ page }) => {
+  await mount(page, `${BASIC}
+    <div id="menu" class="dropdown" data-sp-toggle="#trigger" style="margin: 0; inset: auto"><button id="item" class="dropdown-item">Item</button></div>`);
+  await page.click("#trigger");
+  await expect(page.locator("#menu")).toHaveClass(/shown/);
+  await page.click("#item");
+  await expect(page.locator("#menu")).toHaveClass("dropdown");
+  await page.mouse.move(600, 500);
+  await page.waitForTimeout(200);
+  await expect(tooltip(page)).toHaveClass("tooltip");
+});
+
 test("has role=tooltip and describes its trigger", async ({ page }) => {
   await mount(page, BASIC);
   await expect(tooltip(page)).toHaveAttribute("role", "tooltip");

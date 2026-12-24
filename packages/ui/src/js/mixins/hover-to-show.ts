@@ -1,4 +1,4 @@
-// pointerenter / focusin on the trigger shows the panel. Wired only when
+// pointerenter / keyboard focus on the trigger shows the panel. Wired only when
 // mode:hover; pair with HoverOutHide.
 
 import type { Mixin, SpInstance } from "../define";
@@ -20,7 +20,10 @@ export const HoverToShow: Mixin = {
       this._hoverT = setTimeout(() => this.show({ trigger }), 60);
     };
     this.on(trigger, "pointerenter", show);
-    this.on(trigger, "focusin", () => {
+    this.on(trigger, "focusin", (e) => {
+      // Not after a click, or when the closing panel returns focus.
+      if (!(e.target as Element).matches(":focus-visible")) return;
+      if (this.el.contains((e as FocusEvent).relatedTarget as Node | null)) return;
       // A menu-item trigger gets focus during plain arrow navigation; its
       // submenu opens with ArrowRight/Enter instead (APG menu pattern).
       if (trigger.matches('[role^="menuitem"]')) return;
