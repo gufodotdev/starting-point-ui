@@ -435,6 +435,7 @@ export const Carousel = define({
     ): void {
       this.el.style.setProperty("--sp-carousel-index", String(index));
       this.el.style.setProperty("--sp-carousel-count", String(count));
+      this._atEnd = atEnd;
       const loop = this.config.loop as boolean;
       const previous: HTMLButtonElement[] = this._controls(".carousel-previous");
       previous.forEach((button) => {
@@ -473,7 +474,7 @@ export const Carousel = define({
         if (this.config.loop) {
           this.to(index + 1);
         } else {
-          const wrap = index === this.count() - 1;
+          const wrap = this._atEnd || index === this.count() - 1;
           this.to(wrap ? 0 : index + 1, wrap);
         }
       }, this.config.autoplay as number);

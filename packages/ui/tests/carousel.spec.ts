@@ -200,6 +200,17 @@ test("autoplay advances and wraps back to the start", async ({ page }) => {
   await expect.poll(() => scrollLeft(page), often).toBe(0);
 });
 
+test("autoplay wraps from the end with several slides in view", async ({ page }) => {
+  await mount(
+    page,
+    BASIC.replace('class="carousel"', 'class="carousel" data-sp-autoplay="300"').replaceAll("0 0 200px", "0 0 100px"),
+  );
+  await trackChanges(page);
+  await expect
+    .poll(async () => (await changes(page)).slice(0, 2))
+    .toEqual([{ index: 1, count: 3 }, { index: 0, count: 3 }]);
+});
+
 test("autoplay pauses while hovered", async ({ page }) => {
   await mount(
     page,
