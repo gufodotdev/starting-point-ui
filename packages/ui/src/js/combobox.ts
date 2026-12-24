@@ -109,7 +109,7 @@ export const Combobox = define({
       // Clicking anywhere on the field focuses the input and opens the list;
       // a click never toggle-closes while the user is interacting with it.
       this.on(trigger, "click", (e) => {
-        if (anchorInput.disabled) return;
+        if (anchorInput.matches(":disabled")) return;
         const target = e.target as HTMLElement;
         if (target.closest(".combobox-clear, .combobox-chip-remove")) return;
         anchorInput.focus();
@@ -128,6 +128,7 @@ export const Combobox = define({
       if (this._clearBtn) {
         this.on(this._clearBtn, "click", (e) => {
           e.stopPropagation();
+          if (anchorInput.matches(":disabled")) return;
           this.clear();
           anchorInput.focus();
         });
@@ -137,6 +138,7 @@ export const Combobox = define({
       // listener delegates from the container.
       if (chips) {
         this.on(chips, "click", (e) => {
+          if (anchorInput.matches(":disabled")) return;
           const remove = (e.target as HTMLElement).closest<HTMLElement>(".combobox-chip-remove");
           const item = remove ? (remove.closest<ChipElement>(".combobox-chip")?._spItem ?? null) : null;
           if (item) this._uncheck(item);

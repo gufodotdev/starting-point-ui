@@ -116,6 +116,15 @@ test.describe("input-anchored", () => {
     await expect(panel(page)).not.toHaveClass(/shown/);
   });
 
+  test("a field disabled by its fieldset does not open or clear", async ({ page }) => {
+    await mount(page, `<fieldset disabled>${PRESELECTED}</fieldset>`);
+    await page.click("#field", { position: { x: 5, y: 5 } });
+    await page.locator("#clear").dispatchEvent("click");
+    await page.waitForTimeout(200);
+    await expect(panel(page)).toHaveClass("combobox");
+    await expect(page.locator("#i2 input")).toBeChecked();
+  });
+
   test("wires combobox ARIA onto the field input and syncs aria-expanded", async ({ page }) => {
     await mount(page, INPUT_ANCHORED);
     await expect(page.locator("#fw")).toHaveRole("combobox");
@@ -287,6 +296,13 @@ test.describe("chips multi-select", () => {
     await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(0);
     await expect(page.locator("#i1 input")).not.toBeChecked();
     expect(await changes(page)).toEqual(["next:false"]);
+  });
+
+  test("a disabled field keeps its chips", async ({ page }) => {
+    await mount(page, CHIPS.replace('id="chin"', 'id="chin" disabled'));
+    await page.click("#chips .combobox-chip:visible .combobox-chip-remove");
+    await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(1);
+    await expect(page.locator("#i1 input")).toBeChecked();
   });
 
   test("a form reset restores the chips", async ({ page }) => {
