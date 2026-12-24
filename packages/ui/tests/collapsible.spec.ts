@@ -110,6 +110,14 @@ test("emits the lifecycle events in order", async ({ page }) => {
   expect(events).toEqual(["beforeexpand", "expand", "expanded", "beforecollapse", "collapse", "collapsed"]);
 });
 
+test("a cancelled expand leaves the trigger collapsed", async ({ page }) => {
+  await mount(page, BASIC);
+  await panel(page).evaluate((el) => el.addEventListener("sp-beforeexpand", (e) => e.preventDefault()));
+  await page.click("#trigger");
+  await expect(panel(page)).not.toHaveClass(/expand/);
+  await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", "false");
+});
+
 test("sp.collapsible(el) returns the instance with the public API", async ({ page }) => {
   await mount(page, BASIC);
   const api = await page.evaluate(() => {

@@ -165,6 +165,19 @@ test("stays below a trigger near the edge, and flips up only without room", asyn
   await expect(popover(page)).toHaveAttribute("data-sp-side", "top");
 });
 
+test("stays open behind a dialog opened from inside it", async ({ page }) => {
+  await mount(
+    page,
+    `${BASIC}<dialog id="dialog" class="dialog" data-sp-toggle="#inside"><div class="dialog-panel"><input id="field" /></div></dialog>`,
+  );
+  await page.click("#trigger");
+  await expect(popover(page)).toHaveClass(/shown/);
+  await page.click("#inside");
+  await expect(page.locator("#dialog")).toHaveClass(/shown/);
+  await expect(page.locator("#field")).toBeFocused();
+  await expect(popover(page)).toHaveClass(/shown/);
+});
+
 test("closes when focus moves outside", async ({ page, tab }) => {
   await mount(page, BASIC);
   await page.click("#trigger");

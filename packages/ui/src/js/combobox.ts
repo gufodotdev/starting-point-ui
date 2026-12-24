@@ -59,13 +59,10 @@ export const Combobox = define({
       anchorInput.setAttribute("autocomplete", "off");
       anchorInput.setAttribute("aria-expanded", String(this._isMounted()));
       if (list) anchorInput.setAttribute("aria-controls", ensureId(list));
-      for (const type of ["sp-beforeshow", "sp-beforehide"]) {
-        this.on(this.el, type, (e) => {
-          if (e.target === this.el) {
-            anchorInput.setAttribute("aria-expanded", String(type === "sp-beforeshow"));
-          }
-        });
-      }
+      this._markExpanded = () => anchorInput.setAttribute("aria-expanded", "true");
+      this.on(this.el, "sp-hide", (e) => {
+        if (e.target === this.el) anchorInput.setAttribute("aria-expanded", "false");
+      });
     }
 
     this._wireItems();

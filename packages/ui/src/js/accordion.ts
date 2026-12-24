@@ -25,7 +25,7 @@ export const Accordion = define({
     this._observer = new MutationObserver(() => this._labelPanels());
     this._observer.observe(this.el, { childList: true, subtree: true });
 
-    this.on(this.el, "sp-beforeexpand", (e) => {
+    this.on(this.el, "sp-expand", (e) => {
       if (this.config.multiple) return;
       const target = e.target as HTMLElement;
       const panels = this._panels() as HTMLElement[];

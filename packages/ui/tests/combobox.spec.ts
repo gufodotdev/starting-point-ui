@@ -99,6 +99,38 @@ const highlighted = (page: Page) =>
   page.evaluate(() => document.querySelector(".combobox-item.active")?.id ?? null);
 
 test.describe("input-anchored", () => {
+  test("a cancelled show or hide leaves aria-expanded as it was", async ({ page }) => {
+    await mount(page, INPUT_ANCHORED);
+    const cancel = (type: string) =>
+      panel(page).evaluate((el, name) => {
+        el.addEventListener(name, (e) => e.preventDefault(), { once: true });
+      }, type);
+    const input = page.locator("#fw");
+    await cancel("sp-beforeshow");
+    await page.evaluate(() => window.sp.combobox(document.querySelector("#cb")!)?.show());
+    await expect(input).toHaveAttribute("aria-expanded", "false");
+    await page.click("#field");
+    await expect(panel(page)).toHaveClass(/shown/);
+    await cancel("sp-beforehide");
+    await page.evaluate(() => window.sp.combobox(document.querySelector("#cb")!)?.hide());
+    await expect(panel(page)).toHaveClass(/shown/);
+    await expect(input).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("closing it as it opens leaves the input collapsed", async ({ page }) => {
+    await mount(page, INPUT_ANCHORED);
+    await page.evaluate(() => {
+      const close = (e: Event) => window.sp.combobox(e.target as HTMLElement)?.hide();
+      document.addEventListener("sp-show", close, { capture: true, once: true });
+    });
+    const hidden = panel(page).evaluate(
+      (el) => new Promise((done) => el.addEventListener("sp-hide", () => done(true), { once: true })),
+    );
+    await page.click("#field");
+    await hidden;
+    await expect(page.locator("#fw")).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("clicking the field opens the list, focuses the input, and never toggle-closes", async ({ page }) => {
     await mount(page, INPUT_ANCHORED);
     await page.click("#field");

@@ -87,6 +87,19 @@ test("opening a panel closes an authored .expanded sibling", async ({ page }) =>
   await expect(page.locator("#p2")).not.toHaveClass(/expanded/);
 });
 
+test("a cancelled expand keeps the open panel open", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.click("#t1");
+  await expect(page.locator("#p1")).toHaveClass(/expanded/);
+  await page.evaluate(() =>
+    document.querySelector("#p2")!.addEventListener("sp-beforeexpand", (e) => e.preventDefault()),
+  );
+  await page.click("#t2");
+  await expect(page.locator("#p2")).not.toHaveClass(/expand/);
+  await expect(page.locator("#p1")).toHaveClass("accordion-panel expanded");
+  await expect(page.locator("#t1")).toHaveAttribute("aria-expanded", "true");
+});
+
 test("only coordinates panels in its own accordion", async ({ page }) => {
   await mount(page, NESTED);
   await page.click("#t1");

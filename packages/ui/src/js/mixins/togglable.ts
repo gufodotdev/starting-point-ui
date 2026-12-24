@@ -51,6 +51,7 @@ export const Togglable: Mixin = {
 
       this._opened = true;
       if (trigger) this.trigger = trigger;
+      this._markExpanded?.();
       this._mount();
       layers.delete(this);
       layers.add(this);

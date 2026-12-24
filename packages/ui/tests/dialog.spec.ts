@@ -270,6 +270,7 @@ test("sp-beforeshow is cancelable", async ({ page }) => {
   });
   await page.click("#trigger");
   await expect(dialog(page)).not.toHaveClass(/shown/);
+  await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", "false");
 });
 
 test("sp.dialog(el) returns the instance with the public API", async ({ page }) => {

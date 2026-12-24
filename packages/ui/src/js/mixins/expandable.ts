@@ -30,6 +30,7 @@ export const Expandable: Mixin = {
       if (!this.emit("beforeexpand")) return;
 
       if (trigger) this.trigger = trigger;
+      this._markExpanded?.();
       this._mount();
       this.el.classList.remove("collapsing");
 
