@@ -72,7 +72,7 @@ export const Combobox = define({
     this._observer = new MutationObserver(() => {
       this._wireItems();
       this._revealAdded();
-      this._syncRequired();
+      this._adoptAdded();
     });
     this._observer.observe(list ?? this.el, { childList: true, subtree: true });
 
@@ -217,6 +217,19 @@ export const Combobox = define({
         const group = item.closest<HTMLElement>(".combobox-group");
         if (group) group.hidden = false;
       }
+    },
+
+    // Options that load later bring their selection with them. A search that
+    // swaps the options must not drop the chips of the ones it leaves out.
+    _adoptAdded(this: SpInstance): void {
+      const checked = (this._checkedItems() as HTMLElement[]).map(itemLabel);
+      const chips = [...(this._chips?.querySelectorAll(".combobox-chip[data-sp-clone]") ?? [])];
+      if (!checked.length || !chips.every((chip) => checked.includes(chip.textContent))) {
+        this._syncRequired();
+        return;
+      }
+      this._sync();
+      if (this._anchorInput && !this._chips && !this._isMounted()) this._anchorInput.value = this._selectedLabel();
     },
 
     filter(this: SpInstance, query: string): void {

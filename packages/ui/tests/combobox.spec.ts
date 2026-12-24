@@ -308,6 +308,35 @@ test.describe("input-anchored", () => {
     await expect(page.locator("#g2")).toBeHidden();
   });
 
+  test("a selected option that loads later fills the field", async ({ page }) => {
+    await mount(page, PRESELECTED);
+    const list = await page.evaluate(() => {
+      const el = document.querySelector("#cb .combobox-list")!;
+      const html = el.innerHTML;
+      el.innerHTML = "";
+      return html;
+    });
+    await expect(page.locator("#fw")).toHaveValue("Astro");
+    await page.fill("#fw", "");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#fw")).toHaveValue("");
+    await page.evaluate((html) => (document.querySelector("#cb .combobox-list")!.innerHTML = html), list);
+    await expect(page.locator("#fw")).toHaveValue("Astro");
+    await expect(page.locator("#clear")).toBeVisible();
+  });
+
+  test("a selected option that loads while the user types waits for the list to close", async ({ page }) => {
+    await mount(page, INPUT_ANCHORED);
+    await page.fill("#fw", "as");
+    await page.evaluate((hide) => {
+      document.querySelector("#cb .combobox-list")!.innerHTML =
+        `<div id="s1" class="combobox-item"><input type="radio" ${hide} name="fw" value="astro" checked /> Astro</div>`;
+    }, HIDE);
+    await expect(page.locator("#s1")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#fw")).toHaveValue("as");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#fw")).toHaveValue("Astro");
+  });
 });
 
 test.describe("chips multi-select", () => {
@@ -437,6 +466,28 @@ test.describe("framework rendering", () => {
     await page.click("#chin");
     await page.click("#i2");
     await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(2);
+  });
+
+  const option = (value: string, attrs = "") =>
+    `<div class="combobox-item"><input type="checkbox" ${HIDE} name="fws" value="${value}" ${attrs} /> ${value}</div>`;
+
+  test("selected options that load later show as chips", async ({ page }) => {
+    await mount(page, CHIPS.replace(/<div class="combobox-list">[^]*?<\/div>\s*<\/div>\s*<\/div>/, '<div class="combobox-list"></div></div>'));
+    await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(0);
+    await page.evaluate(
+      (html) => (document.querySelector("#cb .combobox-list")!.innerHTML = html),
+      option("Next.js", "checked") + option("Astro") + option("Nuxt.js", "checked"),
+    );
+    await expect(page.locator("#chips .combobox-chip:visible")).toHaveText(["Next.js", "Nuxt.js"]);
+  });
+
+  test("a server search that leaves out a selected option keeps its chip", async ({ page }) => {
+    await mount(page, CHIPS);
+    await page.click("#chin");
+    await page.click("#i2");
+    await page.evaluate((html) => (document.querySelector("#cb .combobox-list")!.innerHTML = html), option("Astro", "checked") + option("Angular"));
+    await expect(page.locator("#cb .combobox-item").last()).toHaveRole("option");
+    await expect(page.locator("#chips .combobox-chip:visible")).toHaveText(["Next.js", "Astro"]);
   });
 
   test("options a server search swaps in are wired and pickable", async ({ page }) => {
