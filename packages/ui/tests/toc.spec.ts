@@ -243,6 +243,15 @@ test("follows sections inside a scrolling container", async ({ page }) => {
   await expect(page.locator("#link-b")).toHaveClass(/active/);
 });
 
+test("scrolls itself to the current link", async ({ page }) => {
+  await mount(page, `${TOC.replace("right: 0", "right: 0; height: 60px; overflow-y: auto")}${SECTIONS}`);
+  await scrollTo(page, 99999);
+  await expect(page.locator("#link-d")).toHaveClass(/active/);
+  await expect(page.locator("#link-d")).toBeInViewport({ ratio: 1 });
+  await scrollTo(page, 0);
+  await expect(page.locator("#link-a")).toBeInViewport({ ratio: 1 });
+});
+
 test("doesn't scroll the container it shares with the sections", async ({ page }) => {
   await mount(
     page,

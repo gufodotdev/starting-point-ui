@@ -182,7 +182,7 @@ export const Toc = define({
     // Keeps the current link in view when the table of contents scrolls on
     // its own, without moving what the reader is scrolling.
     _reveal(this: SpInstance, link: HTMLAnchorElement): void {
-      const box = scrollParent(this.el);
+      const box = scrollParent(link);
       if (box.contains(hashTarget(link.hash))) return;
       const linkRect = link.getBoundingClientRect();
       const boxRect = box.getBoundingClientRect();
