@@ -410,6 +410,75 @@ test("carousel-pagination children page and carry active", async ({ page }) => {
   await expect(page.locator("#dots > *").nth(2)).toHaveClass(/active/);
 });
 
+const DOTS = `<div class="carousel-pagination" id="dots"><button class="active"></button><button></button><button></button></div>`;
+
+const addSlide = (page: Page, where: "end" | "start" = "end") =>
+  page.evaluate((at) => {
+    const item = document.querySelector("#s1")!.cloneNode() as HTMLElement;
+    item.id = "added";
+    item.textContent = "added";
+    if (at === "end") document.querySelector("#s3")!.after(item);
+    else document.querySelector("#s1")!.before(item);
+    document.querySelector("#dots")?.append(document.createElement("button"));
+  }, where);
+
+test("a slide and its dot added later work like the others", async ({ page }) => {
+  await mount(page, BASIC.replace('<button class="carousel-previous"', `${DOTS}<button class="carousel-previous"`));
+  await page.click("#dots > *:nth-child(3)");
+  await expect(page.locator("#next")).toBeDisabled();
+  await addSlide(page);
+  await expect(page.locator("#next")).toBeEnabled();
+  await expect(page.locator("#added")).toHaveAttribute("aria-roledescription", "slide");
+  await page.click("#dots > *:nth-child(4)");
+  await expect.poll(() => scrollLeft(page)).toBe(600);
+  await expect(page.locator("#dots > *").nth(3)).toHaveClass("active");
+  await expect(page.locator("#next")).toBeDisabled();
+});
+
+test("controls rendered later work", async ({ page }) => {
+  await mount(page, BASIC.replace(/<button[^]*<\/button>/, ""));
+  await page.evaluate((dots) => {
+    document
+      .querySelector("#c")!
+      .insertAdjacentHTML("beforeend", `<button class="carousel-previous" id="prev">P</button><button class="carousel-next" id="next">N</button>${dots}`);
+  }, DOTS);
+  await expect(page.locator("#prev")).toBeDisabled();
+  await page.click("#next");
+  await expect.poll(() => scrollLeft(page)).toBe(200);
+  await expect(page.locator("#dots > *").nth(1)).toHaveClass("active");
+  await page.click("#dots > *:nth-child(3)");
+  await expect.poll(() => scrollLeft(page)).toBe(400);
+});
+
+test("a loop wraps to a slide added later and forgets a removed one", async ({ page }) => {
+  await mount(page, BASIC.replace('class="carousel"', 'class="carousel" data-sp-loop'));
+  await page.click("#next");
+  await expect.poll(() => scrollLeft(page)).toBe(400);
+  await addSlide(page, "start");
+  await expect.poll(() => scrollLeft(page)).toBe(600);
+  const copies = () =>
+    page.evaluate(() => [...document.querySelectorAll("[data-sp-clone]")].map((el) => el.textContent));
+  expect(await copies()).toEqual(["3", "added"]);
+  await page.evaluate(() => document.querySelector("#s3")!.remove());
+  await expect.poll(copies).toEqual(["2", "added"]);
+  await page.click("#next");
+  await expect.poll(() => scrollLeft(page)).toBe(200);
+  await page.evaluate(() => document.querySelectorAll(".carousel-item:not([data-sp-clone])").forEach((el) => el.remove()));
+  await expect(page.locator(".carousel-item")).toHaveCount(0);
+});
+
+test("a slide added to a fade carousel stays inert until it shows", async ({ page }) => {
+  await mount(page, FADE);
+  await page.click("#next");
+  await addSlide(page);
+  await expect(page.locator("#added")).toHaveAttribute("inert");
+  await expect(page.locator("#s2")).toHaveClass(/active/);
+  await page.click("#next");
+  await page.click("#next");
+  await expect(page.locator("#added")).toHaveClass(/active/);
+  await expect(page.locator("#next")).toBeDisabled();
+});
+
 test("a hidden carousel keeps its authored state until it can lay out", async ({ page }) => {
   const hidden = `<div id="wrap" style="display:none">${BASIC.replace('id="prev"', 'id="prev" disabled')}</div>`;
   await mount(page, hidden);

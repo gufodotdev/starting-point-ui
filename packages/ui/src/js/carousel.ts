@@ -32,7 +32,7 @@ export const Carousel = define({
     if (!content) return;
     this._content = content;
     // A copy of a looping carousel, like a page cache snapshot, still holds its clones.
-    for (const el of content.querySelectorAll(":scope > [data-sp-clone]")) el.remove();
+    this._removeClones();
     this._index = 0;
     this._pendingIndex = 0;
     this._fade = this.el.classList.contains("carousel-fade");
@@ -43,31 +43,28 @@ export const Carousel = define({
     if (!this.el.hasAttribute("aria-roledescription")) {
       this.el.setAttribute("aria-roledescription", "carousel");
     }
-    const items: HTMLElement[] = this._items();
-    items.forEach((item) => {
-      if (!item.hasAttribute("role")) item.setAttribute("role", "group");
-      if (!item.hasAttribute("aria-roledescription")) {
-        item.setAttribute("aria-roledescription", "slide");
+    this._labelSlides();
+
+    this._wired = new WeakSet<Element>();
+    this._wireControls();
+
+    this._observer = new MutationObserver((records) => {
+      const slides = records.some((record) =>
+        [...record.addedNodes, ...record.removedNodes].some(
+          (node) => node instanceof Element && node.matches(ITEM),
+        ),
+      );
+      if (!slides && records.every((record) => content.contains(record.target))) return;
+      if (slides) {
+        this._labelSlides();
+        this._staleClones = this.config.loop;
+        if (!this.count()) this._removeClones();
       }
+      this._wireControls();
+      if (this._fade) this._show(this._activeIndex());
+      else this._sync();
     });
-
-    const previous: HTMLElement[] = this._controls(".carousel-previous");
-    previous.forEach((button) => {
-      this.on(button, "click", () => this.prev());
-    });
-    const next: HTMLElement[] = this._controls(".carousel-next");
-    next.forEach((button) => {
-      this.on(button, "click", () => this.next());
-    });
-
-    // Children of every carousel-pagination container page to their slide by
-    // position; _update keeps the current one marked with the active class.
-    const pagination: HTMLElement[] = this._controls(".carousel-pagination");
-    pagination.forEach((dots) => {
-      [...dots.children].forEach((dot, i) => {
-        this.on(dot as HTMLElement, "click", () => this.to(i));
-      });
-    });
+    this._observer.observe(this.el, { childList: true, subtree: true });
 
     this.on(this.el, "keydown", (e) => {
       // A field or a component inside a slide keeps its own arrow keys.
@@ -83,11 +80,7 @@ export const Carousel = define({
     });
 
     if (this._fade) {
-      const items: HTMLElement[] = this._items();
-      this._index = Math.max(
-        0,
-        items.findIndex((item) => item.classList.contains("active")),
-      );
+      this._index = this._activeIndex();
       this._show(this._index as number);
       this._autoplaySetup();
       return;
@@ -121,20 +114,49 @@ export const Carousel = define({
   },
 
   destroy(this: SpInstance) {
+    (this._observer as MutationObserver | undefined)?.disconnect();
     (this._resizeObserver as ResizeObserver | undefined)?.disconnect();
     cancelAnimationFrame(this._resizeFrame as number);
     clearInterval(this._autoplayTimer as number);
     cancelAnimationFrame(this._glideFrame as number);
     this._glideActive = false;
-    (this._content as HTMLElement | undefined)
-      ?.querySelectorAll("[data-sp-clone]")
-      .forEach((el) => el.remove());
+    this._removeClones();
   },
 
   methods: {
     _items(this: SpInstance): HTMLElement[] {
       const content = this._content as HTMLElement | undefined;
       return content ? [...content.querySelectorAll<HTMLElement>(ITEM)] : [];
+    },
+
+    _labelSlides(this: SpInstance): void {
+      for (const item of this._items() as HTMLElement[]) {
+        if (!item.hasAttribute("role")) item.setAttribute("role", "group");
+        if (!item.hasAttribute("aria-roledescription")) {
+          item.setAttribute("aria-roledescription", "slide");
+        }
+      }
+    },
+
+    // Children of every carousel-pagination container page to their slide by
+    // position; _update keeps the current one marked with the active class.
+    _wireControls(this: SpInstance): void {
+      const wire = (el: Element, action: () => void) => {
+        if (this._wired.has(el)) return;
+        this._wired.add(el);
+        this.on(el, "click", action);
+      };
+      for (const button of this._controls(".carousel-previous")) wire(button, () => this.prev());
+      for (const button of this._controls(".carousel-next")) wire(button, () => this.next());
+      for (const dots of this._controls(".carousel-pagination")) {
+        for (const dot of dots.children) wire(dot, () => this.to([...dots.children].indexOf(dot)));
+      }
+    },
+
+    _activeIndex(this: SpInstance): number {
+      const items = this._items() as HTMLElement[];
+      const active = items.findIndex((item) => item.classList.contains("active"));
+      return active >= 0 ? active : Math.max(0, Math.min(this._index as number, items.length - 1));
     },
 
     // Controls anywhere under the root, except those belonging to a carousel
@@ -212,6 +234,28 @@ export const Carousel = define({
       }
       this._jump(
         this._rectStart(items[0].getBoundingClientRect()) -
+          this._rectStart(content.getBoundingClientRect()),
+      );
+    },
+
+    _removeClones(this: SpInstance): void {
+      const content = this._content as HTMLElement | undefined;
+      for (const el of content?.querySelectorAll(":scope > [data-sp-clone]") ?? []) el.remove();
+    },
+
+    // The copies of the edges go stale when slides are added or removed. The
+    // slide in view stays in view.
+    _recloneEdges(this: SpInstance): void {
+      const content = this._content as HTMLElement;
+      const items = this._items() as HTMLElement[];
+      this._staleClones = false;
+      this._removeClones();
+      this._cloneEdges();
+      const slide = items.includes(this._slide)
+        ? (this._slide as HTMLElement)
+        : items[Math.min(this._index as number, items.length - 1)];
+      this._jump(
+        this._rectStart(slide.getBoundingClientRect()) -
           this._rectStart(content.getBoundingClientRect()),
       );
     },
@@ -509,6 +553,7 @@ export const Carousel = define({
       const size = this._vertical ? content.clientHeight : content.clientWidth;
       const total = this._vertical ? content.scrollHeight : content.scrollWidth;
       if (!total) return;
+      if (this._staleClones && content.style.scrollSnapType !== "none") this._recloneEdges();
 
       const contentStart = this._rectStart(content.getBoundingClientRect());
 
@@ -546,6 +591,7 @@ export const Carousel = define({
         }
       });
 
+      this._slide = items[index];
       const position = Math.abs(this._scrollPos());
       this._update(
         index,
