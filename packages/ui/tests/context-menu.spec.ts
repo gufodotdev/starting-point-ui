@@ -239,3 +239,32 @@ test("sp.contextMenu(el) returns the instance with the public API", async ({ pag
   await page.evaluate(() => window.sp.contextMenu(document.querySelector<HTMLElement>("#menu")!)!.show());
   await expect(menu(page)).toHaveClass(/shown/);
 });
+
+test("leaving the menu clears the hovered item but keeps the keyboard in the menu", async ({ page }) => {
+  await mount(page, BASIC);
+  await area(page).click({ button: "right" });
+  await expect(menu(page)).toHaveClass(/shown/);
+  await page.hover("#i3");
+  expect(await activeId(page)).toBe("i3");
+  await page.hover("#outside");
+  expect(await activeId(page)).toBe("menu");
+  await page.keyboard.press("ArrowDown");
+  expect(await activeId(page)).toBe("i1");
+});
+
+test("only one item is highlighted, also with the pointer resting on another", async ({ page }) => {
+  await page.goto("/styled.html");
+  const lit = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("#menu button")]
+        .filter((item) => getComputedStyle(item).backgroundColor !== "rgba(0, 0, 0, 0)")
+        .map((item) => item.id),
+    );
+  await mount(page, BASIC.replaceAll("margin:0;inset:auto", ""));
+  await area(page).click({ button: "right" });
+  await expect(menu(page)).toHaveClass(/shown/);
+  await page.hover("#i3");
+  await expect.poll(lit).toEqual(["i3"]);
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(lit).toEqual(["i1"]);
+});

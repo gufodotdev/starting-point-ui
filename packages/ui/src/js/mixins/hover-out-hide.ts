@@ -2,7 +2,7 @@
 // crossing the gap between them doesn't hide it. Wired only when mode:hover.
 
 import type { Mixin, SpInstance } from "../define";
-import { anchoredPanels, resolveTrigger } from "../utils";
+import { anchoredPanels, isHoverFocus, resolveTrigger } from "../utils";
 
 export const HoverOutHide: Mixin = {
   props: {
@@ -40,6 +40,10 @@ export const HoverOutHide: Mixin = {
     // the bridge: entering the panel cancels a pending hide; leaving schedules it
     this.on(this.el, "pointerenter", () => clearTimeout(this._hoverT as ReturnType<typeof setTimeout>));
     this.on(this.el, "pointerleave", leave);
+    // A panel opened with the keyboard never had the pointer in it.
+    this.on(this.el, "focusout", () => {
+      if (isHoverFocus()) scheduleHide();
+    });
     // Restarted while open: a new trigger may no longer be under the pointer.
     if (this._restarting && this._isMounted()) scheduleHide();
   },

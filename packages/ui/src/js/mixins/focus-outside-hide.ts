@@ -2,12 +2,12 @@
 // ClickOutsideHide). Shift+Tab back onto the trigger keeps it open.
 
 import type { Mixin, SpInstance } from "../define";
-import { anchoredPanels } from "../utils";
+import { anchoredPanels, isHoverFocus } from "../utils";
 
 export const FocusOutsideHide: Mixin = {
   init(this: SpInstance) {
     this.on(document, "focusin", (e) => {
-      if (!this._isMounted()) return;
+      if (!this._isMounted() || isHoverFocus()) return;
       // A panel in the page flow, like one folded into a navbar drawer, is not
       // an overlay.
       if (this._isInFlow?.()) return;

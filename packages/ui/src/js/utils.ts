@@ -106,6 +106,20 @@ export function isReturningFocus(): boolean {
   return returningFocus;
 }
 
+let hoveringFocus = false;
+
+// Focus that follows the pointer. It opens and closes nothing by itself, since
+// hovering has its own delays for that.
+export function hoverFocus(el: HTMLElement): void {
+  hoveringFocus = true;
+  returnFocus(el, { preventScroll: true });
+  hoveringFocus = false;
+}
+
+export function isHoverFocus(): boolean {
+  return hoveringFocus;
+}
+
 // Safari doesn't focus a clicked button. Focus goes to what is around it, or
 // stays in a text field on iOS, which keeps its keyboard.
 export function focusClicked(el: HTMLElement, e: Event): void {

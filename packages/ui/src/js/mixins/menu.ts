@@ -5,7 +5,21 @@
 
 import type { ComponentFactory, Mixin, SpInstance } from "../define";
 import { getInstance } from "../observer";
-import { anchoredPanels, ensureId, isDisabled, resolveTrigger } from "../utils";
+import { anchoredPanels, ensureId, hoverFocus, isDisabled, resolveTrigger } from "../utils";
+
+// Where the pointer last was, on any part of the page. Content scrolling under a
+// still pointer emits a pointermove as well, which must not move the highlight.
+const pointer = { x: -1, y: -1 };
+let tracking = false;
+
+function trackPointer(): void {
+  if (tracking) return;
+  tracking = true;
+  document.addEventListener("pointermove", (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+  });
+}
 
 export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
   return {
@@ -18,7 +32,11 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
         this.el.setAttribute("aria-labelledby", ensureId(trigger));
       }
       this._wireItems();
-      this._itemObserver = new MutationObserver(() => this._wireItems());
+      this._itemObserver = new MutationObserver(() => {
+        this._wireItems();
+        // The item under the pointer was replaced, taking the focus with it.
+        if (this._hovered && !this._hovered.isConnected && document.activeElement === document.body) this._releaseHover();
+      });
       this._itemObserver.observe(this.el, { childList: true, subtree: true });
       this.on(this.el, "change", () => this._syncChecked());
       // The Back button restores the inputs without an event.
@@ -57,9 +75,27 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
         item.click();
       });
 
+      // The pointer moves the same highlight as the keyboard.
+      trackPointer();
+      this.on(this.el, "pointermove", (e) => {
+        const { clientX, clientY, pointerType } = e as PointerEvent;
+        if (pointerType === "touch") return;
+        if (clientX === pointer.x && clientY === pointer.y) return;
+        const item = (e.target as HTMLElement).closest<HTMLElement>(this.config.item as string);
+        if (!item || isDisabled(item) || item === document.activeElement || !this._ownsFocus()) return;
+        this._hovered = item;
+        hoverFocus(item);
+      });
+      this.on(this.el, "pointerleave", () => {
+        if (!this._inUse && this._hovered && this._hovered === document.activeElement) this._releaseHover();
+      });
+
       // Closing this menu closes any submenus opened from it.
       this.on(this.el, "sp-hide", (e) => {
-        if (e.target === this.el) this._hideSubs();
+        if (e.target !== this.el) return;
+        this._inUse = false;
+        this._hovered = null;
+        this._hideSubs();
       });
 
       // Opening a submenu closes the one next to it, which stays open on its own
@@ -88,6 +124,8 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
           // Toggle through click() so the change event is native and reaches
           // every listener, including React's click-based onChange.
           if (e.target !== input) input.click();
+          // Keeps a hover submenu open once the pointer leaves it.
+          this._inUse = true;
           // Toggles are settings, not commands: the menu stays open so the
           // user can flip several or change their mind.
           return;
@@ -104,7 +142,8 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
     methods: {
       // A submenu opened by hover leaves Escape to the menu holding the focus.
       _defersEscape(this: SpInstance): boolean {
-        return !!this.trigger?.closest(`.${prefix}`) && !this.el.contains(document.activeElement);
+        const active = document.activeElement;
+        return !!this.trigger?.closest(`.${prefix}`) && (!this.el.contains(active) || (active === this._hovered && !this._inUse));
       },
 
       // Checkable items hold their state in a hidden native input (combobox-
@@ -134,6 +173,33 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
         });
       },
 
+      _parentMenu(this: SpInstance): SpInstance | null {
+        const panel = (this.trigger?.closest(`.${prefix}`) ?? null) as HTMLElement | null;
+        return panel ? getInstance(panel, self()) : null;
+      },
+
+      _rootMenu(this: SpInstance): SpInstance {
+        return this._parentMenu()?._rootMenu() ?? this;
+      },
+
+      // Whether focus is on the trigger, a menu or an item. Hovering takes it from
+      // nowhere else, so a form control in the menu or on the page keeps it.
+      _ownsFocus(this: SpInstance): boolean {
+        const active = document.activeElement as HTMLElement;
+        if (active.matches("input, textarea")) return false;
+        const root = this._rootMenu();
+        if (active === root.trigger) return true;
+        return anchoredPanels(root.el).some(
+          (panel) => panel === active || (panel.contains(active) && active.matches(this.config.item as string)),
+        );
+      },
+
+      _releaseHover(this: SpInstance): void {
+        this._hovered = null;
+        const root = this._rootMenu();
+        hoverFocus(root.config.mode === "context" ? root.el : (root.trigger ?? root.el));
+      },
+
       _hideSubs(this: SpInstance, except?: SpInstance): void {
         this.el
           .querySelectorAll<HTMLElement>('[aria-controls][aria-expanded="true"]')
@@ -141,7 +207,7 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
             const panel = document.getElementById(trig.getAttribute("aria-controls") as string);
             if (!panel?.classList.contains(prefix) || panel === except?.el) return;
             // Its focus return would otherwise count as focus leaving `except`.
-            if (anchoredPanels(panel).some((p) => p.contains(document.activeElement))) except?.trigger?.focus();
+            if (anchoredPanels(panel).some((p) => p.contains(document.activeElement))) (except?.trigger ?? trig).focus();
             getInstance(panel, self())?.hide();
           });
       },
@@ -171,13 +237,7 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
 
       // Choosing an item dismisses the whole menu chain, not just this panel.
       _hideParentMenus(this: SpInstance): void {
-        let panel = (this.trigger?.closest(`.${prefix}`) ?? null) as HTMLElement | null;
-        while (panel) {
-          const menu = getInstance(panel, self());
-          if (!menu) return;
-          menu.hide();
-          panel = (menu.trigger?.closest(`.${prefix}`) ?? null) as HTMLElement | null;
-        }
+        for (let menu = this._parentMenu(); menu; menu = menu._parentMenu()) menu.hide();
       },
     },
   };

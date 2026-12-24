@@ -18,7 +18,9 @@
 @utility context-menu-item {
   @layer l1.l2 {
     @apply relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none;
-    @apply hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground;
+    /* A resting pointer gives way to the item the keyboard moved to. */
+    @apply [&:not(.context-menu:has(.context-menu-item:is(:focus,[aria-expanded="true"]))_*)]:hover:bg-accent [&:not(.context-menu:has(.context-menu-item:is(:focus,[aria-expanded="true"]))_*)]:hover:text-accent-foreground;
+    @apply focus:bg-accent focus:text-accent-foreground;
     @apply aria-expanded:bg-accent aria-expanded:text-accent-foreground;
     @apply [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4;
 
@@ -70,8 +72,8 @@
 
 @utility context-menu-item-destructive {
   @layer l1 {
-    @apply text-destructive hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive;
-    @apply dark:hover:bg-destructive/20 dark:focus:bg-destructive/20;
+    @apply text-destructive [&:not(.context-menu:has(.context-menu-item:is(:focus,[aria-expanded="true"]))_*)]:hover:bg-destructive/10 hover:text-destructive focus:bg-destructive/10 focus:text-destructive;
+    @apply dark:[&:not(.context-menu:has(.context-menu-item:is(:focus,[aria-expanded="true"]))_*)]:hover:bg-destructive/20 dark:focus:bg-destructive/20;
   }
 }
 
@@ -90,7 +92,7 @@
 @utility context-menu-shortcut {
   @layer l1.l2 {
     @apply ms-auto text-xs tracking-widest text-muted-foreground;
-    @apply in-[.context-menu-item:hover]:text-accent-foreground in-[.context-menu-item:focus]:text-accent-foreground;
+    @apply in-[.context-menu-item:hover:not(.context-menu:has(.context-menu-item:is(:focus,[aria-expanded="true"]))_*)]:text-accent-foreground in-[.context-menu-item:focus]:text-accent-foreground;
   }
 }
 
