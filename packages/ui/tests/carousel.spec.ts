@@ -239,17 +239,44 @@ test("double-click selects slide text", async ({ page }) => {
   ).toBe("1");
 });
 
-test("a drag does not leave text selected", async ({ page }) => {
-  await mount(page, BASIC);
-  const box = (await page.locator(".carousel-content").boundingBox())!;
-  await page.mouse.move(box.x + 150, box.y + 20);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 30, box.y + 20, { steps: 8 });
-  await page.mouse.up();
-  expect(
-    await page.evaluate(() => window.getSelection()?.toString() ?? ""),
-  ).toBe("");
-});
+for (const [where, y] of [["inside", 5], ["out of", -30]] as const) {
+  test(`a drag ${where} the carousel does not select text`, async ({ page }) => {
+    // The slide follows the pointer, so only moving to another line crosses text.
+    await mount(page, `<p>Above</p>${BASIC.replaceAll('height:40px">', 'height:40px">Slide<br>')}`);
+    const box = (await page.locator(".carousel-content").boundingBox())!;
+    const selected = () => page.evaluate(() => window.getSelection()?.toString() ?? "");
+    await page.mouse.move(box.x + 150, box.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 130, box.y + 30, { steps: 4 });
+    await page.mouse.move(box.x + 20, box.y + y, { steps: 8 });
+    expect(await scrollLeft(page)).toBeGreaterThan(0);
+    expect(await selected()).toBe("");
+    await page.mouse.up();
+    expect(await selected()).toBe("");
+    await page.locator("p").dblclick({ position: { x: 10, y: 8 } });
+    expect(await selected()).toContain("Above");
+  });
+}
+
+for (const part of ["#c", ".carousel-content"]) {
+  test(`text can be selected again after ${part} is replaced mid-drag`, async ({ page }) => {
+    const errors: Error[] = [];
+    page.on("pageerror", (error) => errors.push(error));
+    await mount(page, BASIC);
+    const box = (await page.locator(".carousel-content").boundingBox())!;
+    await page.mouse.move(box.x + 150, box.y + 30);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 60, box.y + 30, { steps: 5 });
+    await expect(page.locator("body")).toHaveCSS("-webkit-user-select", "none");
+    await page.evaluate((selector) => {
+      const el = document.querySelector(selector)!;
+      el.replaceWith(el.cloneNode(true));
+    }, part);
+    await page.mouse.up();
+    await expect(page.locator("body")).not.toHaveCSS("-webkit-user-select", "none");
+    expect(errors).toEqual([]);
+  });
+}
 
 test("a jittered double-click keeps its selection and does not drag", async ({
   page,

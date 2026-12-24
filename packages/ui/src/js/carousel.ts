@@ -368,7 +368,8 @@ export const Carousel = define({
           // targeting the slide content.
           content.setPointerCapture(ev.pointerId);
           content.style.scrollSnapType = "none";
-          content.style.userSelect = "none";
+          // Safari only knows the prefixed name, which the others accept too.
+          document.body.style.webkitUserSelect = "none";
           selection?.removeAllRanges();
         }
         this._setScroll(startScroll - delta);
@@ -376,11 +377,14 @@ export const Carousel = define({
       const up = () => {
         content.removeEventListener("pointermove", move);
         content.removeEventListener("dragstart", block);
-        content.style.userSelect = "";
+        window.removeEventListener("pointerup", up, true);
+        window.removeEventListener("pointercancel", up, true);
         if (!moved) {
           content.style.scrollSnapType = "";
           return;
         }
+        document.body.style.webkitUserSelect = "";
+        if (!content.isConnected) return;
         const suppress = (ce: Event) => {
           ce.preventDefault();
           ce.stopPropagation();
@@ -433,8 +437,9 @@ export const Carousel = define({
         }
       };
       content.addEventListener("pointermove", move);
-      content.addEventListener("pointerup", up, { once: true });
-      content.addEventListener("pointercancel", up, { once: true });
+      // On the window, as content replaced during a drag gets no release.
+      window.addEventListener("pointerup", up, true);
+      window.addEventListener("pointercancel", up, true);
     },
 
     // Native smooth scrolling is quick and cannot be tuned, so programmatic
