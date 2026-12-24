@@ -42,6 +42,17 @@ test("toggles closed when the trigger is clicked again", async ({ page }) => {
   await expect(popover(page)).not.toHaveClass(/shown/);
 });
 
+test("the trigger still closes it after a framework rewrites its classes", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.click("#trigger");
+  await expect(popover(page)).toHaveClass(/shown/);
+  await popover(page).evaluate((el) => (el.className = "popover"));
+  await page.click("#trigger");
+  await expect(popover(page)).toBeHidden();
+  await page.click("#trigger");
+  await expect(popover(page)).toHaveClass(/shown/);
+});
+
 test("closes on Escape", async ({ page }) => {
   await mount(page, BASIC);
   await page.click("#trigger");

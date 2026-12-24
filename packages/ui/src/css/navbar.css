@@ -270,7 +270,7 @@
     @apply max-navbar:[&.show]:flex max-navbar:[&.show]:animate-in max-navbar:[&.show]:fade-in-0 max-navbar:[&.show]:slide-in-from-end-10 max-navbar:[&.show]:duration-200 max-navbar:[&.show]:[animation-fill-mode:forwards];
     @apply max-navbar:[&.hide]:flex max-navbar:[&.hide]:animate-out max-navbar:[&.hide]:fade-out-0 max-navbar:[&.hide]:slide-out-to-end-10 max-navbar:[&.hide]:duration-200 max-navbar:[&.hide]:[animation-fill-mode:forwards];
 
-    &.shown {
+    &:is(.shown, [data-sp-open]) {
       @apply max-navbar:flex;
     }
     &::backdrop {

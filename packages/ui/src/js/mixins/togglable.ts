@@ -8,7 +8,8 @@
 import type { Mixin, OpenOptions, SpInstance } from "../define";
 import { waitForAnimations } from "../utils";
 
-// Open overlays, last opened last.
+// Open overlays, last opened last. The state lives here because frameworks
+// rewrite the class attribute when they render, dropping the classes below.
 const layers = new Set<SpInstance>();
 
 // The overlay Escape should close. A native close leaves an entry behind until
@@ -20,9 +21,9 @@ export function topLayer(): SpInstance | undefined {
 export const Togglable: Mixin = {
   // Markup shipped with .shown: settle the lifecycle without the enter animation.
   ready(this: SpInstance) {
-    if (this._isShown() && !this._isMounted()) {
-      this.show({ animate: false });
-    }
+    if (!this.el.classList.contains("shown")) return;
+    if (this._isMounted()) layers.add(this);
+    else this.show({ animate: false });
   },
 
   destroy(this: SpInstance) {
@@ -31,14 +32,13 @@ export const Togglable: Mixin = {
 
   methods: {
     _isShown(this: SpInstance): boolean {
-      return this.el.classList.contains("shown");
+      return layers.has(this) && this._isMounted() && !this.el.classList.contains("show");
     },
 
     show(this: SpInstance, { animate = true, trigger = null }: OpenOptions = {}): void {
       // showPopover and showModal throw on an element that left the page.
       if (!this.el.isConnected) return;
-      if (this._isShown() && this._isMounted()) return;
-      if (this.el.classList.contains("show")) return;
+      if (layers.has(this) && this._isMounted()) return;
       if (!this.emit("beforeshow")) return;
 
       if (trigger) this.trigger = trigger;
@@ -63,7 +63,7 @@ export const Togglable: Mixin = {
     },
 
     hide(this: SpInstance): void {
-      if (!this._isShown() && !this.el.classList.contains("show")) return;
+      if (!layers.has(this)) return;
       if (!this.emit("beforehide")) return;
 
       layers.delete(this);

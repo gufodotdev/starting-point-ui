@@ -61,7 +61,7 @@
     @apply [&:where(&:not(.sidebar-left,.sidebar-right,.sidebar-start,.sidebar-end))]:sidebar-start;
 
     /* The open mobile drawer is a flex column too, so header/footer pin. */
-    &:is(.show, .shown, .hide) {
+    &:is(.shown, [data-sp-open]) {
       @apply flex;
     }
 

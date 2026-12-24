@@ -130,6 +130,24 @@ test("stays open when a file picker inside is cancelled", async ({ page }) => {
   await expect(dialog(page)).toHaveClass(/shown/);
 });
 
+test("closes markup that arrives open", async ({ page }) => {
+  await mount(page, BASIC.replace('class="dialog"', 'class="dialog shown" open'));
+  await page.click("#dismiss");
+  await waitClosed(page);
+  await expect(dialog(page)).toHaveClass("dialog");
+});
+
+test("closes and reopens after a framework rewrites its classes", async ({ page }) => {
+  await mount(page, BASIC);
+  for (let i = 0; i < 2; i++) {
+    await page.click("#trigger");
+    await expect(dialog(page)).toHaveClass(/shown/);
+    await dialog(page).evaluate((el) => (el.className = "dialog busy"));
+    await page.keyboard.press("Escape");
+    await waitClosed(page);
+  }
+});
+
 for (const [how, close] of [
   ["el.close()", (page: Page) => page.evaluate(() => document.querySelector("dialog")!.close())],
   ['a method="dialog" form', (page: Page) => page.click("#save")],
