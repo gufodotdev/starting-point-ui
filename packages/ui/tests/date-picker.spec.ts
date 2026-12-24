@@ -575,6 +575,26 @@ test("a form reset returns the picker to its authored state", async ({ page }) =
   await expect(value(page)).toHaveText("September 12, 2026");
 });
 
+test("a date the Back button restored shows in the label and calendar", async ({ page }) => {
+  await mount(page, PRESET);
+  await expect(value(page)).toHaveText("September 12, 2026");
+  await page.evaluate(() => {
+    document.querySelector<HTMLInputElement>("#date")!.value = "2026-10-03";
+    window.dispatchEvent(new Event("pageshow"));
+  });
+  await expect(value(page)).toHaveText("October 3, 2026");
+  await open(page);
+  await expect(day(page, "2026-10-03")).toHaveAttribute("aria-selected", "true");
+});
+
+test("a date restored before the picker starts replaces the server's label", async ({ page }) => {
+  await page.evaluate((html) => {
+    document.body.innerHTML = html;
+    document.querySelector<HTMLInputElement>("#date")!.value = "2026-10-03";
+  }, PRESET.replace('data-sp-placeholder="Pick a date"></span>', 'data-sp-placeholder="Pick a date">September 12, 2026</span>'));
+  await expect(value(page)).toHaveText("October 3, 2026");
+});
+
 // Frameworks own the authored inputs and remove or reorder them on their
 // original parent, so the picker must leave them where they were written.
 test.describe("framework rendering", () => {

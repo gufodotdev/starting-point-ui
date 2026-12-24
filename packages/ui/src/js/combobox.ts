@@ -176,6 +176,11 @@ export const Combobox = define({
 
     const form = anchorInput?.form ?? this.el.closest("form");
     if (form) this.on(form, "reset", () => setTimeout(settle));
+    // The Back button restores the options without an event.
+    this.on(window, "pageshow", () => {
+      if (this._isMounted()) this._sync();
+      else settle();
+    });
   },
 
   destroy(this: SpInstance) {

@@ -110,6 +110,12 @@ export function isDisabled(el: HTMLElement): boolean {
   );
 }
 
+// Whether the browser put back an earlier value, as on the Back button. It does
+// so without an event, before pageshow.
+export function isRestored(input: HTMLInputElement): boolean {
+  return input.value !== input.defaultValue;
+}
+
 export function findNextEnabled(
   items: HTMLElement[],
   startIndex: number,

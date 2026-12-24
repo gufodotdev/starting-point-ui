@@ -5,7 +5,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { isDisabled } from "./utils";
+import { isDisabled, isRestored } from "./utils";
 
 const DAY = 86_400_000;
 
@@ -158,21 +158,25 @@ export const Calendar = define({
       }
     });
 
-    // Value changes made by scripts (or a form reset) re-render from the inputs.
-    this.on(host, "change", (e) => {
-      if (this._writing || !(e.target as HTMLElement).matches?.("input")) return;
+    // Value changes made by scripts, a form reset or the Back button re-render
+    // from the inputs.
+    const refresh = () => {
       const iso = this._anchorDate();
       if (iso) this.goTo(iso.slice(0, 7));
       this._render();
+    };
+    this.on(host, "change", (e) => {
+      if (!this._writing && (e.target as HTMLElement).matches?.("input")) refresh();
+    });
+    this.on(window, "pageshow", (e) => {
+      if (!(e as PageTransitionEvent).persisted && this._inputs.some(isRestored)) refresh();
     });
     const form = first?.form;
     if (form) {
       this.on(form, "reset", () => {
         setTimeout(() => {
           if (this._mode === "multiple") this._setClones(this._authored as string[]);
-          const iso = this._anchorDate();
-          if (iso) this.goTo(iso.slice(0, 7));
-          this._render();
+          refresh();
         });
       });
     }

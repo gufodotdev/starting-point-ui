@@ -27,6 +27,15 @@ test("updates the fill on input", async ({ page }) => {
   expect(await val(page)).toBe("75%");
 });
 
+test("paints a value the Back button restored", async ({ page }) => {
+  await mount(page, `<input type="range" class="slider" min="0" max="100" value="50" />`);
+  await page.evaluate(() => {
+    document.querySelector<HTMLInputElement>(".slider")!.value = "75";
+    window.dispatchEvent(new Event("pageshow"));
+  });
+  expect(await val(page)).toBe("75%");
+});
+
 test("maps custom min/max ranges to percentages", async ({ page }) => {
   await mount(page, `<input type="range" class="slider" min="100" max="200" value="150" />`);
   expect(await val(page)).toBe("50%");

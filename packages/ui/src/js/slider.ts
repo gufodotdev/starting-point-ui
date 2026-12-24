@@ -13,6 +13,7 @@ export const Slider = define({
     this.on(this.el, "input", () => this.update());
     const form = (this.el as HTMLInputElement).form;
     if (form) this.on(form, "reset", () => setTimeout(() => this.update()));
+    this.on(window, "pageshow", () => this.update());
   },
 
   methods: {
@@ -55,6 +56,7 @@ export const SliderRange = define({
     }
     const form = this._inputs[0]?.form;
     if (form) this.on(form, "reset", () => setTimeout(() => this.update()));
+    this.on(window, "pageshow", () => this.update());
     this.on(document, "pointerup", () => this._release());
     this.on(document, "pointercancel", () => this._release());
   },

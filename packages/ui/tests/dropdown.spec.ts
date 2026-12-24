@@ -272,6 +272,15 @@ test.describe("checkable items", () => {
     await expect(page.locator("#r2")).toHaveAttribute("aria-checked", "false");
   });
 
+  test("mirrors inputs the Back button restored", async ({ page }) => {
+    await mount(page, CHECKABLE);
+    await page.evaluate(() => {
+      document.querySelector<HTMLInputElement>("#c2 input")!.checked = true;
+      window.dispatchEvent(new Event("pageshow"));
+    });
+    await expect(page.locator("#c2")).toHaveAttribute("aria-checked", "true");
+  });
+
   test("clicking a checkbox item toggles its input, fires change, and keeps the menu open", async ({ page }) => {
     await mount(page, CHECKABLE);
     await page.evaluate(() => {

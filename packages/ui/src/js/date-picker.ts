@@ -6,7 +6,7 @@
 import { define } from "./define";
 import type { SpInstance } from "./define";
 import { getInstance } from "./observer";
-import { ensureId } from "./utils";
+import { ensureId, isRestored } from "./utils";
 import { Calendar, parseIso } from "./calendar";
 import { Popover } from "./popover";
 
@@ -45,6 +45,9 @@ export const DatePicker = define({
     });
     const form = inputs[0].form;
     if (form) this.on(form, "reset", () => setTimeout(() => this._syncLabel()));
+    this.on(window, "pageshow", () => {
+      if (inputs.some(isRestored)) this._syncLabel();
+    });
     // A closed popover is display:none, so the browser can't focus a required
     // input inside it and silently blocks the submit. Open first, and let the
     // trigger carry the invalid state the hidden input can't show.
@@ -76,8 +79,9 @@ export const DatePicker = define({
       else this._calendar.focus();
     });
 
-    // A label the server already rendered paints as is; JS only fills a blank one.
-    if (!this._label?.textContent?.trim()) this._syncLabel();
+    // A label the server already rendered paints as is, unless it is blank or
+    // the browser restored another date.
+    if (!this._label?.textContent?.trim() || inputs.some(isRestored)) this._syncLabel();
   },
 
   methods: {

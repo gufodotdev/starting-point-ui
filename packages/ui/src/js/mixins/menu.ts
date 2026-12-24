@@ -21,6 +21,8 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
       this._itemObserver = new MutationObserver(() => this._wireItems());
       this._itemObserver.observe(this.el, { childList: true, subtree: true });
       this.on(this.el, "change", () => this._syncChecked());
+      // The Back button restores the inputs without an event.
+      this.on(window, "pageshow", () => this._syncChecked());
 
       // Enter/Space activate the focused item; one synthesized click covers both
       // link items (no native Space activation) and button items (no doubling).

@@ -264,6 +264,15 @@ test.describe("input-anchored", () => {
     await expect(page.locator("#clear")).toBeHidden();
   });
 
+  test("an option the Back button restored fills the field", async ({ page }) => {
+    await mount(page, PRESELECTED);
+    await page.evaluate(() => {
+      document.querySelector<HTMLInputElement>("#i3 input")!.checked = true;
+      window.dispatchEvent(new Event("pageshow"));
+    });
+    await expect(page.locator("#fw")).toHaveValue("Nuxt.js");
+  });
+
   test("typing highlights nothing unless auto highlight is on", async ({ page }) => {
     await mount(page, INPUT_ANCHORED);
     await page.fill("#fw", "as");
@@ -321,6 +330,16 @@ test.describe("chips multi-select", () => {
     await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(0);
     await expect(page.locator("#i1 input")).not.toBeChecked();
     expect(await changes(page)).toEqual(["next:false"]);
+  });
+
+  test("options the Back button restored show as chips, also with the list open", async ({ page }) => {
+    await mount(page, CHIPS);
+    await page.click("#chips");
+    await page.evaluate(() => {
+      document.querySelector<HTMLInputElement>("#i2 input")!.checked = true;
+      window.dispatchEvent(new Event("pageshow"));
+    });
+    await expect(page.locator("#chips .combobox-chip:visible")).toHaveText(["Next.js", "Astro"]);
   });
 
   test("a disabled field keeps its chips", async ({ page }) => {
