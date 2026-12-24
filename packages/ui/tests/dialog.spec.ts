@@ -170,6 +170,70 @@ for (const [how, close] of [
   });
 }
 
+test.describe("opened from a menu item", () => {
+  const MENU = `
+    <button id="menu-trigger">Actions</button>
+    <div id="menu" class="dropdown" data-sp-toggle="#menu-trigger">
+      <button id="more" class="dropdown-item">More</button>
+      <button id="trigger" class="dropdown-item">Delete</button>
+    </div>
+    <div id="sub" class="dropdown dropdown-sub" data-sp-toggle="#more" data-sp-mode="hover">
+      <button id="scripted" class="dropdown-item" onclick="sp.dialog(document.querySelector('dialog')).show()">Rename</button>
+    </div>
+    ${BASIC.replace('<button id="trigger" class="btn">Open</button>', "")}`;
+
+  test("returns focus to the menu's trigger", async ({ page }) => {
+    await mount(page, MENU);
+    await page.focus("#menu-trigger");
+    await page.keyboard.press("ArrowUp");
+    await page.keyboard.press("Enter");
+    await expect(dialog(page)).toHaveClass(/shown/);
+    await page.keyboard.press("Escape");
+    await waitClosed(page);
+    await expect(page.locator("#menu-trigger")).toBeFocused();
+  });
+
+  test("returns focus through a submenu, also without a trigger of its own", async ({ page }) => {
+    await mount(page, MENU);
+    await page.click("#menu-trigger");
+    await page.hover("#more");
+    await page.click("#scripted");
+    await expect(dialog(page)).toHaveClass(/shown/);
+    await page.click("#dismiss");
+    await waitClosed(page);
+    await expect(page.locator("#menu-trigger")).toBeFocused();
+  });
+});
+
+test("returns focus to a hover menu without opening it, also when the dialog is removed", async ({ page }) => {
+  await mount(page, `
+    <button id="menu-trigger">Actions</button>
+    <div id="menu" class="dropdown" data-sp-toggle="#menu-trigger" data-sp-mode="hover"><button id="trigger" class="dropdown-item">Delete</button></div>
+    ${BASIC.replace('<button id="trigger" class="btn">Open</button>', "")}`);
+  await page.evaluate(() => document.addEventListener("sp-hidden", (e) => (e.target as HTMLElement).matches("dialog") && (e.target as HTMLElement).remove()));
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toHaveClass(/shown/);
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page.locator("#menu-trigger")).toBeFocused();
+  await page.waitForTimeout(150);
+  await expect(page.locator("#menu")).toHaveClass("dropdown");
+});
+
+test("leaves focus alone when a listener moved it on close", async ({ page }) => {
+  await mount(page, `${BASIC}<button id="next">Next</button>`);
+  await page.evaluate(() =>
+    document.querySelector("dialog")!.addEventListener("sp-hidden", () => document.getElementById("next")!.focus()),
+  );
+  await page.click("#trigger");
+  await page.click("#dismiss");
+  await waitClosed(page);
+  await page.waitForTimeout(50);
+  await expect(page.locator("#next")).toBeFocused();
+});
+
 test("a refused close leaves the trigger expanded", async ({ page }) => {
   await mount(page, BASIC);
   await page.evaluate(() => document.addEventListener("sp-beforehide", (e) => e.preventDefault()));

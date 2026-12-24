@@ -2,7 +2,7 @@
 // mode:hover; pair with HoverOutHide.
 
 import type { Mixin, SpInstance } from "../define";
-import { resolveTrigger } from "../utils";
+import { isReturningFocus, resolveTrigger } from "../utils";
 
 export const HoverToShow: Mixin = {
   props: {
@@ -25,9 +25,7 @@ export const HoverToShow: Mixin = {
       if ((e as PointerEvent).pointerType !== "touch") show();
     });
     this.on(trigger, "focusin", (e) => {
-      // Not after a click, or when the closing panel returns focus.
-      if (!(e.target as Element).matches(":focus-visible")) return;
-      if (this.el.contains((e as FocusEvent).relatedTarget as Node | null)) return;
+      if (isReturningFocus() || !(e.target as Element).matches(":focus-visible")) return;
       // A menu-item trigger gets focus during plain arrow navigation; its
       // submenu opens with ArrowRight/Enter instead (APG menu pattern).
       if (trigger.matches('[role^="menuitem"]')) return;

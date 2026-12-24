@@ -90,6 +90,20 @@ export function resolveTrigger(instance: any): HTMLElement | null {
   return instance.trigger ?? null;
 }
 
+let returningFocus = false;
+
+// Puts focus back where it was before a panel opened. That must not open what
+// opens on focus.
+export function returnFocus(el: HTMLElement, options?: FocusOptions): void {
+  returningFocus = true;
+  el.focus(options);
+  returningFocus = false;
+}
+
+export function isReturningFocus(): boolean {
+  return returningFocus;
+}
+
 export function isDisabled(el: HTMLElement): boolean {
   return (
     el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true"

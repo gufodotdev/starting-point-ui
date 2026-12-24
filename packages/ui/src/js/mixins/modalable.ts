@@ -4,6 +4,7 @@
 
 import type { Mixin, SpInstance } from "../define";
 import { hostToasts } from "../toast";
+import { returnFocus } from "../utils";
 
 // Open modals, last opened last.
 const modals = new Set<HTMLElement>();
@@ -29,7 +30,9 @@ export const Modalable: Mixin = {
     // method="dialog", el.close(), or a browser that no longer lets the page
     // refuse Escape.
     this.on(this.el, "close", () => {
-      if (!this._isMounted()) this._settleHidden();
+      if (this._isMounted()) return;
+      this._settleHidden();
+      this._restoreFocus();
     });
 
     for (const type of ["sp-show", "sp-hide"]) {
@@ -60,11 +63,28 @@ export const Modalable: Mixin = {
       return (this.el as HTMLDialogElement).open;
     },
     _mount(this: SpInstance): void {
+      const focused = document.activeElement;
+      this._opener = focused === document.body ? this.trigger : focused;
       (this.el as HTMLDialogElement).showModal();
     },
     _unmount(this: SpInstance): void {
       const dialog = this.el as HTMLDialogElement;
       if (dialog.open) dialog.close();
+      this._restoreFocus();
+    },
+
+    // The browser returns focus to the opener, but a menu item is gone by now.
+    // The menu's own trigger takes it then, through any parent menus.
+    _restoreFocus(this: SpInstance): void {
+      // Chrome keeps the closed dialog's focus until the next frame.
+      const lost = () => document.activeElement === document.body || this.el.contains(document.activeElement);
+      let opener = this._opener as HTMLElement | null | undefined;
+      while (opener && lost()) {
+        returnFocus(opener, { preventScroll: true });
+        const id = opener.closest("[popover]")?.id;
+        opener = id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(id)}"]`) : null;
+      }
+      this._opener = null;
     },
   },
 };
