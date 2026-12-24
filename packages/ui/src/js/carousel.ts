@@ -6,8 +6,8 @@ import type { SpInstance } from "./define";
 
 const ITEM = ".carousel-item:not([data-sp-clone])";
 
-const NO_DRAG =
-  "input, textarea, select, [contenteditable], [data-sp-no-drag]";
+const FIELD = "input, textarea, select, [contenteditable]";
+const NO_DRAG = `${FIELD}, [data-sp-no-drag]`;
 
 const COMMIT_THRESHOLD = 8;
 
@@ -70,6 +70,8 @@ export const Carousel = define({
     });
 
     this.on(this.el, "keydown", (e) => {
+      // A field or a component inside a slide keeps its own arrow keys.
+      if (e.defaultPrevented || (e.target as HTMLElement).closest(FIELD)) return;
       const key = (e as KeyboardEvent).key;
       const prevKey = this._vertical ? "ArrowUp" : "ArrowLeft";
       const nextKey = this._vertical ? "ArrowDown" : "ArrowRight";

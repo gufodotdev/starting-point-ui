@@ -139,6 +139,17 @@ test("a click that was a drag does not activate slide content", async ({ page })
   expect(await page.evaluate(() => (window as never as { _clicked?: number })._clicked)).toBe(1);
 });
 
+test("arrow keys in a slide's field stay with the field", async ({ page }) => {
+  await mount(page, BASIC.replace(">1</div>", '><input id="field" value="abc" /></div>'));
+  await page.focus("#field");
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).selectionStart)).toBe(2);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForTimeout(150);
+  expect(await scrollLeft(page)).toBe(0);
+});
+
 test("vertical mode scrolls on ArrowDown and ArrowUp", async ({ page }) => {
   await mount(page, VERTICAL);
   const scrollTop = () =>
