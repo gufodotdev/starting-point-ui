@@ -106,6 +106,82 @@ test("shows the empty state when nothing matches", async ({ page }) => {
   await expect(page.locator(".command-empty")).not.toHaveClass(/visible/);
 });
 
+// Every text the screen reader region goes through.
+const region = (page: Page) => page.locator('[role="status"][data-sp-clone]');
+const trackRegion = (page: Page) =>
+  region(page).evaluate((el) => {
+    const texts: string[] = [];
+    new MutationObserver(() => texts.push(el.textContent!)).observe(el, { childList: true });
+    Object.assign(window, { texts });
+  });
+const announced = (page: Page) => page.evaluate(() => (window as any).texts);
+
+test("announces the empty message once, and only until something matches", async ({ page }) => {
+  await mount(page, BASIC);
+  await expect(region(page)).toHaveCount(0);
+  await input(page).focus();
+  await trackRegion(page);
+  await input(page).pressSequentially("zz");
+  await expect.poll(() => announced(page)).toEqual(["No results found."]);
+  await input(page).press("z");
+  await page.waitForTimeout(300);
+  await input(page).fill("cal");
+  await expect.poll(() => announced(page)).toEqual(["No results found.", ""]);
+  await input(page).blur();
+  await expect(region(page)).toHaveCount(0);
+});
+
+test("announces the empty message again after the field was left", async ({ page }) => {
+  await mount(page, BASIC);
+  for (let i = 0; i < 2; i++) {
+    await input(page).focus();
+    await expect(region(page)).toHaveText("");
+    await input(page).fill("zz");
+    await expect(region(page)).toHaveText("No results found.");
+    await expect(region(page)).not.toHaveAttribute("inert");
+    await input(page).fill("");
+    // As a sidebar drawer does to everything around it.
+    await region(page).evaluate((el) => el.setAttribute("inert", ""));
+    await input(page).blur();
+  }
+});
+
+test("announces a message that the app adds, changes and removes", async ({ page }) => {
+  await mount(page, UNFILTERED.replace(/<div class="command-empty">.*?<\/div>/, "").replace(/<button.*<\/button>/g, ""));
+  await input(page).focus();
+  await page.evaluate(() => {
+    document.querySelector(".command-list")!.innerHTML = '<div class="command-empty">Searching...</div>';
+  });
+  await expect(region(page)).toHaveText("Searching...");
+  await page.locator(".command-empty").evaluate((el) => (el.firstChild!.nodeValue = "Nothing here"));
+  await expect(region(page)).toHaveText("Nothing here");
+  await page.locator(".command-empty").evaluate((el) => el.remove());
+  await expect(region(page)).toHaveText("");
+});
+
+test("focusing the field leaves the spacing around it alone", async ({ page }) => {
+  await page.goto("/styled.html");
+  await mount(
+    page,
+    `<button id="open">Open</button><div id="popover" class="popover space-y-2 divide-y" data-sp-toggle="#open"><p>Title</p>${BASIC}</div>`,
+  );
+  await page.click("#open");
+  const popover = page.locator("#popover");
+  await expect(popover).toHaveClass(/shown/);
+  const height = () => popover.evaluate((el) => (el as HTMLElement).offsetHeight);
+  const before = await height();
+  await input(page).focus();
+  await expect(popover.locator(region(page))).toHaveCount(1);
+  expect(await height()).toBe(before);
+});
+
+test("announces from inside the dialog it is in", async ({ page }) => {
+  await mount(page, `<dialog id="dialog">${BASIC}</dialog>`);
+  await page.evaluate(() => (document.querySelector("#dialog") as HTMLDialogElement).showModal());
+  await input(page).fill("zz");
+  await expect(page.locator("#dialog").locator(region(page))).toHaveText("No results found.");
+});
+
 test("arrows move the highlight from the input and skip disabled items", async ({ page }) => {
   await mount(page, BASIC);
   await input(page).focus();

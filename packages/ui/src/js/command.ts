@@ -3,7 +3,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { ensureId, isComposing, isDisabled } from "./utils";
+import { announceEmpty, ensureId, isComposing, isDisabled } from "./utils";
 import { Navigable } from "./mixins/navigable";
 
 const ITEM = ".command-item";
@@ -91,10 +91,12 @@ export const Command = define({
 
     // Highlight the first item so Enter works before the user arrows down.
     this._sync();
+    announceEmpty(this, input, ".command-empty");
   },
 
   destroy(this: SpInstance) {
     (this._observer as MutationObserver | undefined)?.disconnect();
+    this._stopAnnouncing?.();
   },
 
   methods: {

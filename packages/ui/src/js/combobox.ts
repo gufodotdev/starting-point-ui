@@ -7,7 +7,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { ensureId, findNextEnabled, isComposing, isDisabled, resolveTrigger } from "./utils";
+import { announceEmpty, ensureId, findNextEnabled, isComposing, isDisabled, resolveTrigger } from "./utils";
 import { Togglable } from "./mixins/togglable";
 import { ClickOutsideHide } from "./mixins/click-outside-hide";
 import { FocusOutsideHide } from "./mixins/focus-outside-hide";
@@ -64,6 +64,7 @@ export const Combobox = define({
         if (e.target === this.el) anchorInput.setAttribute("aria-expanded", "false");
       });
     }
+    announceEmpty(this, anchorInput, ".combobox-empty");
 
     this._wireItems();
     this._observer = new MutationObserver(() => {
@@ -184,6 +185,7 @@ export const Combobox = define({
   destroy(this: SpInstance) {
     (this._observer as MutationObserver | undefined)?.disconnect();
     this._chipObserver?.disconnect();
+    this._stopAnnouncing?.();
     if (this._required) (this._anchorInput as HTMLInputElement).required = true;
     if (this._missing) (this._anchorInput as HTMLInputElement).setCustomValidity("");
     (this._chips as HTMLElement | null)?.querySelectorAll(".combobox-chip[data-sp-clone]").forEach((chip) => chip.remove());

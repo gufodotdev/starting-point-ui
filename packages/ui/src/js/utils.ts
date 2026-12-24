@@ -1,5 +1,7 @@
 // Starting Point UI Utilities — generic DOM helpers shared across components.
 
+import type { SpInstance } from "./define";
+
 const FOCUSABLE_SELECTOR = [
   "a[href]",
   "button:not([disabled])",
@@ -57,6 +59,44 @@ export function anchoredPanels(root: HTMLElement): HTMLElement[] {
     }
   }
   return panels;
+}
+
+// Reads out a list's empty message while its field has focus. Screen readers
+// skip text that appears along with its element, so a copy goes into a region
+// that is there first. Safari's needs the delay to notice.
+export function announceEmpty(self: SpInstance, field: HTMLElement | null, selector: string): void {
+  if (!field) return;
+  let region: HTMLElement | undefined;
+  let timer: ReturnType<typeof setTimeout>;
+  const update = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const empty = self._isMounted() ? self.el.querySelector(`${selector}.visible`) : null;
+      const text = empty?.textContent?.trim() ?? "";
+      if (region && region.textContent !== text) region.textContent = text;
+    }, 200);
+  };
+  const observer = new MutationObserver(update);
+  self._stopAnnouncing = () => {
+    clearTimeout(timer);
+    observer.disconnect();
+    region?.remove();
+  };
+  const start = () => {
+    self._stopAnnouncing();
+    region = document.createElement("div");
+    region.className = "sr-only";
+    region.setAttribute("role", "status");
+    region.setAttribute("data-sp-clone", "");
+    // An open dialog or drawer silences the page around it. First, as classes
+    // like space-y-2 leave the last child out.
+    (field.closest("dialog, [popover]") ?? document.body).prepend(region);
+    observer.observe(self.el, { attributeFilter: ["class"], characterData: true, childList: true, subtree: true });
+    update();
+  };
+  self.on(field, "focus", start);
+  self.on(field, "blur", self._stopAnnouncing);
+  if (field === document.activeElement) start();
 }
 
 // Point `attr` at the first element matching `selector` (by id), unless the

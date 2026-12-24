@@ -203,6 +203,29 @@ test.describe("input-anchored", () => {
     await expect(page.locator("#empty")).toHaveClass(/visible/);
   });
 
+  test("announces the empty message while the list is open", async ({ page }) => {
+    await mount(page, INPUT_ANCHORED);
+    const region = page.locator('[role="status"][data-sp-clone]');
+    await page.fill("#fw", "zzz");
+    await expect(region).toHaveText("No items found.");
+    await page.locator("#empty").evaluate((el) => (el.textContent = "Nothing here"));
+    await expect(region).toHaveText("Nothing here");
+    await page.keyboard.press("Escape");
+    await expect(region).toHaveText("");
+  });
+
+  test("announces a list that opens empty, until its options load", async ({ page }) => {
+    await mount(page, INPUT_ANCHORED);
+    const items = await page.evaluate(() =>
+      [...document.querySelectorAll(".combobox-item")].map((el) => (el.remove(), el.outerHTML)),
+    );
+    const region = page.locator('[role="status"][data-sp-clone]');
+    await page.click("#fw");
+    await expect(region).toHaveText("No items found.");
+    await page.evaluate((html) => document.querySelector(".combobox-list")!.insertAdjacentHTML("beforeend", html), items[0]);
+    await expect(region).toHaveText("");
+  });
+
   test("ArrowDown opens and highlights; Enter selects, fills the field, and closes", async ({ page }) => {
     await mount(page, INPUT_ANCHORED);
     await trackChanges(page);
