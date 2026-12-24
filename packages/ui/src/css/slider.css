@@ -66,6 +66,21 @@
     &[aria-invalid="true"]::-moz-range-thumb {
       border-color: var(--destructive);
     }
+
+    /* Contrast themes drop gradients, so the track is redrawn in their colors. */
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      --primary: Highlight;
+      --muted: Canvas;
+      --ring: Highlight;
+
+      &::-webkit-slider-runnable-track {
+        box-shadow: 0 0 0 1px CanvasText;
+      }
+      &::-moz-range-track {
+        box-shadow: 0 0 0 1px CanvasText;
+      }
+    }
   }
 }
 
@@ -139,6 +154,22 @@
     }
     & > .slider::-moz-range-thumb {
       pointer-events: auto;
+    }
+
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      --primary: Highlight;
+      --muted: Canvas;
+
+      &::before {
+        box-shadow: 0 0 0 1px CanvasText;
+      }
+      & > .slider::-webkit-slider-runnable-track {
+        box-shadow: none;
+      }
+      & > .slider::-moz-range-track {
+        box-shadow: none;
+      }
     }
   }
 }

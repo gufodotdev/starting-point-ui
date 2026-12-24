@@ -1,8 +1,11 @@
 // Bundles the JS for the test harness. Tests inject their own markup and assert
-// behavior (events, attributes, DOM state), so no CSS is needed.
+// behavior (events, attributes, DOM state) on a page without CSS. The few about
+// looks load styled.html, with the classes that forced-colors.spec.ts uses.
 
+import tailwindcss from "@tailwindcss/postcss";
 import * as esbuild from "esbuild";
 import { mkdir, writeFile } from "fs/promises";
+import postcss from "postcss";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
@@ -24,6 +27,17 @@ await esbuild.build({
 await writeFile(
   join(out, "index.html"),
   `<!doctype html><meta charset="utf-8"><script type="module" src="/index.js"></script>`,
+);
+
+const { css } = await postcss([tailwindcss()]).process(
+  `@import "tailwindcss" source(none);
+  @source "../forced-colors.spec.ts";
+  @import "../../src/css/index.css";`,
+  { from: join(out, "styled.css") },
+);
+await writeFile(
+  join(out, "styled.html"),
+  `<!doctype html><meta charset="utf-8"><style>${css}</style><script type="module" src="/index.js"></script>`,
 );
 
 console.log("test bundle built");

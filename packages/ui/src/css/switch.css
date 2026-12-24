@@ -24,6 +24,17 @@
     &:dir(rtl):checked::before {
       @apply translate-x-[calc(-100%+2px)];
     }
+
+    /* Contrast themes drop every background that isn't a system color. */
+    @apply forced-colors:checked:bg-[Highlight]! focus-visible:outline-hidden;
+
+    &::before {
+      @apply forced-colors:bg-[CanvasText]!;
+    }
+
+    &:checked::before {
+      @apply forced-colors:bg-[HighlightText]!;
+    }
   }
 }
 

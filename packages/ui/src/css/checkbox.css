@@ -7,6 +7,8 @@
     @apply disabled:cursor-not-allowed disabled:opacity-50;
     @apply aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 aria-invalid:checked:border-primary;
     @apply dark:bg-input/30 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40;
+    /* The browser draws a mark that fits the contrast theme. */
+    @apply forced-colors:appearance-auto focus-visible:outline-hidden;
 
     &:is(:checked, :indeterminate) {
       @apply bg-primary border-primary dark:bg-primary;

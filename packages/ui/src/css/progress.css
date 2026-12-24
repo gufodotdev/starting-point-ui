@@ -15,5 +15,13 @@
     &::-moz-progress-bar {
       @apply bg-primary;
     }
+
+    /* Contrast themes drop the backgrounds, so the bar is redrawn in their colors. */
+    @media (forced-colors: active) {
+      forced-color-adjust: none;
+      --primary: Highlight;
+      --muted: Canvas;
+      box-shadow: 0 0 0 1px CanvasText;
+    }
   }
 }
