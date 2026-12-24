@@ -172,6 +172,49 @@ test("an appended anchor pins to the top with the previous item peeking", async 
   expect(spacer).toEqual({ hidden: false, height: "56px" });
 });
 
+test("dragging the scrollbar releases a pinned turn", async ({ page }) => {
+  await mount(page, fixture({ attrs: "data-sp-auto-scroll" }));
+  await expect.poll(() => scrollTop(page)).toBe(200);
+  await append(page, "turn", true);
+  await expect.poll(() => scrollTop(page)).toBe(336);
+  const grow = (height: number) => page.evaluate((h) => (document.getElementById("turn")!.style.height = `${h}px`), height);
+  await grow(100);
+  await page.waitForTimeout(50);
+  expect(await scrollTop(page)).toBe(336);
+  await page.evaluate(() => (document.querySelector(".message-scroller-viewport")!.scrollTop = 40));
+  await page.waitForTimeout(50);
+  await grow(120);
+  await page.waitForTimeout(50);
+  expect(await scrollTop(page)).toBe(40);
+});
+
+test("a pinned turn stays pinned when older messages change height", async ({ page }) => {
+  await mount(page, fixture({ attrs: "data-sp-auto-scroll" }).replace("overflow-anchor:none", "padding-bottom:24px"));
+  await append(page, "turn", true);
+  const top = () => page.evaluate(() => document.getElementById("turn")!.getBoundingClientRect().top - document.querySelector("#c")!.getBoundingClientRect().top);
+  await expect.poll(top).toBe(64);
+  for (const [id, height] of [["m1", 40], ["turn", 100], ["m2", 120], ["turn", 110]]) {
+    await page.evaluate(([i, h]) => (document.getElementById(i as string)!.style.height = `${h}px`), [id, height]);
+    await page.waitForTimeout(50);
+    expect(await top()).toBe(64);
+  }
+});
+
+test("a pinned turn stays pinned when the layout above it reflows", async ({ page }) => {
+  await mount(page, fixture({ attrs: "data-sp-auto-scroll" }).replace("overflow-anchor:none", "padding-bottom:24px"));
+  await append(page, "turn", true);
+  const top = () => page.evaluate(() => document.getElementById("turn")!.getBoundingClientRect().top - document.querySelector("#c")!.getBoundingClientRect().top);
+  await expect.poll(top).toBe(64);
+  await page.evaluate(() => {
+    for (const id of ["m1", "m2", "m5"]) document.getElementById(id)!.style.height = "110px";
+    document.querySelector(".message-scroller-viewport")!.scrollTop += 2;
+  });
+  await expect.poll(top).toBe(64);
+  await page.evaluate(() => (document.getElementById("turn")!.style.height = "100px"));
+  await page.waitForTimeout(50);
+  expect(await top()).toBe(64);
+});
+
 test("scrollToMessage jumps to the item", async ({ page }) => {
   await mount(page, fixture());
   await page.evaluate(() =>

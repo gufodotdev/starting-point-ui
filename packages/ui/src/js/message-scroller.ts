@@ -72,6 +72,7 @@ export const MessageScroller = define({
     this._count = 0;
     this._firstItem = null;
     this._turn = null;
+    this._pin = { target: 0, offset: 0 };
     this._prependRestore = null;
     this._pendingMessage = null;
     this._positionApplied = false;
@@ -435,6 +436,7 @@ export const MessageScroller = define({
       this._mode = keepPreviousPeek ? "anchored" : "settling";
       this._turn = keepPreviousPeek ? element : null;
       this._scrollTo(target, options.behavior ?? "auto");
+      this._pin = this._measurePin();
       return true;
     },
 
@@ -621,7 +623,24 @@ export const MessageScroller = define({
       this._commit();
     },
 
+    // Where the pinned turn wants the viewport, and how far off it is.
+    _measurePin(this: SpInstance): { target: number; offset: number } {
+      const turn = this._turn as HTMLElement | null;
+      if (!turn) return { target: 0, offset: 0 };
+      const margin = (this.config.margin as number) + (this.config.peek as number);
+      const top = Math.max(0, this._alignTarget(turn, "start", margin));
+      const target = Math.min(top, this._maxScroll());
+      return { target, offset: (this._viewport as HTMLElement).scrollTop - target };
+    },
+
     _syncAfterScroll(this: SpInstance): void {
+      // A dragged scrollbar shows only as a scroll away from the pinned turn.
+      // When the turn itself moved, the layout changed and the resize pins it.
+      const last = this._pin as { target: number; offset: number };
+      const pin = (this._pin = this._measurePin());
+      const still = Math.abs(pin.target - last.target) <= 1;
+      const away = Math.abs(pin.offset) > Math.abs(last.offset) + 1;
+      if (this._mode === "anchored" && still && away) this._intent(pin.offset > 0);
       this._scheduleCommit();
       this._refreshPrependRestore();
     },
