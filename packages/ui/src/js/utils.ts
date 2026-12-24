@@ -110,6 +110,13 @@ export function isDisabled(el: HTMLElement): boolean {
   );
 }
 
+// Sets a value for an input event to report. React puts its own value property on
+// inputs and ignores events for a value that was written through it.
+export function setInputValue(input: HTMLInputElement, value: string): void {
+  const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+  set!.call(input, value);
+}
+
 // Whether the browser put back an earlier value, as on the Back button. It does
 // so without an event, before pageshow.
 export function isRestored(input: HTMLInputElement): boolean {

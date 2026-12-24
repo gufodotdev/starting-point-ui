@@ -5,7 +5,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { isDisabled, isRestored } from "./utils";
+import { isDisabled, isRestored, setInputValue } from "./utils";
 
 const DAY = 86_400_000;
 
@@ -247,7 +247,7 @@ export const Calendar = define({
           for (const [index, iso] of Object.entries(next)) {
             const input = inputs[Number(index)];
             if (!input || input.value === iso) continue;
-            input.value = iso;
+            setInputValue(input, iso);
             input.dispatchEvent(new Event("input", { bubbles: true }));
             input.dispatchEvent(new Event("change", { bubbles: true }));
           }

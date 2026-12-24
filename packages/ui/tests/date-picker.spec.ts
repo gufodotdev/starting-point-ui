@@ -103,6 +103,31 @@ test("picking a day writes an ISO value to the native input, fires change, and c
   expect(await formData(page, "date")).toEqual(["2026-09-12"]);
 });
 
+test("a value property a framework put on the input does not swallow a pick", async ({ page }) => {
+  await mount(page, SINGLE);
+  await page.evaluate(() => {
+    // How React tells an edit by the user from its own writes.
+    const input = document.querySelector<HTMLInputElement>("#date")!;
+    const native = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+    let tracked = input.value;
+    Object.defineProperty(input, "value", {
+      configurable: true,
+      get: () => native.get!.call(input),
+      set: (next) => {
+        tracked = next;
+        native.set!.call(input, next);
+      },
+    });
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+    input.addEventListener("input", () => {
+      if (input.value !== tracked) seen.push((tracked = input.value));
+    });
+  });
+  await open(page);
+  await day(page, "2026-09-12").click();
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(["2026-09-12"]);
+});
+
 test("a preset value renders selected and the trigger shows the formatted date", async ({ page }) => {
   await mount(page, PRESET);
   await expect(value(page)).toHaveText("September 12, 2026");
