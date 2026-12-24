@@ -2,7 +2,7 @@
 // aria-expanded / aria-controls. Needs Togglable or Expandable.
 
 import type { Mixin, SpInstance } from "../define";
-import { ensureId, resolveTrigger } from "../utils";
+import { ensureId, focusClicked, resolveTrigger } from "../utils";
 
 export const ClickToShow: Mixin = {
   props: { toggle: String },
@@ -26,6 +26,8 @@ export const ClickToShow: Mixin = {
       // The browser default is never wanted on a toggle trigger: an untyped
       // <button> in a form would submit it, a link would navigate.
       e.preventDefault();
+      // Safari would draw a ring on the trigger when a modal gives focus back.
+      if (!this._isModal?.()) focusClicked(trigger, e);
       // The pointer has already opened a hover panel, so toggling would close it.
       if (this._opensOnHover) this.show({ trigger });
       else this.toggle({ trigger });

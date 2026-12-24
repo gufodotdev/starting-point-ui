@@ -105,6 +105,23 @@ test("a dismiss button closes the popover, not the dialog around it", async ({ p
   await expect(page.locator("#trigger")).toBeFocused();
 });
 
+test("opening leaves focus in a text field that a tap kept focused, and alone for a click from code", async ({ page }) => {
+  await mount(page, `<input id="field" /><div id="around" tabindex="-1">${BASIC}</div>`);
+  const click = (detail: number) =>
+    page.locator("#trigger").evaluate((el, detail) => {
+      el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail }));
+    }, detail);
+  await page.focus("#field");
+  await click(1);
+  await expect(popover(page)).toHaveClass(/shown/);
+  await expect(page.locator("#field")).toBeFocused();
+  await page.focus("#around");
+  await expect(popover(page)).toHaveClass("popover");
+  await click(0);
+  await expect(popover(page)).toHaveClass(/shown/);
+  await expect(page.locator("#around")).toBeFocused();
+});
+
 test("stays below a trigger near the edge, and flips up only without room", async ({ page }) => {
   const at = (top: string) => `
     <button id="trigger" style="position: fixed; left: 8px; top: ${top}; width: 80px; height: 36px">Open</button>

@@ -58,6 +58,16 @@ test("closes from a dismiss button", async ({ page }) => {
   await expect(dialog(page)).toHaveJSProperty("open", false);
 });
 
+test("closing with the mouse gives focus back without a focus ring", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.click("#trigger");
+  await expect(dialog(page)).toHaveClass(/shown/);
+  await page.click("#dismiss");
+  await waitClosed(page);
+  await expect(page.locator("#trigger")).toBeFocused();
+  expect(await page.locator("#trigger").evaluate((el) => el.matches(":focus-visible"))).toBe(false);
+});
+
 test("closes from a dismiss button rendered after it opened", async ({ page }) => {
   await mount(page, BASIC.replace('<button id="dismiss" data-sp-dismiss>Close</button>', '<div id="body">Loading</div>'));
   await page.click("#trigger");

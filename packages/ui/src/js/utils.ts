@@ -106,6 +106,14 @@ export function isReturningFocus(): boolean {
   return returningFocus;
 }
 
+// Safari doesn't focus a clicked button. Focus goes to what is around it, or
+// stays in a text field on iOS, which keeps its keyboard.
+export function focusClicked(el: HTMLElement, e: Event): void {
+  const focused = document.activeElement;
+  if (!(e as MouseEvent).detail || el === focused || !focused?.contains(el)) return;
+  returnFocus(el, { preventScroll: true });
+}
+
 export function isDisabled(el: HTMLElement): boolean {
   return (
     el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true"
