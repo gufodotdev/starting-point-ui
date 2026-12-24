@@ -347,7 +347,8 @@ export const Calendar = define({
         for (let w = 0; w < weeks; w++) {
           const cells: string[] = [];
           if (this.config.weekNumbers) {
-            cells.push(`<td class="calendar-week-number">${isoWeek(addDays(start, w * 7))}</td>`);
+            // ISO numbers a week by its Thursday.
+            cells.push(`<td class="calendar-week-number">${isoWeek(addDays(start, w * 7 + ((11 - weekStart) % 7)))}</td>`);
           }
           for (let c = 0; c < 7; c++) {
             const d = addDays(start, w * 7 + c);

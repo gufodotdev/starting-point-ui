@@ -313,6 +313,14 @@ test.describe("display options", () => {
     await expect(page.locator(".calendar-week").first().locator(".calendar-day").first()).toHaveAttribute("data-date", "2026-08-31");
   });
 
+  test("weeks that start on Sunday or Saturday number by their Thursday", async ({ page }) => {
+    for (const start of ["0", "6"]) {
+      await mount(page, SINGLE.replace('data-sp-month="2026-09"', `data-sp-month="2026-09" data-sp-week-numbers data-sp-week-start="${start}"`));
+      await open(page);
+      await expect(page.locator(".calendar-week-number")).toHaveText(["36", "37", "38", "39", "40"]);
+    }
+  });
+
   test("a locale formats the caption, weekdays, and trigger label", async ({ page }) => {
     await mount(page, PRESET.replace('data-sp-month="2026-09"', 'data-sp-month="2026-09" data-sp-locale="sv-SE" data-sp-week-start="1"'));
     await expect(value(page)).toHaveText("12 september 2026");
