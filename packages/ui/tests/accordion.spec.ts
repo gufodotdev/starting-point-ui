@@ -96,6 +96,27 @@ test("only coordinates panels in its own accordion", async ({ page }) => {
   await expect(page.locator("#p2")).toHaveClass(/expanded/);
 });
 
+test("an item added later joins the accordion", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.click("#t1");
+  await expect(page.locator("#p1")).toHaveClass(/expanded/);
+  await page.evaluate(() =>
+    document.getElementById("acc")!.insertAdjacentHTML(
+      "beforeend",
+      `<h3><button id="t4" class="accordion-trigger">Four</button></h3>
+      <div id="p4" class="accordion-panel" data-sp-toggle="#t4"><div class="accordion-content">Fourth</div></div>`,
+    ),
+  );
+  await expect(page.locator("#p4")).toHaveAttribute("role", "region");
+  await expect(page.locator("#p4")).toHaveAttribute("aria-labelledby", "t4");
+  await page.click("#t4");
+  await expect(page.locator("#p4")).toHaveClass(/expanded/);
+  await expect(page.locator("#p1")).not.toHaveClass(/expanded/);
+  await page.click("#t2");
+  await expect(page.locator("#p2")).toHaveClass(/expanded/);
+  await expect(page.locator("#p4")).not.toHaveClass(/expanded/);
+});
+
 // WAI-ARIA Accordion pattern: https://www.w3.org/WAI/ARIA/apg/patterns/accordion/
 test.describe("WAI-ARIA compliance", () => {
   test("labels each panel as a region named by its trigger", async ({ page }) => {
