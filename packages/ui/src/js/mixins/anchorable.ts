@@ -87,7 +87,7 @@ export const Anchorable: Mixin = {
       const gap = (this.config.offset as number) + (arrowEl ? arrowEl.offsetWidth / 2 : 0);
       const middleware: Middleware[] = [
         offset({ mainAxis: gap, crossAxis: this.config.alignOffset as number }),
-        flip({ crossAxis: true, fallbackAxisSideDirection: "start" }),
+        flip({ crossAxis: "alignment", fallbackAxisSideDirection: "start" }),
         shift({ padding: 8 }),
         // Exposes the space left in the viewport so panels can cap their
         // height and scroll instead of getting clipped (radix parity).

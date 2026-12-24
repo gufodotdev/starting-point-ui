@@ -98,6 +98,19 @@ test("stays open when clicking inside the panel", async ({ page }) => {
   await expect(popover(page)).toHaveClass(/shown/);
 });
 
+test("stays below a trigger near the edge, and flips up only without room", async ({ page }) => {
+  const at = (top: string) => `
+    <button id="trigger" style="position: fixed; left: 8px; top: ${top}; width: 80px; height: 36px">Open</button>
+    <div id="pop" class="popover" data-sp-toggle="#trigger" style="margin: 0; inset: auto; width: 300px; height: 120px">Content</div>`;
+  await mount(page, at("8px"));
+  await page.click("#trigger");
+  await expect(popover(page)).toHaveAttribute("data-sp-side", "bottom");
+  await expect.poll(async () => (await popover(page).boundingBox())!.x).toBe(8);
+  await mount(page, at("calc(100vh - 44px)"));
+  await page.click("#trigger");
+  await expect(popover(page)).toHaveAttribute("data-sp-side", "top");
+});
+
 test("closes when focus moves outside", async ({ page }) => {
   await mount(page, BASIC);
   await page.click("#trigger");
