@@ -51,6 +51,8 @@ export const Sidebar = define({
 
     if (this.el.getAttribute("data-sp-collapse") === "icon") this._buildTooltips();
 
+    if (this.el.contains(this.trigger ?? null)) this.trigger?.setAttribute("data-sp-sidebar-trigger", "");
+
     this._current = announceCurrent(
       this.el,
       ".sidebar-menu-button, .sidebar-menu-sub-button",

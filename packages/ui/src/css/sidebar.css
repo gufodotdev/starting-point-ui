@@ -86,6 +86,19 @@
       @apply sidebar:in-[.sidebar-inset]:w-[calc(var(--sidebar-width-icon)+1rem)];
     }
 
+    /* Off screen, so out of the tab order too, except for panels inside it that
+       open on top of the page and a toggle that sticks out. The transition only
+       delays hiding, so expanding can focus something right away. */
+    &.collapsed[data-sp-collapse="offcanvas"] {
+      & > :is(.sidebar-header, .sidebar-content, .sidebar-footer) {
+        @apply sidebar:invisible sidebar:transition-[visibility] sidebar:[transition-duration:inherit];
+      }
+
+      & :is([popover], [data-sp-sidebar-trigger]) {
+        @apply visible;
+      }
+    }
+
     /* Inset: pad the rail so its content floats off the screen edge. */
     @apply sidebar:in-[.sidebar-inset]:p-2;
   }

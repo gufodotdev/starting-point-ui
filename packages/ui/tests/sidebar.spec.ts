@@ -351,6 +351,126 @@ test.describe("desktop column", () => {
     await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
   });
 
+  test.describe("collapsed offcanvas", () => {
+    const COLLAPSED = BASIC.replace('id="panel" class="sidebar"', 'id="panel" class="sidebar collapsed"');
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto("/styled.html");
+    });
+
+    test("its links leave the tab order until it expands", async ({ page, tab }) => {
+      await mount(page, `<button id="before">Before</button>${COLLAPSED}`);
+      const link = page.locator("#first-item");
+      const next = async () => {
+        await page.focus("#before");
+        await tab();
+      };
+      await expect(link).toHaveCSS("visibility", "hidden");
+      await next();
+      await expect(trigger(page)).toBeFocused();
+      await trigger(page).click();
+      await expect(panel(page)).toHaveClass("sidebar");
+      await next();
+      await expect(link).toBeFocused();
+      await trigger(page).click();
+      await expect(link).toHaveCSS("visibility", "hidden");
+      await next();
+      await expect(trigger(page)).toBeFocused();
+    });
+
+    test("its content stays visible while it slides out", async ({ page }) => {
+      await mount(page, BASIC.replace('class="sidebar"', 'class="sidebar sidebar:duration-500"'));
+      const visibility = await page.evaluate(() => {
+        const el = document.querySelector("#panel")!;
+        const content = el.querySelector(".sidebar-content")!;
+        window.sp.sidebar(el)?.collapse();
+        const now = getComputedStyle(content).visibility;
+        for (const animation of content.getAnimations()) animation.currentTime = 499;
+        return [now, getComputedStyle(content).visibility];
+      });
+      expect(visibility).toEqual(["visible", "visible"]);
+      await expect(page.locator(".sidebar-content")).toHaveCSS("visibility", "hidden");
+    });
+
+    test("a field inside it takes focus as it expands", async ({ page }) => {
+      await mount(page, COLLAPSED.replace('<div class="sidebar-menu">', '<input id="search" /><div class="sidebar-menu">'));
+      await expect(page.locator("#search")).toHaveCSS("visibility", "hidden");
+      await page.evaluate(() => {
+        window.sp.sidebar(document.querySelector("#panel")!)?.expand();
+        document.querySelector<HTMLElement>("#search")!.focus();
+      });
+      await expect(page.locator("#search")).toBeFocused();
+    });
+
+    test("an open section inside it leaves the tab order too", async ({ page, tab }) => {
+      await mount(
+        page,
+        `<button id="before">Before</button>${COLLAPSED.replace(
+          '<div class="sidebar-menu">',
+          '<div class="collapsible expanded"><a id="nested" href="#">Nested</a></div><div class="sidebar-menu">',
+        )}`,
+      );
+      await expect(page.locator("#nested")).toHaveCSS("visibility", "hidden");
+      await page.focus("#before");
+      await tab();
+      await expect(trigger(page)).toBeFocused();
+    });
+
+    test("a menu inside it still opens", async ({ page }) => {
+      await mount(
+        page,
+        COLLAPSED.replace(
+          '<div class="sidebar-menu">',
+          '<div class="dropdown" data-sp-toggle="#open"><div id="item" class="dropdown-item">Item</div></div><div class="sidebar-menu">',
+        ).replace("</main>", `<button id="open">Open</button></main>`),
+      );
+      await page.click("#open");
+      await expect(page.locator("#item")).toBeVisible();
+    });
+
+    test("a toggle in its header that sticks out still works", async ({ page }) => {
+      await mount(
+        page,
+        COLLAPSED.replace(/<button id="trigger".*<\/button>/, "").replace(
+          '<div class="sidebar-content">',
+          `<div class="sidebar-header"><button id="trigger" class="absolute top-0 left-full">Toggle</button></div><div class="sidebar-content">`,
+        ),
+      );
+      await expect(page.locator("#first-item")).toHaveCSS("visibility", "hidden");
+      await trigger(page).click();
+      await expect(panel(page)).toHaveClass("sidebar");
+    });
+
+    test("a toggle in its header opens it again from the keyboard", async ({ page }) => {
+      await mount(
+        page,
+        BASIC.replace(/<button id="trigger".*<\/button>/, "").replace(
+          '<div class="sidebar-content">',
+          `<div class="sidebar-header"><button id="trigger">Toggle</button></div><div class="sidebar-content">`,
+        ),
+      );
+      await page.focus("#trigger");
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#first-item")).toHaveCSS("visibility", "hidden");
+      await expect(trigger(page)).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(panel(page)).toHaveClass("sidebar");
+    });
+
+    test("a custom handle that sticks out still works", async ({ page }) => {
+      await mount(
+        page,
+        COLLAPSED.replace(
+          "</aside>",
+          `<button id="handle" class="absolute top-0 left-full" onclick="sp.sidebar(panel).toggle()">Handle</button></aside>`,
+        ),
+      );
+      await expect(page.locator("#first-item")).toHaveCSS("visibility", "hidden");
+      await page.click("#handle");
+      await expect(panel(page)).toHaveClass("sidebar");
+    });
+  });
+
   test("Escape does nothing on desktop", async ({ page }) => {
     await mount(page, BASIC);
     await page.keyboard.press("Escape");
