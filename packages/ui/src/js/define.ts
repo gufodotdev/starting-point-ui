@@ -11,7 +11,12 @@ export interface SpInstance {
   readonly name: string;
   config: Record<string, unknown>;
 
-  on(target: EventTarget, type: EventName, handler: (e: Event) => void): void;
+  on(
+    target: EventTarget,
+    type: EventName,
+    handler: (e: Event) => void,
+    options?: AddEventListenerOptions,
+  ): void;
   emit(type: string, detail?: unknown): boolean;
   dispose(): void;
 
@@ -75,10 +80,10 @@ export function define(def: Definition): ComponentFactory {
       name: def.name,
       config: {},
 
-      on(target, type, handler) {
+      on(target, type, handler, options) {
         const bound = handler.bind(instance);
-        target.addEventListener(type, bound);
-        cleanups.push(() => target.removeEventListener(type, bound));
+        target.addEventListener(type, bound, options);
+        cleanups.push(() => target.removeEventListener(type, bound, options));
       },
 
       emit(type, detail) {

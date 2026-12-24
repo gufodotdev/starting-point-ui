@@ -203,6 +203,60 @@ test.describe("slider range", () => {
     expect(await page.evaluate(() => (window as any).changed)).toEqual(["lo"]);
   });
 
+  test("an input listener added before the slider starts reads the corrected value", async ({ page }) => {
+    const seen = await page.evaluate(async (html) => {
+      const box = document.createElement("div");
+      box.innerHTML = html;
+      const lo = box.querySelector<HTMLInputElement>("#lo")!;
+      const values: string[] = [];
+      lo.addEventListener("input", () => values.push(lo.value));
+      document.body.append(box);
+      await new Promise((r) => requestAnimationFrame(r));
+      lo.value = "90";
+      lo.dispatchEvent(new Event("input", { bubbles: true }));
+      return values;
+    }, RANGE);
+    expect(seen).toEqual(["75"]);
+  });
+
+  // Like a framework: each input shows the state, which only its own events set.
+  async function control(page: Page) {
+    await page.evaluate(() => {
+      const inputs = [...document.querySelectorAll<HTMLInputElement>("#range input")];
+      const state: Record<string, string> = Object.fromEntries(inputs.map((el) => [el.id, el.value]));
+      (window as any).state = state;
+      document.addEventListener("input", (e) => {
+        const target = e.target as HTMLInputElement;
+        state[target.id] = target.value;
+        for (const el of inputs) el.value = state[el.id];
+      });
+    });
+  }
+  const state = (page: Page) => page.evaluate(() => Object.values((window as any).state));
+
+  test("a controlled range follows the thumb a drag pushes", async ({ page }) => {
+    await mount(page, MET);
+    await control(page);
+    const move = await press(page, "#hi", 50);
+    await move(20);
+    expect(await state(page)).toEqual(["20", "20"]);
+    expect(await values(page)).toEqual(["20", "20"]);
+    await move(80);
+    await page.mouse.up();
+    expect(await state(page)).toEqual(["20", "80"]);
+    expect(await values(page)).toEqual(["20", "80"]);
+    await expect(page.locator("#range")).toHaveCSS("--val-min", "20%");
+    await expect(page.locator("#range")).toHaveCSS("--val-max", "80%");
+  });
+
+  test("a controlled range follows thumbs stacked at the max", async ({ page }) => {
+    await mount(page, AT_MAX);
+    await control(page);
+    await drag(page, "#hi", 98, [20]);
+    expect(await state(page)).toEqual(["20", "100"]);
+    expect(await values(page)).toEqual(["20", "100"]);
+  });
+
   test("value targets follow thumbs the drag moved", async ({ page }) => {
     await mount(
       page,

@@ -3,6 +3,7 @@
 import { define } from "./define";
 import type { SpInstance } from "./define";
 import { getInstance } from "./observer";
+import { setInputValue } from "./utils";
 
 export const Slider = define({
   name: "slider",
@@ -44,16 +45,26 @@ export const SliderRange = define({
 
   init(this: SpInstance) {
     this._inputs = [...this.el.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+    this._pushed = new Set<HTMLInputElement>();
     this.update();
     for (const input of this._inputs) {
       this.on(input, "pointerdown", () => this._grab(input));
       this.on(input, "keydown", () => (this._grabbed = null));
-      this.on(input, "input", () => {
+    }
+    // On the way down, so that listeners on the input read the corrected value.
+    this.on(
+      this.el,
+      "input",
+      (e) => {
+        const input = e.target as HTMLInputElement;
+        if (!this._inputs.includes(input)) return;
         if (this._grabbed === input) this._push(input);
         else this._clamp(input);
         this.update();
-      });
-    }
+      },
+      { capture: true },
+    );
+    this.on(window, "input", () => this._report());
     const form = this._inputs[0]?.form;
     if (form) this.on(form, "reset", () => setTimeout(() => this.update()));
     this.on(window, "pageshow", () => this.update());
@@ -76,7 +87,7 @@ export const SliderRange = define({
     _write(this: SpInstance, values: number[]): void {
       (this._inputs as HTMLInputElement[]).forEach((el, i) => {
         if (Number(el.value) === values[i]) return;
-        el.value = String(values[i]);
+        setInputValue(el, String(values[i]));
         getInstance(el, Slider)?.update();
       });
     },
@@ -103,13 +114,32 @@ export const SliderRange = define({
       values[active] = Number(grabbed.value);
       for (let i = active + 1; i < values.length; i++) values[i] = Math.max(values[i], values[i - 1]);
       for (let i = active - 1; i >= 0; i--) values[i] = Math.min(values[i], values[i + 1]);
+      const before = this._values as number[];
+      (this._inputs as HTMLInputElement[]).forEach((el, i) => {
+        if (el !== grabbed && values[i] !== before[i]) this._pushed.add(el);
+      });
       this._values = values;
       this._write(values);
+    },
+
+    // The browser fires input only on the grabbed input, so the thumbs it pushed
+    // fire their own, once that event is done. An app that rendered in response
+    // to it has put their old values back.
+    _report(this: SpInstance): void {
+      const pushed = [...(this._pushed as Set<HTMLInputElement>)];
+      if (!pushed.length) return;
+      this._pushed.clear();
+      for (const el of pushed) {
+        this._write(this._values);
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      this.update();
     },
 
     // The browser fires change only on the grabbed input, so the thumbs the
     // drag moved fire their own.
     _release(this: SpInstance): void {
+      this._report();
       const grabbed = this._grabbed as HTMLInputElement | null;
       if (!grabbed) return;
       this._grabbed = null;
