@@ -23,12 +23,14 @@
 
 @utility collapsible {
   @layer l1.l2 {
-    @apply invisible h-0 overflow-hidden;
-    @apply [&.expanding]:visible [&.expanding]:animate-collapse-down;
-    @apply [&.collapsing]:visible [&.collapsing]:animate-collapse-up;
+    /* Only hidden when closed, never set visible: an open one would show through
+       a closed one around it. */
+    @apply h-0 overflow-hidden [&:not(.expanding,.expanded,.collapsing)]:invisible;
+    @apply [&.expanding]:animate-collapse-down;
+    @apply [&.collapsing]:animate-collapse-up;
 
     &.expanded {
-      @apply visible h-auto;
+      @apply h-auto;
     }
   }
 }

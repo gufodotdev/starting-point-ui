@@ -1,15 +1,8 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const BASIC = `
   <button id="trigger" class="btn">Toggle</button>
@@ -147,6 +140,32 @@ test("a nested collapsible's lifecycle does not toggle the outer one", async ({ 
   await expect(outer).toHaveClass(/expanded/);
   await expect(outerTrigger).toHaveAttribute("aria-expanded", "true");
 });
+
+for (const name of ["collapsible", "accordion-panel"]) {
+  test(`a closed ${name} keeps the open one inside it out of the tab order`, async ({ page, tab }) => {
+    await page.goto("/styled.html");
+    await mount(
+      page,
+      `${NESTED.replace('id="inner" class="collapsible"', 'id="inner" class="collapsible expanded"')
+        .replace("Nested content", '<a id="link" href="#">Link</a>')
+        .replaceAll('class="collapsible', `class="${name}`)}<button id="after">After</button>`,
+    );
+    const outer = page.locator("#outer-trigger");
+    await page.focus("#inner-trigger");
+    await tab();
+    await expect(page.locator("#link")).toBeFocused();
+    await outer.click();
+    await expect(page.locator("#outer")).toHaveClass(name);
+    // Buttons animate every property, so theirs hide a moment later.
+    await expect(page.locator("#inner-trigger")).toHaveCSS("visibility", "hidden");
+    await outer.focus();
+    await tab();
+    await expect(page.locator("#after")).toBeFocused();
+    await outer.click();
+    await expect(page.locator("#outer")).toHaveClass(`${name} expanded`);
+    await expect(page.locator("#link")).toBeVisible();
+  });
+}
 
 // WAI-ARIA Disclosure pattern: https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
 test.describe("WAI-ARIA compliance", () => {

@@ -25,12 +25,12 @@
 @utility accordion-panel {
   @layer l1.l2 {
     /* Same collapse mechanism as .collapsible; see collapsible.css. */
-    @apply invisible h-0 overflow-hidden;
-    @apply [&.expanding]:visible [&.expanding]:animate-collapse-down;
-    @apply [&.collapsing]:visible [&.collapsing]:animate-collapse-up;
+    @apply h-0 overflow-hidden [&:not(.expanding,.expanded,.collapsing)]:invisible;
+    @apply [&.expanding]:animate-collapse-down;
+    @apply [&.collapsing]:animate-collapse-up;
 
     &.expanded {
-      @apply visible h-auto;
+      @apply h-auto;
     }
   }
 }
