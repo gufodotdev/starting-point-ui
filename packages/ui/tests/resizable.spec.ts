@@ -156,6 +156,23 @@ test("min and max hold while dragging, in any unit", async ({ page }) => {
   expect(await layout(page)).toEqual([60, 40]);
 });
 
+test("min and max hold at the start, on resize and from script", async ({ page }) => {
+  await mount(page, group(`${panel("a", 'data-sp-size="10" data-sp-min="120px" data-sp-max="50"')}${handle()}${panel("b")}`));
+  expect(await widths(page)).toEqual([120, 279]);
+  await page.evaluate(() => (document.getElementById("group")!.style.width = "301px"));
+  await expect.poll(() => widths(page)).toEqual([120, 180]);
+  await page.evaluate(() => window.sp.resizable(document.getElementById("group")!)!.resize(0, 80));
+  expect(await layout(page)).toEqual([50, 50]);
+  await page.evaluate(() => window.sp.resizable(document.getElementById("group")!)!.resize(0, 100));
+  expect(await layout(page)).toEqual([50, 50]);
+});
+
+test("space a limit frees goes to the panels with room, in proportion", async ({ page }) => {
+  await mount(page, group(`${panel("a", 'data-sp-max="20"')}${handle("h1")}${panel("b")}${handle("h2")}${panel("c")}`));
+  await page.evaluate(() => window.sp.resizable(document.getElementById("group")!)!.setLayout([40, 20, 40]));
+  expect(await layout(page)).toEqual([20, 26.67, 53.33]);
+});
+
 test("a collapsible panel snaps shut past half its minimum and Enter toggles it", async ({
   page,
 }) => {

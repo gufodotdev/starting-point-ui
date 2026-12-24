@@ -237,20 +237,40 @@ export const Resizable = define({
         fixed[i] ? s : (s / flexTotal) * Math.max(0, 100 - fixedTotal));
     },
 
-    _layout(this: SpInstance, sizes: number[]): void {
+    _collapses(this: SpInstance, panel: Panel, size: number, axis: number): boolean {
+      return this._collapsible(panel) && size <= this._collapsedSize(panel, axis) + 0.001;
+    },
+
+    // Holds every panel to its limits. What that takes or leaves goes to the
+    // panels with room for it, in proportion to their size.
+    _fit(this: SpInstance, sizes: number[], axis: number): number[] {
+      const limits = (this._panels as Panel[]).map((panel, i): [number, number] => {
+        if (!this._collapses(panel, sizes[i], axis)) return [this._min(panel, axis), this._max(panel, axis)];
+        const size = this._collapsedSize(panel, axis);
+        return [size, size];
+      });
+      const clamp = (size: number, i: number) => Math.min(limits[i][1], Math.max(limits[i][0], size));
+      let next = sizes.map(clamp);
+      for (let pass = 0; pass < next.length; pass += 1) {
+        const rest = 100 - next.reduce((a, b) => a + b, 0);
+        if (Math.abs(rest) < 0.001) break;
+        const room = next.map((size, i) => (rest > 0 ? size < limits[i][1] : size > limits[i][0]));
+        const total = next.reduce((sum, size, i) => sum + (room[i] ? size : 0), 0);
+        const share = (size: number) => (total ? size / total : 1 / room.filter(Boolean).length);
+        next = next.map((size, i) => (room[i] ? clamp(size + rest * share(size), i) : size));
+      }
+      return next;
+    },
+
+    _layout(this: SpInstance, wanted: number[]): void {
       const panels = this._panels as Panel[];
       const axis = this._axis();
+      const sizes: number[] = this._fit(wanted, axis);
       let changed = false;
       panels.forEach((panel, i) => {
         const collapsedSize = this._collapsedSize(panel, axis);
-        const collapsed =
-          this._collapsible(panel) && sizes[i] <= collapsedSize + 0.001;
-        const size = collapsed
-          ? collapsedSize
-          : Math.min(
-              this._max(panel, axis),
-              Math.max(this._min(panel, axis), sizes[i]),
-            );
+        const collapsed = this._collapses(panel, wanted[i], axis);
+        const size = sizes[i];
         if (!collapsed && size > collapsedSize) panel.saved = size;
         if (collapsed !== panel.collapsed) {
           panel.collapsed = collapsed;
