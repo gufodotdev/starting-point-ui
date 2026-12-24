@@ -8,12 +8,25 @@
 import type { Mixin, OpenOptions, SpInstance } from "../define";
 import { waitForAnimations } from "../utils";
 
+// Open overlays, last opened last.
+const layers = new Set<SpInstance>();
+
+// The overlay Escape should close. A native close leaves an entry behind, hence
+// the mounted check.
+export function topLayer(): SpInstance | undefined {
+  return [...layers].reverse().find((layer) => layer._isMounted() && !layer._defersEscape?.());
+}
+
 export const Togglable: Mixin = {
   // Markup shipped with .shown: settle the lifecycle without the enter animation.
   ready(this: SpInstance) {
     if (this._isShown() && !this._isMounted()) {
       this.show({ animate: false });
     }
+  },
+
+  destroy(this: SpInstance) {
+    layers.delete(this);
   },
 
   methods: {
@@ -30,6 +43,8 @@ export const Togglable: Mixin = {
 
       if (trigger) this.trigger = trigger;
       this._mount();
+      layers.delete(this);
+      layers.add(this);
       this.el.classList.remove("hide");
 
       if (!animate) {
@@ -51,6 +66,7 @@ export const Togglable: Mixin = {
       if (!this._isShown() && !this.el.classList.contains("show")) return;
       if (!this.emit("beforehide")) return;
 
+      layers.delete(this);
       this.el.classList.remove("shown", "show");
       this.el.classList.add("hide");
       this.emit("hide");

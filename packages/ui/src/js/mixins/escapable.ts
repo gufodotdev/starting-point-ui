@@ -1,16 +1,14 @@
-// Escape hides the component.
+// Escape hides the component when it is the last opened overlay. Preventing the
+// default keeps the key from the ones below it and from a native dialog.
 
 import type { Mixin, SpInstance } from "../define";
-import { anchoredPanels } from "../utils";
+import { topLayer } from "./togglable";
 
 export const Escapable: Mixin = {
   init(this: SpInstance) {
     this.on(document, "keydown", (e) => {
-      // _isMounted, not _isShown: dismiss even mid enter-animation.
-      if ((e as KeyboardEvent).key !== "Escape" || !this._isMounted()) return;
-      // An Escape from inside a nested panel is that panel's to handle.
-      const target = e.target as Node;
-      if (anchoredPanels(this.el).slice(1).some((panel) => panel.contains(target))) return;
+      if ((e as KeyboardEvent).key !== "Escape" || e.defaultPrevented || topLayer() !== this) return;
+      e.preventDefault();
       this.hide();
     });
   },

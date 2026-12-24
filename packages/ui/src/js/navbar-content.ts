@@ -69,16 +69,6 @@ export const NavbarContent = define({
       if ((e.target as Element).closest("a[href]")) this.hide();
     });
 
-    // Handled ahead of the drawer's document-level Escape, so only the sub-menu
-    // closes.
-    const escape = (e: Event) => {
-      if ((e as KeyboardEvent).key !== "Escape" || !this._isFolded() || !this._isMounted()) return;
-      e.stopPropagation();
-      this.hide();
-    };
-    this.on(this.el, "keydown", escape);
-    if (trigger) this.on(trigger, "keydown", escape);
-
     this.on(window, "resize", () => {
       if (this._isMounted() && this._kind !== this._currentKind()) this.hide();
     });

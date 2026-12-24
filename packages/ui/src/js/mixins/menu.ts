@@ -99,6 +99,11 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
     },
 
     methods: {
+      // A submenu opened by hover leaves Escape to the menu holding the focus.
+      _defersEscape(this: SpInstance): boolean {
+        return !!this.trigger?.closest(`.${prefix}`) && !this.el.contains(document.activeElement);
+      },
+
       // Checkable items hold their state in a hidden native input (combobox-
       // style), so change events, form data, and :checked queries all work; the
       // item carries the menu role and mirrors the input onto aria-checked.
