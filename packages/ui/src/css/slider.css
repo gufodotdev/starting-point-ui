@@ -129,10 +129,10 @@
       @apply pointer-events-none absolute inset-0 h-4;
     }
     & > .slider::-webkit-slider-runnable-track {
-      background: transparent;
+      background: transparent !important;
     }
     & > .slider::-moz-range-track {
-      background: transparent;
+      background: transparent !important;
     }
     & > .slider::-webkit-slider-thumb {
       pointer-events: auto;
