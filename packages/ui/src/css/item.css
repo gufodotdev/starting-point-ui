@@ -73,20 +73,20 @@
 
 @utility item-content {
   @layer l1.l2 {
-    @apply flex flex-1 flex-col gap-1 in-[.item-xs]:gap-px;
-    @apply [&+.item-content]:flex-none;
+    @apply flex min-w-24 flex-1 flex-col gap-1 in-[.item-xs]:gap-px;
+    @apply [&+.item-content]:min-w-0 [&+.item-content]:flex-none;
   }
 }
 
 @utility item-title {
   @layer l1.l2 {
-    @apply line-clamp-1 flex w-fit items-center gap-2 text-sm leading-snug font-medium underline-offset-4;
+    @apply line-clamp-1 flex w-fit max-w-full items-center wrap-anywhere gap-2 text-sm leading-snug font-medium underline-offset-4;
   }
 }
 
 @utility item-description {
   @layer l1.l2 {
-    @apply line-clamp-2 text-start text-sm leading-normal font-normal text-muted-foreground in-[.item-xs]:text-xs;
+    @apply line-clamp-2 text-start text-sm leading-normal font-normal wrap-anywhere text-muted-foreground in-[.item-xs]:text-xs;
     @apply [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary;
   }
 }
