@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 // Table of contents: the link to the section being read is marked active and
 // mirrored onto aria-current, following the page or a scrolling container.
@@ -29,7 +29,7 @@ async function scrollTo(page: Page, y: number, selector?: string) {
 }
 
 const TOC = `
-  <nav id="toc" class="toc" style="position: fixed; top: 0; right: 0">
+  <nav id="toc" class="toc" style="position: fixed; top: 0; right: 40px">
     <p id="title" class="toc-title">On this page</p>
     <ul class="toc-list">
       <li><a id="link-a" class="toc-link active" href="#a">A</a></li>

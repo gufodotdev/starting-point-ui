@@ -1,15 +1,8 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const val = (page: Page) =>
   page.evaluate(() =>
@@ -141,7 +134,12 @@ test.describe("slider range", () => {
     expect(value).toBe("75");
   });
 
+  // Safari maps the pointer to other values on its own, unstyled thumb.
   const MET = `
+    <style>
+      .slider { appearance: none; width: 200px; margin: 0 }
+      .slider::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px }
+    </style>
     <div id="range" class="slider-range">
       <input id="lo" type="range" class="slider" step="10" value="50" />
       <input id="hi" type="range" class="slider" step="10" value="50" />

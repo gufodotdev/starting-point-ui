@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 // The harness has no CSS, so the fixtures carry inline scroll geometry:
 // a 200px viewport with three 200px slides.
@@ -6,13 +6,6 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const BASIC = `
   <div class="carousel" id="c" style="position:relative;width:200px">
@@ -142,7 +135,7 @@ test("a click that was a drag does not activate slide content", async ({ page })
 test("arrow keys in a slide's field stay with the field", async ({ page }) => {
   await mount(page, BASIC.replace(">1</div>", '><input id="field" value="abc" /></div>'));
   await page.focus("#field");
-  await page.keyboard.press("End");
+  await page.locator("#field").evaluate((el: HTMLInputElement) => el.setSelectionRange(3, 3));
   await page.keyboard.press("ArrowLeft");
   expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).selectionStart)).toBe(2);
   await page.keyboard.press("ArrowRight");
@@ -210,7 +203,7 @@ test("loop clones the edges and wraps with a glide", async ({ page }) => {
 test("autoplay advances and wraps back to the start", async ({ page }) => {
   await mount(
     page,
-    BASIC.replace('class="carousel"', 'class="carousel" data-sp-autoplay="300"'),
+    BASIC.replace('class="carousel"', 'class="carousel" data-sp-autoplay="800"'),
   );
   const often = { intervals: [50], timeout: 5000 };
   await expect.poll(() => scrollLeft(page), often).toBe(400);

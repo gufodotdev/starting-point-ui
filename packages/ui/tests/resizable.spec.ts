@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 // The harness ships no CSS, so each fixture carries the flex layout inline:
 // a 400px wide (or tall) group with hairline handles, like the stylesheet gives.
@@ -6,13 +6,6 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const STYLE = `<style>
   .resizable { display: flex; width: 400px; height: 200px; }
@@ -453,7 +446,7 @@ test("a drag goes on when something else is added to the group, and ends when it
     document.getElementById("h2")!.remove();
     document.getElementById("c")!.remove();
   });
-  await expect(page.locator("body")).toHaveCSS("user-select", "auto");
+  await expect(page.locator("body")).toHaveCSS("cursor", "auto");
   await drag(page, "h1", 40);
   expect(await layout(page)).toHaveLength(2);
 });

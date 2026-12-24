@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 // Dropdown shares Popover's mixin set, so open/close/dismiss lifecycles are
 // covered by popover.spec. These tests verify the dropdown-specific behavior:
@@ -7,13 +7,6 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const BASIC = `
   <button id="trigger" class="btn">Open</button>
@@ -149,12 +142,12 @@ test("Escape closes and returns focus to the trigger", async ({ page }) => {
   expect(await activeId(page)).toBe("trigger");
 });
 
-test("tabbing past the last item closes the menu", async ({ page }) => {
+test("tabbing past the last item closes the menu", async ({ page, tab }) => {
   await mount(page, BASIC);
   await page.click("#trigger");
   await expect(menu(page)).toHaveClass(/shown/);
   await page.focus("#i3");
-  await page.keyboard.press("Tab");
+  await tab();
   await expect(menu(page)).not.toHaveClass(/shown/);
 });
 

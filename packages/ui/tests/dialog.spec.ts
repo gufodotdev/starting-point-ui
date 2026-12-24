@@ -1,16 +1,8 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    // The observer initializes the injected element on the next frame.
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 // .shown is removed when the exit animation starts; el.close() (and the native
 // focus return) only runs after it finishes. Wait for the real close.
@@ -63,7 +55,7 @@ test("closes from a dismiss button", async ({ page }) => {
   await expect(dialog(page)).toHaveClass(/shown/);
   await page.click("#dismiss");
   await expect(dialog(page)).not.toHaveClass(/shown/);
-  expect(await dialog(page).evaluate((el: HTMLDialogElement) => el.open)).toBe(false);
+  await expect(dialog(page)).toHaveJSProperty("open", false);
 });
 
 test("closes from a dismiss button rendered after it opened", async ({ page }) => {
@@ -205,13 +197,13 @@ test.describe("opened from a menu item", () => {
   });
 });
 
-test("returns focus to a hover menu without opening it, also when the dialog is removed", async ({ page }) => {
+test("returns focus to a hover menu without opening it, also when the dialog is removed", async ({ page, tab }) => {
   await mount(page, `
     <button id="menu-trigger">Actions</button>
     <div id="menu" class="dropdown" data-sp-toggle="#menu-trigger" data-sp-mode="hover"><button id="trigger" class="dropdown-item">Delete</button></div>
     ${BASIC.replace('<button id="trigger" class="btn">Open</button>', "")}`);
   await page.evaluate(() => document.addEventListener("sp-hidden", (e) => (e.target as HTMLElement).matches("dialog") && (e.target as HTMLElement).remove()));
-  await page.keyboard.press("Tab");
+  await tab();
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(dialog(page)).toHaveClass(/shown/);

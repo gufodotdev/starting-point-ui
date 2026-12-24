@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 // Tooltip reuses the popover mechanism (Popoverable + Anchorable) and Togglable,
 // but opens only on hover/focus (HoverToShow + HoverOutHide, no ClickToShow) and
@@ -7,13 +7,6 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const BASIC = `
   <button id="trigger" class="btn">Hover me</button>
@@ -61,12 +54,12 @@ test("closes when its trigger is clicked, and stays closed after the pointer lea
   await expect(tooltip(page)).toHaveClass("tooltip");
 });
 
-test("opens on keyboard focus and closes on blur", async ({ page }) => {
+test("opens on keyboard focus and closes on blur", async ({ page, tab }) => {
   await mount(page, BASIC);
-  await page.keyboard.press("Tab");
+  await tab();
   await expect(page.locator("#trigger")).toBeFocused();
   await expect(tooltip(page)).toHaveClass(/shown/);
-  await page.keyboard.press("Tab");
+  await tab();
   await expect(tooltip(page)).toHaveClass("tooltip");
 });
 

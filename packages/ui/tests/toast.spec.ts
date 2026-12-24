@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
@@ -139,14 +139,14 @@ test("the action button runs its callback and dismisses", async ({ page }) => {
 const focusedToast = (page: Page) =>
   page.evaluate(() => document.activeElement?.closest(".toast")?.querySelector(".toast-title")?.textContent ?? document.activeElement?.id);
 
-test("closing a toast from the keyboard moves focus to a neighbour, then back", async ({ page }) => {
+test("closing a toast from the keyboard moves focus to a neighbour, then back", async ({ page, tab }) => {
   await page.evaluate(() => {
     document.body.innerHTML = '<button id="start">Start</button>';
     for (const title of ["One", "Two", "Three"]) (window as any).sp.toast(title, { duration: 0 });
   });
   await page.focus("#start");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  await tab();
+  await tab();
   expect(await focusedToast(page)).toBe("Two");
   await page.keyboard.press("Enter");
   expect(await focusedToast(page)).toBe("One");
@@ -157,14 +157,14 @@ test("closing a toast from the keyboard moves focus to a neighbour, then back", 
   await expect(toasts(page)).toHaveCount(0);
 });
 
-test("focus entering the toasts from nowhere has nothing to return to", async ({ page }) => {
+test("focus entering the toasts from nowhere has nothing to return to", async ({ page, tab }) => {
   await page.evaluate(() => {
     document.body.innerHTML = '<button id="start">Start</button>';
     (window as any).sp.toast("One", { duration: 0 });
   });
   await page.focus("#start");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Shift+Tab");
+  await tab();
+  await tab({ shift: true });
   await page.evaluate(() => {
     (document.activeElement as HTMLElement).blur();
     document.querySelector<HTMLElement>(".toast-close")!.focus({ focusVisible: true } as FocusOptions);
@@ -395,7 +395,7 @@ test.describe("with a modal dialog", () => {
     await expect(page.locator("#confirm > .toaster")).toHaveCount(1);
     await page.keyboard.press("Escape");
     await expect(page.locator("#dialog > .toaster")).toHaveCount(1);
-    expect(await reachable(page)).toBe(true);
+    await expect.poll(() => reachable(page)).toBe(true);
   });
 
   test("a toast fired while the dialog closes slides in on the page", async ({ page }) => {

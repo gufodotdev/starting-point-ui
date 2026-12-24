@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 // Drawer shares Dialog's mixins, so the full modal lifecycle is covered by
 // dialog.spec. These tests verify the drawer's own identity plus the drag
@@ -8,13 +8,6 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const BASIC = `
   <button id="trigger" class="btn">Open</button>
@@ -216,6 +209,7 @@ test("a touch drag may start on an interactive element", async ({ page }) => {
 
 test.describe("touch on drawer-content", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+  test.skip(({ browserName }) => browserName !== "chromium", "only Chromium can send real swipes");
 
   const content = (rows: number) => `
     <meta name="viewport" content="width=device-width">

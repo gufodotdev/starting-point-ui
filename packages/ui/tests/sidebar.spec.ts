@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 // The sidebar switches behavior at --breakpoint-sidebar (default 768px):
 // an off-canvas drawer below it, a collapsible in-flow column above it.
@@ -6,13 +6,6 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const BASIC = `
   <div class="sidebar-container">
@@ -128,11 +121,11 @@ test.describe("mobile drawer", () => {
     await expect(page.locator("[inert]")).toHaveCount(0);
   });
 
-  test("Tab stays out of the page while the drawer is open", async ({ page }) => {
+  test("Tab stays out of the page while the drawer is open", async ({ page, tab }) => {
     await mount(page, BASIC);
     await trigger(page).click();
     await expect(page.locator("#first-item")).toBeFocused();
-    await page.keyboard.press("Tab");
+    await tab();
     await expect(trigger(page)).not.toBeFocused();
   });
 

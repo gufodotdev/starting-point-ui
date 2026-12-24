@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 // The date picker binds a calendar to native <input type="date"> elements, so
 // a form submits plain YYYY-MM-DD values with or without JavaScript. The mode
@@ -8,13 +8,6 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const SINGLE = `
   <form id="form">
@@ -582,10 +575,10 @@ test("a picker opened to report an invalid date still closes on Escape and outsi
   await expect(page.locator(".date-picker-popover")).not.toHaveClass(/show/);
 });
 
-test("the native inputs stay out of the tab order", async ({ page }) => {
+test("the native inputs stay out of the tab order", async ({ page, tab }) => {
   await mount(page, '<button id="before">Before</button>' + SINGLE);
   await page.focus("#trigger");
-  await page.keyboard.press("Shift+Tab");
+  await tab({ shift: true });
   await expect(page.locator("#date")).not.toBeFocused();
   await expect(page.locator("#trigger")).not.toBeFocused();
 });

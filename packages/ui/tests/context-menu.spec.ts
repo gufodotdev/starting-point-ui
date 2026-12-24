@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 // The context menu shares the dropdown's menu behavior (roles, arrow keys,
 // checkable items, submenus), covered by dropdown.spec. These tests verify the
@@ -7,13 +7,6 @@ import { test, expect, type Page } from "@playwright/test";
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const BASIC = `
   <div id="area" class="context-menu-trigger" style="width:320px;height:180px">Right click here</div>
@@ -109,16 +102,20 @@ test("a disabled area lets the native menu through", async ({ page }) => {
   await expect(menu(page)).toBeHidden();
 });
 
+// Desktop Safari has no Touch constructor.
+const touch = (page: Page, type: string, x: number, y: number) =>
+  area(page).evaluate(
+    (el, { type, x, y }) => {
+      const touches = [{ identifier: 1, target: el, clientX: x, clientY: y }];
+      el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches }));
+    },
+    { type, x, y },
+  );
+
 test("a long press opens the menu at the touch point", async ({ page }) => {
   await mount(page, BASIC);
   const box = (await area(page).boundingBox())!;
-  const x = box.x + 80;
-  const y = box.y + 50;
-  await page.evaluate(({ x, y }) => {
-    const el = document.querySelector("#area")!;
-    const touch = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-    el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [touch], targetTouches: [touch], changedTouches: [touch] }));
-  }, { x, y });
+  await touch(page, "touchstart", box.x + 80, box.y + 50);
   await page.waitForTimeout(300);
   await expect(menu(page)).toBeHidden();
   await page.waitForTimeout(400);
@@ -128,13 +125,8 @@ test("a long press opens the menu at the touch point", async ({ page }) => {
 test("moving the finger cancels the long press", async ({ page }) => {
   await mount(page, BASIC);
   const box = (await area(page).boundingBox())!;
-  await page.evaluate(({ x, y }) => {
-    const el = document.querySelector("#area")!;
-    const start = new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-    el.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [start], targetTouches: [start], changedTouches: [start] }));
-    const moved = new Touch({ identifier: 1, target: el, clientX: x + 30, clientY: y });
-    el.dispatchEvent(new TouchEvent("touchmove", { bubbles: true, touches: [moved], targetTouches: [moved], changedTouches: [moved] }));
-  }, { x: box.x + 80, y: box.y + 50 });
+  await touch(page, "touchstart", box.x + 80, box.y + 50);
+  await touch(page, "touchmove", box.x + 110, box.y + 50);
   await page.waitForTimeout(700);
   await expect(menu(page)).toBeHidden();
 });

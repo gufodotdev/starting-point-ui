@@ -1,15 +1,8 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 // The tab-list is the component; each tab points at its panel via data-sp-toggle,
 // so the panels can live anywhere on the page.
@@ -250,10 +243,10 @@ test.describe("WAI-ARIA compliance", () => {
     await expect(page.locator("#p3")).toHaveClass(/active/);
   });
 
-  test("Tab from the active tab moves into its panel", async ({ page }) => {
+  test("Tab from the active tab moves into its panel", async ({ page, tab }) => {
     await mount(page, BASIC);
     await page.focus("#t1");
-    await page.keyboard.press("Tab");
+    await tab();
     expect(await activeId(page)).toBe("p1");
   });
 });

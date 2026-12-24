@@ -1,15 +1,8 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 // The harness has no CSS, so tests reset the native popover centering inline.
 const RESET = 'style="inset: auto; margin: 0"';
@@ -217,7 +210,7 @@ test.describe("a menu without a collapse below the breakpoint", () => {
 test("hovering another trigger closes a panel opened by click", async ({ page }) => {
   await mount(
     page,
-    `<nav class="navbar-nav">
+    `<nav class="navbar-nav" style="display: flex">
       <button id="t1" class="navbar-link">One</button>
       <div id="p1" class="navbar-content" data-sp-toggle="#t1" style="inset: auto; margin: 0"><a href="#" class="navbar-link">A</a></div>
       <button id="t2" class="navbar-link">Two</button>
@@ -234,7 +227,7 @@ test("hovering another trigger closes a panel opened by click", async ({ page })
 test("a panel reopened by hover closes on leave even though an earlier click left its trigger focused", async ({ page }) => {
   await mount(
     page,
-    `<nav class="navbar-nav">
+    `<nav class="navbar-nav" style="display: flex">
       <button id="t1" class="navbar-link">One</button>
       <div id="p1" class="navbar-content" data-sp-toggle="#t1" style="inset: auto; margin: 0"><a href="#" class="navbar-link">A</a></div>
       <button id="t2" class="navbar-link">Two</button>

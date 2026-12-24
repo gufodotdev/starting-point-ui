@@ -1,15 +1,8 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, mount, type Page } from "./fixtures";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/index.html");
 });
-
-async function mount(page: Page, html: string) {
-  await page.evaluate(async (markup) => {
-    document.body.innerHTML = markup;
-    await new Promise((r) => requestAnimationFrame(() => r(null)));
-  }, html);
-}
 
 const BASIC = `
   <button id="trigger" class="btn">Open</button>
@@ -125,21 +118,21 @@ test("stays below a trigger near the edge, and flips up only without room", asyn
   await expect(popover(page)).toHaveAttribute("data-sp-side", "top");
 });
 
-test("closes when focus moves outside", async ({ page }) => {
+test("closes when focus moves outside", async ({ page, tab }) => {
   await mount(page, BASIC);
   await page.click("#trigger");
   await expect(popover(page)).toHaveClass(/shown/);
   await page.focus("#inside");
-  await page.keyboard.press("Tab");
+  await tab();
   await expect(popover(page)).not.toHaveClass(/shown/);
 });
 
-test("stays open when focus moves back to the trigger", async ({ page }) => {
+test("stays open when focus moves back to the trigger", async ({ page, tab }) => {
   await mount(page, BASIC);
   await page.click("#trigger");
   await expect(popover(page)).toHaveClass(/shown/);
   await page.focus("#inside");
-  await page.keyboard.press("Shift+Tab");
+  await tab({ shift: true });
   expect(await page.evaluate(() => document.activeElement?.id)).toBe("trigger");
   await expect(popover(page)).toHaveClass(/shown/);
 });
@@ -217,11 +210,11 @@ test.describe("hover mode", () => {
     await expect(popover(page)).toHaveClass("popover");
   });
 
-  test("stays closed when Escape returns focus to the trigger", async ({ page }) => {
+  test("stays closed when Escape returns focus to the trigger", async ({ page, tab }) => {
     await mount(page, HOVER.replace("<p>Hover content</p>", '<button id="inside">Inside</button>'));
-    await page.keyboard.press("Tab");
+    await tab();
     await expect(popover(page)).toHaveClass(/shown/);
-    await page.keyboard.press("Tab");
+    await tab();
     await expect(page.locator("#inside")).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.locator("#trigger")).toBeFocused();
