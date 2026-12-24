@@ -300,7 +300,8 @@
     @apply active:bg-sidebar-accent active:text-sidebar-accent-foreground;
     @apply disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
     @apply [&.active]:bg-sidebar-accent [&.active]:font-medium [&.active]:text-sidebar-accent-foreground;
-    @apply [&>span:last-child]:truncate [&_svg]:size-4 [&_svg]:shrink-0;
+    @apply [&>span:is(:last-child,:has(+svg))]:truncate [&_svg]:size-4 [&_svg]:shrink-0;
+    @apply in-[.sidebar-menu-item:has(>.sidebar-menu-action)]:pe-8 in-[.sidebar-menu-item:has(>.sidebar-menu-badge)]:pe-10;
     @apply [&:where(&:not(.sidebar-menu-button-sm,.sidebar-menu-button-lg))]:h-8;
   }
 }
@@ -351,7 +352,7 @@
     @apply hover:bg-sidebar-accent hover:text-sidebar-accent-foreground;
     @apply ring-sidebar-ring focus-visible:ring-2;
     @apply [&.active]:bg-sidebar-accent [&.active]:text-sidebar-accent-foreground;
-    @apply [&>span:last-child]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground;
+    @apply [&>span:is(:last-child,:has(+svg))]:truncate [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-sidebar-accent-foreground;
   }
 }
 
