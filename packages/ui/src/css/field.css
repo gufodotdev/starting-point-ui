@@ -26,7 +26,7 @@
 
 @utility field {
   @layer l1.l2 {
-    @apply flex w-full gap-3 has-[[aria-invalid=true]]:text-destructive;
+    @apply flex w-full gap-3 has-[.date-picker]:relative has-[[aria-invalid=true]]:text-destructive;
     @apply [&:where(&:not(.field-vertical,.field-horizontal))]:field-vertical;
   }
 }

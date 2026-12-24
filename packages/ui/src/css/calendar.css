@@ -2,7 +2,7 @@
 
 @utility calendar {
   @layer l1.l2 {
-    @apply w-fit bg-background p-3 [--calendar-cell-radius:var(--radius-md)] [--calendar-cell-size:--spacing(8)];
+    @apply relative w-fit bg-background p-3 [--calendar-cell-radius:var(--radius-md)] [--calendar-cell-size:--spacing(8)];
     @apply in-[.popover]:bg-transparent in-[.card-content]:bg-transparent;
 
     & > input {
