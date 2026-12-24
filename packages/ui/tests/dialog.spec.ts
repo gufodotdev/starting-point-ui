@@ -122,6 +122,14 @@ test("stays open when a text selection ends over the backdrop", async ({ page })
   await waitClosed(page);
 });
 
+test("stays open when a file picker inside is cancelled", async ({ page }) => {
+  await mount(page, BASIC.replace("Description</p>", 'Description</p><input id="file" type="file" />'));
+  await page.click("#trigger");
+  await expect(dialog(page)).toHaveClass(/shown/);
+  await page.locator("#file").dispatchEvent("cancel");
+  await expect(dialog(page)).toHaveClass(/shown/);
+});
+
 test("emits the lifecycle events in order", async ({ page }) => {
   await mount(page, BASIC);
   const events = await page.evaluate(async () => {

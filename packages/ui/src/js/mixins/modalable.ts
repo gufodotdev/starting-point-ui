@@ -8,8 +8,10 @@ export const Modalable: Mixin = {
   props: { static: Boolean },
 
   init(this: SpInstance) {
-    // Route the native cancel (Escape) through hide() so the exit animates.
+    // Route the native cancel (Escape) through hide() so the exit animates. A
+    // file input inside fires one too when its picker is dismissed.
     this.on(this.el, "cancel", (e) => {
+      if (e.target !== this.el) return;
       e.preventDefault();
       this.hide();
     });
