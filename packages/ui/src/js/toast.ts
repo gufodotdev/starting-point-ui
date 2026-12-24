@@ -59,6 +59,7 @@ interface ToastContainer {
   element: HTMLElement;
   toasts: ToastEntry[];
   returnFocus: HTMLElement | null;
+  paused: boolean;
 }
 
 let toastCounter = 0;
@@ -105,21 +106,24 @@ export function hostToasts(dialog: HTMLElement | null) {
   hostObserver.observe(host, { childList: true });
 }
 
+function startTimer(t: ToastEntry) {
+  if (t.timer) clearTimeout(t.timer);
+  const waits = t.duration <= 0 || containers.get(t.position)?.paused;
+  t.timer = waits ? null : setTimeout(() => dismiss(t.id), t.duration);
+}
+
 function pauseTimers(position: string) {
-  for (const t of containers.get(position)?.toasts ?? []) {
-    if (t.timer) {
-      clearTimeout(t.timer);
-      t.timer = null;
-    }
-  }
+  const container = containers.get(position);
+  if (!container) return;
+  container.paused = true;
+  container.toasts.forEach(startTimer);
 }
 
 function resumeTimers(position: string) {
-  for (const t of containers.get(position)?.toasts ?? []) {
-    if (t.duration > 0 && !t.timer) {
-      t.timer = setTimeout(() => dismiss(t.id), t.duration);
-    }
-  }
+  const container = containers.get(position);
+  if (!container) return;
+  container.paused = false;
+  container.toasts.filter((t) => !t.timer).forEach(startTimer);
 }
 
 function getContainer(position: string) {
@@ -146,7 +150,7 @@ function getContainer(position: string) {
     containers.get(position)!.returnFocus = from instanceof HTMLElement ? from : null;
   });
 
-  const entry: ToastContainer = { element: container, toasts: [], returnFocus: null };
+  const entry: ToastContainer = { element: container, toasts: [], returnFocus: null, paused: false };
   containers.set(position, entry);
 
   return entry;
@@ -156,7 +160,8 @@ function moveFocus(container: ToastContainer, index: number) {
   const rest = [...container.toasts.slice(index), ...container.toasts.slice(0, index).reverse()];
   const next = rest.map((t) => t.element.querySelector<HTMLElement>("button")).find(Boolean);
   const target = next ?? (container.returnFocus?.isConnected ? container.returnFocus : null);
-  target?.focus();
+  if (target) target.focus();
+  else (document.activeElement as HTMLElement).blur();
 }
 
 // Recalculate the stacking variables for all toasts in a container. CSS
@@ -298,9 +303,7 @@ function show(title: string, type: ToastType, options: ToastOptions): ToastInsta
     });
   });
 
-  if (duration > 0) {
-    entry.timer = setTimeout(() => dismiss(id), duration);
-  }
+  startTimer(entry);
 
   return {
     id,
@@ -373,12 +376,8 @@ export function update(id: string, options: ToastUpdateOptions) {
   entry.height = naturalHeight(entry.element);
   updateOffsets(entry.position);
 
-  const duration = options.duration ?? DEFAULT_DURATION;
-  entry.duration = duration;
-  if (entry.timer) clearTimeout(entry.timer);
-  if (duration > 0) {
-    entry.timer = setTimeout(() => dismiss(id), duration);
-  }
+  entry.duration = options.duration ?? DEFAULT_DURATION;
+  startTimer(entry);
 }
 
 export function toast(title: string, options: ToastOptions = {}): ToastInstance {

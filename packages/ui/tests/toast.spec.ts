@@ -95,6 +95,19 @@ test("duration 0 makes a toast sticky", async ({ page }) => {
   await expect(toasts(page)).toHaveCount(1);
 });
 
+test("hovering also holds a toast that arrives or updates meanwhile", async ({ page }) => {
+  await page.evaluate(() => ((window as any).first = (window as any).sp.toast("One", { duration: 0 })));
+  await toasts(page).hover();
+  await page.evaluate(() => {
+    (window as any).first.update({ title: "Updated", duration: 200 });
+    (window as any).sp.toast("Two", { duration: 200 });
+  });
+  await page.waitForTimeout(500);
+  await expect(toasts(page)).toHaveCount(2);
+  await page.mouse.move(0, 0);
+  await expect(toasts(page)).toHaveCount(0);
+});
+
 test("hovering pauses the auto-dismiss timer", async ({ page }) => {
   await page.evaluate(() => (window as any).sp.toast("Hover me", { duration: 300 }));
   await toasts(page).hover();
