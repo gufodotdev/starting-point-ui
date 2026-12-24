@@ -60,3 +60,16 @@ test("authored attributes win over the derived ones", async ({ page }) => {
   await expect(page.locator("#nav")).toHaveAttribute("aria-label", "search results pages");
   await expect(page.locator("#prev")).toHaveAttribute("aria-label", "Back");
 });
+
+test("parts added later get their ARIA too", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.evaluate(() => {
+    document.getElementById("nav")!.innerHTML = `
+      <a id="back" href="#" class="pagination-item pagination-previous">Previous</a>
+      <span id="gap" class="pagination-ellipsis">...</span>
+      <a id="on" href="#" class="pagination-item pagination-next">Next</a>`;
+  });
+  await expect(page.locator("#back")).toHaveAttribute("aria-label", "Go to previous page");
+  await expect(page.locator("#on")).toHaveAttribute("aria-label", "Go to next page");
+  await expect(page.locator("#gap")).toHaveAttribute("aria-hidden", "true");
+});

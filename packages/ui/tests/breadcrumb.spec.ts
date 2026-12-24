@@ -55,3 +55,14 @@ test("authored attributes win over the derived ones", async ({ page }) => {
   await mount(page, AUTHORED);
   await expect(page.locator("#nav")).toHaveAttribute("aria-label", "You are here");
 });
+
+test("a separator added later is hidden too", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.evaluate(() =>
+    document
+      .getElementById("page")!
+      .insertAdjacentHTML("beforebegin", `<span id="late" class="breadcrumb-separator">/</span>`),
+  );
+  await expect(page.locator("#late")).toHaveAttribute("aria-hidden", "true");
+  await expect(page.locator("#late")).toHaveAttribute("role", "presentation");
+});

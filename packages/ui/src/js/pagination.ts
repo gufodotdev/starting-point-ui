@@ -16,18 +16,18 @@ export const Pagination = define({
     const nav = this.el.closest("nav");
     if (nav && !nav.hasAttribute("aria-label")) nav.setAttribute("aria-label", "pagination");
 
-    this._current = announceCurrent(this.el, ".pagination-item");
+    this._current = announceCurrent(this.el, ".pagination-item", () => {
+      this.el.querySelectorAll<HTMLElement>(".pagination-previous").forEach((el) => {
+        if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Go to previous page");
+      });
+      this.el.querySelectorAll<HTMLElement>(".pagination-next").forEach((el) => {
+        if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Go to next page");
+      });
 
-    this.el.querySelectorAll<HTMLElement>(".pagination-previous").forEach((el) => {
-      if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Go to previous page");
-    });
-    this.el.querySelectorAll<HTMLElement>(".pagination-next").forEach((el) => {
-      if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Go to next page");
-    });
-
-    this.el.querySelectorAll<HTMLElement>(".pagination-ellipsis").forEach((el) => {
-      if (!el.hasAttribute("role")) el.setAttribute("role", "presentation");
-      if (!el.hasAttribute("aria-hidden")) el.setAttribute("aria-hidden", "true");
+      this.el.querySelectorAll<HTMLElement>(".pagination-ellipsis").forEach((el) => {
+        if (!el.hasAttribute("role")) el.setAttribute("role", "presentation");
+        if (!el.hasAttribute("aria-hidden")) el.setAttribute("aria-hidden", "true");
+      });
     });
   },
 

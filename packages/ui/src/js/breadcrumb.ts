@@ -15,14 +15,14 @@ export const Breadcrumb = define({
     const nav = this.el.closest("nav");
     if (nav && !nav.hasAttribute("aria-label")) nav.setAttribute("aria-label", "breadcrumb");
 
-    this._current = announceCurrent(this.el, ".breadcrumb-item");
-
-    this.el
-      .querySelectorAll<HTMLElement>(".breadcrumb-separator, .breadcrumb-ellipsis")
-      .forEach((el) => {
-        if (!el.hasAttribute("role")) el.setAttribute("role", "presentation");
-        if (!el.hasAttribute("aria-hidden")) el.setAttribute("aria-hidden", "true");
-      });
+    this._current = announceCurrent(this.el, ".breadcrumb-item", () => {
+      this.el
+        .querySelectorAll<HTMLElement>(".breadcrumb-separator, .breadcrumb-ellipsis")
+        .forEach((el) => {
+          if (!el.hasAttribute("role")) el.setAttribute("role", "presentation");
+          if (!el.hasAttribute("aria-hidden")) el.setAttribute("aria-hidden", "true");
+        });
+    });
   },
 
   destroy(this: SpInstance) {

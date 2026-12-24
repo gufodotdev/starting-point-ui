@@ -145,12 +145,15 @@ export function findNextEnabled(
 }
 
 // Mirrors the authored .active class onto aria-current="page" for nav items,
-// and keeps it in sync as the class moves between items.
+// and keeps it in sync as the class moves between items. `derive` sets any other
+// ARIA, again for parts that are added later.
 export function announceCurrent(
   root: HTMLElement,
   selector: string,
+  derive?: () => void,
 ): MutationObserver {
   const sync = () => {
+    derive?.();
     for (const item of root.querySelectorAll<HTMLElement>(selector)) {
       if (item.classList.contains("active")) {
         item.setAttribute("aria-current", "page");
