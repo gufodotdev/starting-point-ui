@@ -11,6 +11,7 @@ type Panel = {
   size: number;
   saved: number;
   collapsed: boolean;
+  fresh: boolean;
 };
 
 const STEP = 5;
@@ -56,59 +57,103 @@ export const Resizable = define({
 
   init(this: SpInstance) {
     this._vertical = this.el.classList.contains("resizable-vertical");
-    this._panels = [
-      ...this.el.querySelectorAll<HTMLElement>(":scope > .resizable-panel"),
-    ].map((el): Panel => ({ el, size: 0, saved: 0, collapsed: false }));
-    this._handles = [
-      ...this.el.querySelectorAll<HTMLElement>(":scope > .resizable-handle"),
-    ];
-    if (this._panels.length < 2) return;
-
-    for (const handle of this._handles as HTMLElement[]) {
-      handle.setAttribute("role", "separator");
-      handle.setAttribute(
-        "aria-orientation",
-        this._vertical ? "horizontal" : "vertical",
-      );
-      const before = this._before(handle);
-      if (before) handle.setAttribute("aria-controls", ensureId(before.el));
-      const disabled = this._handleDisabled(handle);
-      handle.tabIndex = disabled ? -1 : 0;
-      if (disabled) handle.setAttribute("aria-disabled", "true");
-      this.on(handle, "pointerdown", (e) =>
-        this._onPointerDown(e as PointerEvent, handle));
-      this.on(handle, "keydown", (e) =>
-        this._onKeydown(e as KeyboardEvent, handle));
-      this.on(handle, "dblclick", () => this._onDoubleClick(handle));
-    }
-
+    this._panels = [];
+    this._wired = new WeakSet<HTMLElement>();
+    this._collect();
+    this._relayout();
     // A group that is not laid out yet (hidden, or in a closed tab) can't
     // resolve pixel sizes; the first measured size lays it out instead.
-    this._lastAxis = 0;
-    const axis = this._axis();
-    if (axis > 0) {
-      this._lastAxis = axis;
-      this._layout(this._initialLayout(axis));
-    }
-    this._observer = new ResizeObserver(() => {
-      const next = this._axis();
-      if (next <= 0) return;
-      const prev = this._lastAxis as number;
-      this._lastAxis = next;
-      this._layout(
-        prev
-          ? this._preserve(this._sizes(), prev, next)
-          : this._initialLayout(next),
-      );
-    });
+    this._observer = new ResizeObserver(() => this._relayout());
     this._observer.observe(this.el);
+    this._children = new MutationObserver((records) => {
+      const parts = records.some((record) =>
+        [...record.addedNodes, ...record.removedNodes].some(
+          (node) => node instanceof Element && node.matches(".resizable-panel, .resizable-handle"),
+        ),
+      );
+      if (!parts) return;
+      // The sizes a drag started from no longer hold, and its handle may be gone.
+      this._endDrag?.();
+      this._collect();
+      this._relayout();
+    });
+    this._children.observe(this.el, { childList: true });
   },
 
   destroy(this: SpInstance) {
     (this._observer as ResizeObserver | undefined)?.disconnect();
+    (this._children as MutationObserver | undefined)?.disconnect();
   },
 
   methods: {
+    _collect(this: SpInstance): void {
+      const known = this._panels as Panel[];
+      this._panels = [
+        ...this.el.querySelectorAll<HTMLElement>(":scope > .resizable-panel"),
+      ].map(
+        (el): Panel =>
+          known.find((p) => p.el === el) ?? { el, size: 0, saved: 0, collapsed: false, fresh: true },
+      );
+      this._handles = [
+        ...this.el.querySelectorAll<HTMLElement>(":scope > .resizable-handle"),
+      ];
+      if (this._panels.length < 2) return;
+
+      for (const handle of this._handles as HTMLElement[]) {
+        handle.setAttribute("role", "separator");
+        handle.setAttribute(
+          "aria-orientation",
+          this._vertical ? "horizontal" : "vertical",
+        );
+        const before = this._before(handle);
+        if (before) handle.setAttribute("aria-controls", ensureId(before.el));
+        const disabled = this._handleDisabled(handle);
+        handle.tabIndex = disabled ? -1 : 0;
+        if (disabled) handle.setAttribute("aria-disabled", "true");
+        else handle.removeAttribute("aria-disabled");
+        if (this._wired.has(handle)) continue;
+        this._wired.add(handle);
+        this.on(handle, "pointerdown", (e) =>
+          this._onPointerDown(e as PointerEvent, handle));
+        this.on(handle, "keydown", (e) =>
+          this._onKeydown(e as KeyboardEvent, handle));
+        this.on(handle, "dblclick", () => this._onDoubleClick(handle));
+      }
+    },
+
+    _relayout(this: SpInstance): void {
+      const panels = this._panels as Panel[];
+      const axis = this._axis();
+      if (axis <= 0 || panels.length < 2) return;
+      const prev = (this._lastAxis as number) || axis;
+      this._lastAxis = axis;
+      const sizes = panels.every((p) => p.fresh)
+        ? this._initialLayout(axis)
+        : this._admit(this._preserve(this._sizes(), prev, axis), axis);
+      for (const panel of panels) panel.fresh = false;
+      this._layout(sizes);
+    },
+
+    // Panels added later get their size, or an equal share, and the others make
+    // room for them in proportion.
+    _admit(this: SpInstance, sizes: number[], axis: number): number[] {
+      const panels = this._panels as Panel[];
+      if (!panels.some((p) => p.fresh)) return sizes;
+      const stored = this._stored();
+      if (stored) return stored;
+      const next = panels.map((p, i) =>
+        p.fresh ? this._pct(p, "size", 100 / panels.length, axis) : sizes[i]);
+      const sum = (pick: (p: Panel) => boolean) =>
+        panels.reduce((total, p, i) => total + (pick(p) ? next[i] : 0), 0);
+      const fixed = (p: Panel) => p.el.hasAttribute("data-sp-preserve-pixels");
+      const flexible = panels.some((p) => !p.fresh && !fixed(p))
+        ? (p: Panel) => !p.fresh && !fixed(p)
+        : (p: Panel) => !p.fresh;
+      const room = Math.max(0, 100 - sum((p) => !flexible(p)));
+      const total = sum(flexible) || 1;
+      return next.map((size, i) => (flexible(panels[i]) ? (size / total) * room : size));
+    },
+
     // The space the panels share, along the group's direction.
     _axis(this: SpInstance): number {
       const rect = this.el.getBoundingClientRect();
@@ -367,6 +412,7 @@ export const Resizable = define({
         this._move(handle, (px / this._axis()) * 100, start.sizes);
       };
       const up = () => {
+        this._endDrag = null;
         handle.removeEventListener("pointermove", move);
         handle.removeEventListener("pointerup", up);
         handle.removeEventListener("pointercancel", up);
@@ -375,6 +421,7 @@ export const Resizable = define({
         document.body.style.userSelect = "";
         this._settled();
       };
+      this._endDrag = up;
       handle.addEventListener("pointermove", move);
       handle.addEventListener("pointerup", up);
       handle.addEventListener("pointercancel", up);

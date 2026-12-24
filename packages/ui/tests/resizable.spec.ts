@@ -408,3 +408,79 @@ test("sp.resizable(el) exposes layout, setLayout, and resize", async ({
       .resize(document.getElementById("c")!, "119.4px"));
   expect(await layout(page)).toEqual([40, 30, 30]);
 });
+
+const append = (page: Page, html: string) =>
+  page.evaluate(async (markup) => {
+    document.getElementById("group")!.insertAdjacentHTML("beforeend", markup);
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+  }, html);
+
+test("a panel and handle added later join the split", async ({ page }) => {
+  await mount(page, TWO);
+  await append(page, handle("h2") + panel("c", 'data-sp-size="20"'));
+  expect(await layout(page)).toEqual([20, 60, 20]);
+  await expect(page.locator("#h2")).toHaveAttribute("aria-controls", "b");
+  await expect(page.locator("#h2")).toHaveAttribute("tabindex", "0");
+  await drag(page, "h2", 40);
+  expect((await layout(page))[2]).toBeCloseTo(9.95, 1);
+  await drag(page, "h1", 40);
+  expect((await layout(page))[0]).toBeCloseTo(30.05, 1);
+});
+
+test("an added panel without a size gets an equal share", async ({ page }) => {
+  await mount(page, TWO);
+  await append(page, handle("h2") + panel("c"));
+  expect(await layout(page)).toEqual([16.67, 50, 33.33]);
+});
+
+test("a drag goes on when something else is added to the group, and ends when its handle goes", async ({ page }) => {
+  await mount(page, THREE);
+  const fire = (id: string, type: string, x: number) =>
+    page.evaluate(
+      async ([id, type, x]) => {
+        document
+          .getElementById(id as string)!
+          .dispatchEvent(new PointerEvent(type as string, { bubbles: true, button: 0, pointerId: 1, clientX: x as number }));
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+      },
+      [id, type, x],
+    );
+  await fire("h2", "pointerdown", 266);
+  await append(page, `<div style="position:absolute">readout</div>`);
+  await fire("h2", "pointermove", 306);
+  expect((await layout(page))[2]).toBeCloseTo(23.28, 1);
+  await page.evaluate(() => {
+    document.getElementById("h2")!.remove();
+    document.getElementById("c")!.remove();
+  });
+  await expect(page.locator("body")).toHaveCSS("user-select", "auto");
+  await drag(page, "h1", 40);
+  expect(await layout(page)).toHaveLength(2);
+});
+
+test("a removed panel leaves its space to the others", async ({ page }) => {
+  await mount(page, THREE);
+  await page.evaluate(() => {
+    const group = window.sp.resizable(document.querySelector<HTMLElement>("#group")!)!;
+    group.setLayout([20, 30, 50]);
+    document.getElementById("c")!.remove();
+    document.getElementById("h2")!.remove();
+  });
+  expect(await layout(page)).toEqual([40, 60]);
+  await drag(page, "h1", 40);
+  expect((await layout(page))[0]).toBeCloseTo(50.03, 1);
+});
+
+test("a group starts once its panels arrive", async ({ page }) => {
+  await mount(page, group(""));
+  await append(page, panel("a", 'data-sp-size="25"') + handle() + panel("b"));
+  expect(await layout(page)).toEqual([25, 75]);
+  await drag(page, "h1", 100);
+  expect((await layout(page))[0]).toBeCloseTo(50.06, 1);
+});
+
+test("a pixel-preserving panel keeps its width when a panel is added", async ({ page }) => {
+  await mount(page, group(`${panel("a", 'data-sp-size="100px" data-sp-preserve-pixels')}${handle()}${panel("b")}`));
+  await append(page, handle("h2") + panel("c", 'data-sp-size="100px"'));
+  expect(await widths(page)).toEqual([100, 198, 100]);
+});
