@@ -867,6 +867,66 @@ test.describe("the highlight follows the pointer", () => {
     expect(await activeId(page)).toBe("trigger");
   });
 
+  test("going from the deepest submenu to an item of the first menu closes both submenus", async ({ page }) => {
+    await openWithPointer(page, SUBMENU);
+    await page.hover("#subtrigger");
+    await page.hover("#subtrigger2");
+    await page.hover("#s2");
+    await page.waitForTimeout(200);
+    await expect(submenu(page)).toHaveClass(/shown/);
+    await page.hover("#i1");
+    await expect(page.locator("#submenu2")).toHaveClass("dropdown dropdown-sub");
+    await expect(submenu(page)).toHaveClass("dropdown dropdown-sub");
+    await expect(menu(page)).toHaveClass(/shown/);
+    expect(await activeId(page)).toBe("i1");
+  });
+
+  test("going back from the deepest submenu to the one before it keeps that one open", async ({ page }) => {
+    await openWithPointer(page, SUBMENU);
+    await page.hover("#subtrigger");
+    await page.hover("#subtrigger2");
+    await page.hover("#s2");
+    await page.waitForTimeout(200);
+    await page.hover("#s1");
+    await expect(page.locator("#submenu2")).toHaveClass("dropdown dropdown-sub");
+    await page.waitForTimeout(200);
+    await expect(submenu(page)).toHaveClass(/shown/);
+  });
+
+  for (const way of ["hovered", "clicked"]) {
+    test(`a hover menu that was ${way} closes when the pointer leaves from its deepest submenu`, async ({ page }) => {
+      await mount(page, SUBMENU.replace('class="dropdown"', 'class="dropdown" data-sp-mode="hover"'));
+      if (way === "clicked") await page.click("#trigger");
+      else await page.hover("#trigger");
+      await expect(menu(page)).toHaveClass(/shown/);
+      await page.hover("#subtrigger");
+      await page.hover("#subtrigger2");
+      await page.hover("#s2");
+      await page.waitForTimeout(200);
+      await expect(menu(page)).toHaveClass(/shown/);
+      await page.mouse.move(900, 600);
+      for (const id of ["#submenu2", "#submenu"]) await expect(page.locator(id)).toHaveClass("dropdown dropdown-sub");
+      await expect(menu(page)).toHaveClass("dropdown");
+    });
+  }
+
+  test("a menu switched from hover to click stays open when the pointer leaves its submenu", async ({ page }) => {
+    await mount(page, SUBMENU.replace('class="dropdown"', 'class="dropdown" data-sp-mode="hover"'));
+    await page.evaluate(async () => {
+      document.querySelector("#menu")!.removeAttribute("data-sp-mode");
+      const trigger = document.querySelector("#trigger")!;
+      trigger.replaceWith(trigger.cloneNode(true));
+      await new Promise((r) => requestAnimationFrame(r));
+    });
+    await page.click("#trigger");
+    await page.hover("#subtrigger");
+    await page.hover("#s1");
+    await page.mouse.move(900, 600);
+    await expect(submenu(page)).toHaveClass("dropdown dropdown-sub");
+    await page.waitForTimeout(200);
+    await expect(menu(page)).toHaveClass(/shown/);
+  });
+
   test("a submenu closes when the pointer leaves it", async ({ page }) => {
     await openWithPointer(page, SUBMENU);
     await page.hover("#subtrigger");
@@ -900,5 +960,21 @@ test.describe("the highlight follows the pointer", () => {
     await page.hover("#s1");
     await page.mouse.move(900, 600);
     await expect(submenu(page)).toHaveClass("dropdown dropdown-sub");
+  });
+
+  test("a submenu stays open after toggling an item in it, also when the pointer leaves from a deeper one", async ({ page }) => {
+    await openWithPointer(
+      page,
+      SUBMENU.replace('<button id="s1" class="dropdown-item">Email</button>', '<div id="s1" class="dropdown-item dropdown-item-checkbox"><input type="checkbox" />Email</div>'),
+    );
+    await page.hover("#subtrigger");
+    await page.click("#s1");
+    await page.hover("#subtrigger2");
+    await page.hover("#s2");
+    await page.waitForTimeout(200);
+    await page.mouse.move(900, 600);
+    await expect(page.locator("#submenu2")).toHaveClass("dropdown dropdown-sub");
+    await page.waitForTimeout(200);
+    await expect(submenu(page)).toHaveClass(/shown/);
   });
 });

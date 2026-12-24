@@ -86,7 +86,9 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
         this._hovered = item;
         hoverFocus(item);
       });
-      this.on(this.el, "pointerleave", () => {
+      this.on(this.el, "pointerleave", (e) => {
+        // The menus this one was opened from were left before, on the way in.
+        for (let menu = this._parentMenu(); menu && !menu._inUse; menu = menu._parentMenu()) menu._pointerLeft?.(e);
         if (!this._inUse && this._hovered && this._hovered === document.activeElement) this._releaseHover();
       });
 

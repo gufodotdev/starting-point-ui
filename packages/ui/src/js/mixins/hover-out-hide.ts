@@ -11,6 +11,7 @@ export const HoverOutHide: Mixin = {
   },
 
   init(this: SpInstance) {
+    this._pointerLeft = null;
     if (this.config.mode !== "hover") return;
     const trigger = resolveTrigger(this);
     if (!trigger) return;
@@ -34,6 +35,7 @@ export const HoverOutHide: Mixin = {
     const leave = (e: Event) => {
       if ((e as PointerEvent).pointerType !== "touch") scheduleHide();
     };
+    this._pointerLeft = leave;
 
     this.on(trigger, "pointerleave", leave);
     this.on(trigger, "focusout", scheduleHide);
