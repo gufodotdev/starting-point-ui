@@ -215,6 +215,18 @@ test.describe("limits", () => {
 });
 
 test.describe("keyboard", () => {
+  test("without a date or month, it opens on the nearest day the limits allow", async ({ page }) => {
+    const limited = (attrs: string) => SINGLE.replace('data-sp-month="2026-09"', attrs);
+    await mount(page, limited('data-sp-max="2008-06-15"'));
+    await open(page);
+    await expect(page.locator(".calendar-caption")).toHaveText("June 2008");
+    await expect(day(page, "2008-06-15")).toBeFocused();
+    await mount(page, limited('data-sp-min="2099-03-10"'));
+    await open(page);
+    await expect(page.locator(".calendar-caption")).toHaveText("March 2099");
+    await expect(day(page, "2099-03-10")).toBeFocused();
+  });
+
   test("arrow keys move between days, Enter picks, Escape closes", async ({ page }) => {
     await mount(page, PRESET);
     await open(page);

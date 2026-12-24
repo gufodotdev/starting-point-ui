@@ -126,9 +126,13 @@ export const Calendar = define({
       if (this._max && !input.max) input.max = this._max;
     }
 
-    const startIso = (this.config.month as string | undefined) ?? (this._anchorDate() ?? toIso(today())).slice(0, 7);
+    let open = toIso(today());
+    if (this._max && open > this._max) open = this._max;
+    if (this._min && open < this._min) open = this._min;
+    open = this._anchorDate() ?? open;
+    const startIso = (this.config.month as string | undefined) ?? open.slice(0, 7);
     this._month = parseIso(`${startIso}-01`) ?? addMonths(today(), 0);
-    this._focus = this._anchorDate() ?? toIso(today());
+    this._focus = open;
     this._hover = null;
 
     this._body = document.createElement("div");
