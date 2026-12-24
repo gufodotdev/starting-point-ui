@@ -46,6 +46,8 @@ test("the panel is anchored under its trigger", async ({ page }) => {
 });
 
 test("opening one panel closes the other", async ({ page }) => {
+  // Without CSS a closing panel moves the trigger away before the press ends.
+  await page.goto("/styled.html");
   await mount(page, MENU);
   await page.click("#t1");
   await expect(page.locator("#p1")).toHaveClass(/shown/);

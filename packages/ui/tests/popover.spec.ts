@@ -91,6 +91,35 @@ test("stays open when clicking inside the panel", async ({ page }) => {
   await expect(popover(page)).toHaveClass(/shown/);
 });
 
+test("a press inside that focuses what is around the popover keeps it open", async ({ page }) => {
+  await mount(page, `
+    <div id="around" tabindex="-1">
+      <button id="trigger">Open</button>
+      <div id="pop" class="popover" data-sp-toggle="#trigger"><p id="text">Text</p><button id="save">Save</button></div>
+    </div>`);
+  await page.evaluate(() => {
+    document.querySelector("#save")!.addEventListener("click", () => ((window as any).saved = true));
+  });
+  await page.click("#trigger");
+  await expect(popover(page)).toHaveClass(/shown/);
+  await page.click("#text", { delay: 50 });
+  await expect(page.locator("#around")).toBeFocused();
+  await expect(popover(page)).toHaveClass(/shown/);
+  await page.click("#save", { delay: 50 });
+  expect(await page.evaluate(() => (window as any).saved)).toBe(true);
+  await expect(popover(page)).toHaveClass(/shown/);
+});
+
+test("closes when the keyboard moves to what is around the popover", async ({ page, tab }) => {
+  await mount(page, `<div id="around" tabindex="0">${BASIC}</div>`);
+  await page.focus("#trigger");
+  await page.keyboard.press("Enter");
+  await expect(popover(page)).toHaveClass(/shown/);
+  await tab({ shift: true });
+  await expect(page.locator("#around")).toBeFocused();
+  await expect(popover(page)).toHaveClass("popover");
+});
+
 test("a dismiss button closes the popover, not the dialog around it", async ({ page }) => {
   await mount(page, `
     <dialog id="dialog" class="dialog shown">
@@ -115,8 +144,9 @@ test("opening leaves focus in a text field that a tap kept focused, and alone fo
   await click(1);
   await expect(popover(page)).toHaveClass(/shown/);
   await expect(page.locator("#field")).toBeFocused();
-  await page.focus("#around");
+  await page.keyboard.press("Escape");
   await expect(popover(page)).toHaveClass("popover");
+  await page.focus("#around");
   await click(0);
   await expect(popover(page)).toHaveClass(/shown/);
   await expect(page.locator("#around")).toBeFocused();

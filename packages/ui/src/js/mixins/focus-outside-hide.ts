@@ -11,9 +11,13 @@ export const FocusOutsideHide: Mixin = {
       // A panel in the page flow, like one folded into a navbar drawer, is not
       // an overlay.
       if (this._isInFlow?.()) return;
-      const target = e.target as Node;
-      if (anchoredPanels(this.el).some((panel) => panel.contains(target))) return;
+      const target = e.target as HTMLElement;
+      const panels = anchoredPanels(this.el);
+      if (panels.some((panel) => panel.contains(target))) return;
       if (this.trigger?.contains(target)) return;
+      // Pressing something that takes no focus, like a button in Safari, focuses
+      // what is around the panel. The keyboard only gets there by leaving.
+      if (!target.matches(":focus-visible") && panels.some((panel) => target.contains(panel))) return;
       this.hide();
     });
   },

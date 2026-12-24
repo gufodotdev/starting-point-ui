@@ -27,9 +27,10 @@ test("an element that fails to start is reported and the rest of the page still 
   expect(errors).toHaveLength(1);
   expect(errors[0]).toContain("not a valid selector");
 
+  // First on the page, so the closing menu doesn't move it before the press ends.
   await page.evaluate(() => {
     document.body.insertAdjacentHTML(
-      "beforeend",
+      "afterbegin",
       `<button id="late">Open</button><div id="late-menu" class="dropdown" data-sp-toggle="#late"></div>`,
     );
   });

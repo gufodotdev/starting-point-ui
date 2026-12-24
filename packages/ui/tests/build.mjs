@@ -1,6 +1,6 @@
 // Bundles the JS for the test harness. Tests inject their own markup and assert
 // behavior (events, attributes, DOM state) on a page without CSS. The few about
-// looks load styled.html, with the classes that forced-colors.spec.ts uses.
+// looks load styled.html, with the classes that the specs use.
 
 import tailwindcss from "@tailwindcss/postcss";
 import * as esbuild from "esbuild";
@@ -31,7 +31,7 @@ await writeFile(
 
 const { css } = await postcss([tailwindcss()]).process(
   `@import "tailwindcss" source(none);
-  @source "../forced-colors.spec.ts";
+  @source "../*.spec.ts";
   @import "../../src/css/index.css";`,
   { from: join(out, "styled.css") },
 );
