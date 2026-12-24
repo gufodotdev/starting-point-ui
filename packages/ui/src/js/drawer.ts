@@ -78,6 +78,7 @@ export const Drawer = define({
     this.on(panel, "pointermove", (e) => this._dragMove(e as PointerEvent));
     this.on(panel, "pointerup", (e) => this._dragEnd(e as PointerEvent));
     this.on(panel, "pointercancel", () => this._dragCancel());
+    this.on(panel, "touchmove", (e) => this._holdTouch(e as TouchEvent));
   },
 
   methods: {
@@ -240,14 +241,25 @@ export const Drawer = define({
       // interactive element never drags.
       if (target.closest(INTERACTIVE) && e.pointerType !== "touch") return;
 
-      // A scrolled drawer-content owns the gesture; drags only begin from
-      // its resting edge.
       const { axis, sign } = this._direction();
-      const scroller = target.closest(".drawer-content");
-      if (scroller && axis === "y") {
-        if (sign > 0 && scroller.scrollTop > 0) return;
-        const max = scroller.scrollHeight - scroller.clientHeight;
-        if (sign < 0 && scroller.scrollTop < max) return;
+      const touch = e.pointerType === "touch";
+      this._scrolls = false;
+      for (let el: HTMLElement | null = target; el && el !== this._panel; el = el.parentElement) {
+        // Overlays and custom controls handle their own gestures.
+        if (el.matches("[popover], dialog, [data-sp-no-drag]")) return;
+        const { overflowX, overflowY } = getComputedStyle(el);
+        if (axis === "x") {
+          // drawer-content itself only pans vertically.
+          const pans = el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(overflowX);
+          if (touch && pans && !el.matches(".drawer-content")) return;
+          continue;
+        }
+        const max = el.scrollHeight - el.clientHeight - 1;
+        if (max <= 0 || !/auto|scroll/.test(overflowY)) continue;
+        // A scrolled element owns the gesture; drags only begin from its
+        // resting edge.
+        if (sign > 0 ? el.scrollTop > 0 : el.scrollTop < max) return;
+        this._scrolls = touch;
       }
 
       this._pending = true;
@@ -291,14 +303,15 @@ export const Drawer = define({
       if (this._pending && e.pointerId === this._pointerId) {
         const dx = e.clientX - (this._startX as number);
         const dy = e.clientY - (this._startY as number);
-        const { axis } = this._direction();
+        const { axis, sign } = this._direction();
         const main = axis === "y" ? dy : dx;
         const cross = axis === "y" ? dx : dy;
         if (Math.abs(main) < COMMIT_THRESHOLD) {
           if (Math.abs(cross) > COMMIT_THRESHOLD * 2) this._pending = false;
           return;
         }
-        if (Math.abs(cross) > Math.abs(main)) {
+        // Away from the closing side, a touch scrolls the content.
+        if (Math.abs(cross) > Math.abs(main) || (this._scrolls && main * sign < 0)) {
           this._pending = false;
           return;
         }
@@ -333,6 +346,19 @@ export const Drawer = define({
       const samples = this._samples as { t: number; pos: number }[];
       samples.push({ t: e.timeStamp, pos });
       if (samples.length > 5) samples.shift();
+    },
+
+    // drawer-content leaves vertical touches to the browser, which decides on
+    // the first move whether to scroll. Cancelling it keeps the pointer events.
+    _holdTouch(this: SpInstance, e: TouchEvent): void {
+      if (!e.cancelable) return;
+      const { axis, sign } = this._direction();
+      const dx = e.touches[0].clientX - (this._startX as number);
+      const dy = e.touches[0].clientY - (this._startY as number);
+      const main = axis === "y" ? dy : dx;
+      const cross = axis === "y" ? dx : dy;
+      const drags = Math.abs(main) > Math.abs(cross) && !(this._scrolls && main * sign < 0);
+      if (this._dragging || (this._pending && drags)) e.preventDefault();
     },
 
     _velocity(this: SpInstance): number {

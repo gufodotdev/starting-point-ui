@@ -186,6 +186,95 @@ test("a touch drag may start on an interactive element", async ({ page }) => {
   await expect(drawer(page)).not.toHaveClass(/shown/, { timeout: 3000 });
 });
 
+test.describe("touch on drawer-content", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+
+  const content = (rows: number) => `
+    <meta name="viewport" content="width=device-width">
+    <button id="trigger">Open</button>
+    <dialog class="drawer" data-sp-toggle="#trigger" style="position: fixed; inset: 0; margin: 0; padding: 0; border: 0; width: 100%; height: 100%">
+      <div class="drawer-panel" style="position: absolute; bottom: 0; width: 100%; touch-action: none">
+        <h2 class="drawer-title">Title</h2>
+        <div class="drawer-content" style="height: 300px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y">
+          <div style="height: ${rows * 40}px">Rows</div>
+          <div class="popover" popover="manual" style="width: 200px; height: 200px">Popover</div>
+        </div>
+      </div>
+    </dialog>`;
+
+  async function swipe(page: Page, dy: number, selector = ".drawer-content", dx = 0) {
+    const client = await page.context().newCDPSession(page);
+    const box = (await page.locator(selector).boundingBox())!;
+    const at = (part: number) => [{ x: box.x + 100 + dx * part, y: box.y + 120 + dy * part }];
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+    for (let i = 1; i <= 10; i++) {
+      await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(i / 10) });
+      await page.waitForTimeout(16);
+    }
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  }
+
+  const scrollTop = (page: Page) => page.locator(".drawer-content").evaluate((el) => Math.round(el.scrollTop));
+
+  test("a swipe down dismisses", async ({ page }) => {
+    await mount(page, content(2));
+    await page.tap("#trigger");
+    await expect(drawer(page)).toHaveClass(/shown/);
+    await swipe(page, 250);
+    await expect(drawer(page)).toHaveClass("drawer");
+  });
+
+  test("scrolls first, and dismisses from the top", async ({ page }) => {
+    await mount(page, content(30));
+    await page.tap("#trigger");
+    await expect(drawer(page)).toHaveClass(/shown/);
+    await swipe(page, -100);
+    await expect.poll(() => scrollTop(page)).toBeGreaterThan(50);
+    await swipe(page, 250);
+    await expect.poll(() => scrollTop(page)).toBe(0);
+    await expect(drawer(page)).toHaveClass(/shown/);
+    await expect(drawer(page)).not.toHaveClass(/dragging/);
+    await swipe(page, 250);
+    await expect(drawer(page)).toHaveClass("drawer");
+  });
+
+  test("a swipe in a popover leaves the drawer alone", async ({ page }) => {
+    await mount(page, content(2));
+    await page.tap("#trigger");
+    await expect(drawer(page)).toHaveClass(/shown/);
+    await page.locator(".popover").evaluate((el) => (el as any).showPopover());
+    await swipe(page, 250, ".popover");
+    await page.waitForTimeout(300);
+    await expect(drawer(page)).toHaveClass("drawer shown");
+  });
+
+  test("a swipe in a dialog inside the drawer leaves the drawer alone", async ({ page }) => {
+    const nested = '<dialog class="dialog"><div class="dialog-panel" style="width: 200px; height: 300px">Nested</div></dialog>';
+    await mount(page, content(2).replace("Rows", `Rows${nested}`));
+    await page.tap("#trigger");
+    await expect(drawer(page)).toHaveClass(/shown/);
+    await page.locator(".dialog").evaluate((el) => (window as any).sp.dialog(el).show());
+    await expect(page.locator(".dialog")).toHaveClass(/shown/);
+    await swipe(page, 250, ".dialog-panel");
+    await page.waitForTimeout(300);
+    await expect(drawer(page)).toHaveClass("drawer shown");
+  });
+
+  test("content that scrolls sideways keeps its swipes in a side drawer", async ({ page }) => {
+    const wide = '<div id="wide" style="overflow-x: auto"><div style="width: 1500px; height: 200px">Wide</div></div>';
+    await page.setViewportSize({ width: 844, height: 600 });
+    await mount(page, content(2).replace('class="drawer"', 'class="drawer drawer-end"').replace("Rows", wide));
+    await page.tap("#trigger");
+    await expect(drawer(page)).toHaveClass(/shown/);
+    const left = () => page.locator("#wide").evaluate((el) => el.scrollLeft);
+    await swipe(page, 0, "#wide", -90);
+    await expect.poll(left).toBeGreaterThan(40);
+    await swipe(page, 0, "#wide", 200);
+    await expect.poll(left).toBe(0);
+    await expect(drawer(page)).toHaveClass("drawer drawer-end shown");
+  });
+});
+
 test("a touch tap on an interactive element does not engage the drag", async ({
   page,
 }) => {
