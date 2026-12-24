@@ -222,14 +222,21 @@ export const Combobox = define({
     // Options that load later bring their selection with them. A search that
     // swaps the options must not drop the chips of the ones it leaves out.
     _adoptAdded(this: SpInstance): void {
-      const checked = (this._checkedItems() as HTMLElement[]).map(itemLabel);
-      const chips = [...(this._chips?.querySelectorAll(".combobox-chip[data-sp-clone]") ?? [])];
-      if (!checked.length || !chips.every((chip) => checked.includes(chip.textContent))) {
-        this._syncRequired();
-        return;
+      const input = this._anchorInput as HTMLInputElement | null;
+      const chips = this._chips as HTMLElement | null;
+      const checked = this._checkedItems().length > 0;
+      if (chips) {
+        const labels = [...this.el.querySelectorAll<HTMLElement>(ITEM)].map(itemLabel);
+        const generated = () => [...chips.querySelectorAll<HTMLElement>(".combobox-chip[data-sp-clone]")];
+        const leftOut = generated().filter((chip) => !labels.includes(chip.textContent ?? ""));
+        this._renderChips();
+        const next = generated()[0] ?? input;
+        if (next) next.before(...leftOut);
+      } else if (input && checked && !this._isMounted()) {
+        input.value = this._selectedLabel();
       }
-      this._sync();
-      if (this._anchorInput && !this._chips && !this._isMounted()) this._anchorInput.value = this._selectedLabel();
+      if (checked) this._syncClear();
+      this._syncRequired();
     },
 
     filter(this: SpInstance, query: string): void {

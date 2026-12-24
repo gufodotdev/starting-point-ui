@@ -481,13 +481,27 @@ test.describe("framework rendering", () => {
     await expect(page.locator("#chips .combobox-chip:visible")).toHaveText(["Next.js", "Nuxt.js"]);
   });
 
+  const load = (page: Page, html: string) =>
+    page.evaluate((h) => (document.querySelector("#cb .combobox-list")!.innerHTML = h), html);
+
   test("a server search that leaves out a selected option keeps its chip", async ({ page }) => {
     await mount(page, CHIPS);
+    const chips = page.locator("#chips .combobox-chip:visible");
     await page.click("#chin");
-    await page.click("#i2");
-    await page.evaluate((html) => (document.querySelector("#cb .combobox-list")!.innerHTML = html), option("Astro", "checked") + option("Angular"));
-    await expect(page.locator("#cb .combobox-item").last()).toHaveRole("option");
-    await expect(page.locator("#chips .combobox-chip:visible")).toHaveText(["Next.js", "Astro"]);
+    await load(page, option("Astro", "checked") + option("Angular"));
+    await expect(chips).toHaveText(["Next.js", "Astro"]);
+    await load(page, "");
+    await expect(page.locator("#cb .combobox-item")).toHaveCount(0);
+    await expect(chips).toHaveText(["Next.js", "Astro"]);
+  });
+
+  test("options that load again replace the chips with their own selection", async ({ page }) => {
+    await mount(page, CHIPS);
+    const chips = page.locator("#chips .combobox-chip:visible");
+    await load(page, option("Next.js") + option("Astro", "checked"));
+    await expect(chips).toHaveText(["Astro"]);
+    await load(page, option("Next.js") + option("Astro"));
+    await expect(chips).toHaveCount(0);
   });
 
   test("options a server search swaps in are wired and pickable", async ({ page }) => {
