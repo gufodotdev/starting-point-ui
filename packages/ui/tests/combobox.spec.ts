@@ -125,6 +125,31 @@ test.describe("input-anchored", () => {
     await expect(page.locator("#i2 input")).toBeChecked();
   });
 
+  test("a required option reports on the field until one is picked", async ({ page }) => {
+    await mount(page, `<form>${INPUT_ANCHORED.replaceAll('name="fw"', 'name="fw" required')}</form>`);
+    const valid = () => page.evaluate(() => document.querySelector("form")!.reportValidity());
+    expect(await valid()).toBe(false);
+    expect(await activeId(page)).toBe("fw");
+    await page.click("#field");
+    await page.click("#i2");
+    expect(await valid()).toBe(true);
+    await page.click("#clear");
+    expect(await valid()).toBe(false);
+  });
+
+  test("a required option is enforced from when it loads until the list is gone", async ({ page }) => {
+    await mount(page, `<form>${INPUT_ANCHORED}</form>`);
+    const valid = () => page.evaluate(() => document.querySelector("form")!.checkValidity());
+    const message = () => page.evaluate(() => document.querySelector<HTMLInputElement>("#fw")!.validationMessage);
+    expect(await valid()).toBe(true);
+    await page.evaluate(() => {
+      document.querySelector(".combobox-list")!.innerHTML = '<div class="combobox-item"><input type="radio" name="fw" value="vue" required /> Vue</div>';
+    });
+    await expect.poll(message).not.toBe("");
+    await page.evaluate(() => document.querySelector("#cb")!.remove());
+    await expect.poll(message).toBe("");
+  });
+
   test("wires combobox ARIA onto the field input and syncs aria-expanded", async ({ page }) => {
     await mount(page, INPUT_ANCHORED);
     await expect(page.locator("#fw")).toHaveRole("combobox");
@@ -303,6 +328,14 @@ test.describe("chips multi-select", () => {
     await page.click("#chips .combobox-chip:visible .combobox-chip-remove");
     await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(1);
     await expect(page.locator("#i1 input")).toBeChecked();
+  });
+
+  test("a required field counts its chips as the value", async ({ page }) => {
+    await mount(page, `<form>${CHIPS.replace('id="chin"', 'id="chin" required')}</form>`);
+    const valid = () => page.evaluate(() => document.querySelector("form")!.checkValidity());
+    expect(await valid()).toBe(true);
+    await page.click("#chips .combobox-chip:visible .combobox-chip-remove");
+    expect(await valid()).toBe(false);
   });
 
   test("a form reset restores the chips", async ({ page }) => {

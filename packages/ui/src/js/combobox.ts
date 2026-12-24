@@ -48,6 +48,7 @@ export const Combobox = define({
     const list = this.el.querySelector<HTMLElement>(".combobox-list");
     this._chips = chips;
     this._anchorInput = anchorInput;
+    this._required = !!chips && !!anchorInput?.required;
     this._clearBtn = trigger?.querySelector<HTMLButtonElement>(".combobox-clear") ?? null;
 
     // WAI-ARIA combobox semantics on the field input.
@@ -68,7 +69,10 @@ export const Combobox = define({
     }
 
     this._wireItems();
-    this._observer = new MutationObserver(() => this._wireItems());
+    this._observer = new MutationObserver(() => {
+      this._wireItems();
+      this._syncRequired();
+    });
     this._observer.observe(list ?? this.el, { childList: true, subtree: true });
 
     // Pressing an item must not blur the input: on mobile the blur dismisses
@@ -159,30 +163,26 @@ export const Combobox = define({
       if (anchorInput) anchorInput.value = chips ? "" : this._selectedLabel();
     });
 
-    this._renderChips();
+    // The field text and chips follow the checked options.
+    const settle = () => {
+      this._sync();
+      if (anchorInput && !chips) anchorInput.value = this._selectedLabel();
+    };
+    settle();
     if (chips) {
       this._chipObserver = new MutationObserver(() => this._hideAuthoredChips());
       this._chipObserver.observe(chips, { childList: true });
     }
-    this._syncClear();
-    if (anchorInput && !chips) anchorInput.value = this._selectedLabel();
 
     const form = anchorInput?.form ?? this.el.closest("form");
-    if (form) {
-      this.on(form, "reset", () => {
-        setTimeout(() => {
-          this._syncSelected();
-          this._renderChips();
-          this._syncClear();
-          if (anchorInput && !chips) anchorInput.value = this._selectedLabel();
-        });
-      });
-    }
+    if (form) this.on(form, "reset", () => setTimeout(settle));
   },
 
   destroy(this: SpInstance) {
     (this._observer as MutationObserver | undefined)?.disconnect();
     this._chipObserver?.disconnect();
+    if (this._required) (this._anchorInput as HTMLInputElement).required = true;
+    if (this._missing) (this._anchorInput as HTMLInputElement).setCustomValidity("");
     (this._chips as HTMLElement | null)?.querySelectorAll(".combobox-chip[data-sp-clone]").forEach((chip) => chip.remove());
     for (const chip of (this._authoredChips as Set<HTMLElement> | undefined) ?? []) chip.hidden = false;
   },
@@ -243,9 +243,7 @@ export const Combobox = define({
       // click() keeps the change event native so every listener hears it,
       // including React's click-based onChange.
       if (multiple || !input.checked) input.click();
-      this._syncSelected();
-      this._renderChips();
-      this._syncClear();
+      this._sync();
 
       const anchorInput = this._anchorInput as HTMLInputElement | null;
       if (this._chips) {
@@ -274,9 +272,7 @@ export const Combobox = define({
       });
       const anchorInput = this._anchorInput as HTMLInputElement | null;
       if (anchorInput) anchorInput.value = "";
-      this._syncSelected();
-      this._renderChips();
-      this._syncClear();
+      this._sync();
       this.filter("");
     },
 
@@ -323,10 +319,27 @@ export const Combobox = define({
         input.checked = false;
         input.dispatchEvent(new Event("change", { bubbles: true }));
       }
+      this._sync();
+      (this._anchorInput as HTMLInputElement | null)?.focus();
+    },
+
+    _sync(this: SpInstance): void {
       this._syncSelected();
       this._renderChips();
       this._syncClear();
-      (this._anchorInput as HTMLInputElement | null)?.focus();
+      this._syncRequired();
+    },
+
+    // The browser can only point at the field, as the options sit in a closed
+    // list. A chips field is always empty, so its chips count as the value.
+    _syncRequired(this: SpInstance): void {
+      const field = this._anchorInput as HTMLInputElement | null;
+      if (!field) return;
+      if (this._required) field.required = this._checkedItems().length === 0;
+      const missing = [...this.el.querySelectorAll<HTMLInputElement>(`${ITEM} input`)].find((input) => input.validity.valueMissing);
+      if (!missing && !this._missing) return;
+      this._missing = !!missing;
+      field.setCustomValidity(missing?.validationMessage ?? "");
     },
 
     _syncSelected(this: SpInstance): void {
