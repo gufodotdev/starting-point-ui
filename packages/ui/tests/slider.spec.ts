@@ -62,6 +62,21 @@ test("a form submits the slider value", async ({ page }) => {
   expect(await read()).toBe("85");
 });
 
+test("a form reset repaints the fill and its value targets", async ({ page }) => {
+  await mount(
+    page,
+    `<form>
+       <input type="range" class="slider" id="vol" value="60" />
+       <span id="out" data-sp-slider-value="vol"></span>
+       <button type="reset">Reset</button>
+     </form>`,
+  );
+  await page.locator(".slider").fill("85");
+  await page.locator("[type=reset]").click();
+  await expect(page.locator("#out")).toHaveText("60");
+  expect(await val(page)).toBe("60%");
+});
+
 test("sp.slider(el).update() refreshes after programmatic changes", async ({ page }) => {
   await mount(
     page,
@@ -96,6 +111,14 @@ test.describe("slider range", () => {
       return [el.style.getPropertyValue("--val-min"), el.style.getPropertyValue("--val-max")];
     });
     expect(vars).toEqual(["40%", "75%"]);
+  });
+
+  test("a form reset repaints the shared fill", async ({ page }) => {
+    await mount(page, `<form>${RANGE}<button type="reset">Reset</button></form>`);
+    await page.locator("#lo").fill("40");
+    await expect(page.locator("#range")).toHaveCSS("--val-min", "40%");
+    await page.locator("[type=reset]").click();
+    await expect(page.locator("#range")).toHaveCSS("--val-min", "25%");
   });
 
   test("thumbs may meet but never cross", async ({ page }) => {

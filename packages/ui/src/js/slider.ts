@@ -11,6 +11,8 @@ export const Slider = define({
   init(this: SpInstance) {
     this.update();
     this.on(this.el, "input", () => this.update());
+    const form = (this.el as HTMLInputElement).form;
+    if (form) this.on(form, "reset", () => setTimeout(() => this.update()));
   },
 
   methods: {
@@ -51,6 +53,8 @@ export const SliderRange = define({
         this.update();
       });
     }
+    const form = this._inputs[0]?.form;
+    if (form) this.on(form, "reset", () => setTimeout(() => this.update()));
     this.on(document, "pointerup", () => this._release());
     this.on(document, "pointercancel", () => this._release());
   },

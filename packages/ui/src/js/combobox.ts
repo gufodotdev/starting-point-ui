@@ -164,6 +164,18 @@ export const Combobox = define({
     }
     this._syncClear();
     if (anchorInput && !chips) anchorInput.value = this._selectedLabel();
+
+    const form = anchorInput?.form ?? this.el.closest("form");
+    if (form) {
+      this.on(form, "reset", () => {
+        setTimeout(() => {
+          this._syncSelected();
+          this._renderChips();
+          this._syncClear();
+          if (anchorInput && !chips) anchorInput.value = this._selectedLabel();
+        });
+      });
+    }
   },
 
   destroy(this: SpInstance) {

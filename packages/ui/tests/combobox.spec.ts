@@ -209,6 +209,27 @@ test.describe("input-anchored", () => {
     await expect(page.locator("#clear")).toBeVisible();
   });
 
+  test("a form reset restores the preselected option", async ({ page }) => {
+    await mount(page, `<form>${PRESELECTED}<button id="reset" type="reset">Reset</button></form>`);
+    await page.locator("#fw").click();
+    await page.locator("#i3").click();
+    await expect(page.locator("#fw")).toHaveValue("Nuxt.js");
+    await page.locator("#reset").click();
+    await expect(page.locator("#fw")).toHaveValue("Astro");
+    await expect(page.locator("#i2")).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator("#i3")).toHaveAttribute("aria-selected", "false");
+  });
+
+  test("a form reset empties a field that started empty", async ({ page }) => {
+    await mount(page, `<form>${INPUT_ANCHORED}<button id="reset" type="reset">Reset</button></form>`);
+    await page.locator("#fw").click();
+    await page.locator("#i1").click();
+    await expect(page.locator("#clear")).toBeVisible();
+    await page.locator("#reset").click();
+    await expect(page.locator("#fw")).toHaveValue("");
+    await expect(page.locator("#clear")).toBeHidden();
+  });
+
   test("typing highlights nothing unless auto highlight is on", async ({ page }) => {
     await mount(page, INPUT_ANCHORED);
     await page.fill("#fw", "as");
@@ -266,6 +287,16 @@ test.describe("chips multi-select", () => {
     await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(0);
     await expect(page.locator("#i1 input")).not.toBeChecked();
     expect(await changes(page)).toEqual(["next:false"]);
+  });
+
+  test("a form reset restores the chips", async ({ page }) => {
+    await mount(page, `<form>${CHIPS}<button id="reset" type="reset">Reset</button></form>`);
+    await page.locator("#chin").click();
+    await page.locator("#i1").click();
+    await page.locator("#i2").click();
+    await expect(page.locator(".combobox-chip:visible")).toHaveText(["Astro"]);
+    await page.locator("#reset").click();
+    await expect(page.locator(".combobox-chip:visible")).toHaveText(["Next.js"]);
   });
 
   test("Backspace in the empty chips input removes the newest chip", async ({ page }) => {
