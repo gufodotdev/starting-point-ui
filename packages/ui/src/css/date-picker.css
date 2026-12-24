@@ -37,6 +37,8 @@
 
 @utility date-picker-value {
   @layer l1.l2 {
+    @apply line-clamp-1 break-all;
+
     &:empty::before {
       content: attr(data-sp-placeholder);
       @apply text-muted-foreground;
