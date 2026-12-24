@@ -41,6 +41,20 @@ test("opens from its trigger and enters the top layer", async ({ page }) => {
   expect(await menu(page).evaluate((el) => el.matches(":popover-open"))).toBe(true);
 });
 
+test("slides and zooms in", async ({ page }) => {
+  await page.goto("/styled.html");
+  await mount(page, BASIC.replace('class="dropdown"', 'class="dropdown" style="animation-duration: 60s"'));
+  await page.click("#trigger");
+  const start = await menu(page).evaluate((el) => {
+    const [animation] = el.getAnimations();
+    animation.pause();
+    animation.currentTime = 0;
+    const { a, f } = new DOMMatrix(getComputedStyle(el).transform);
+    return { scale: a.toFixed(2), y: f.toFixed(0) };
+  });
+  expect(start).toEqual({ scale: "0.95", y: "-8" });
+});
+
 test("ArrowDown from the trigger focuses the first item", async ({ page }) => {
   await mount(page, BASIC);
   await page.click("#trigger");
