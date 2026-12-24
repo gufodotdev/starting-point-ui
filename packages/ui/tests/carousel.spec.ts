@@ -150,6 +150,23 @@ test("arrow keys in a slide's field stay with the field", async ({ page }) => {
   expect(await scrollLeft(page)).toBe(0);
 });
 
+test("in RTL a flick and the arrow keys follow the reading direction", async ({ page }) => {
+  await mount(page, `<div dir="rtl">${BASIC}</div>`);
+  await page.click("#next");
+  await expect.poll(() => scrollLeft(page)).toBe(-200);
+  const box = (await page.locator(".carousel-content").boundingBox())!;
+  await page.mouse.move(box.x + 60, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 130, box.y + 20, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(() => scrollLeft(page)).toBe(-400);
+  await page.focus("#prev");
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => scrollLeft(page)).toBe(-200);
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(() => scrollLeft(page)).toBe(-400);
+});
+
 test("vertical mode scrolls on ArrowDown and ArrowUp", async ({ page }) => {
   await mount(page, VERTICAL);
   const scrollTop = () =>

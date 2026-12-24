@@ -73,8 +73,9 @@ export const Carousel = define({
       // A field or a component inside a slide keeps its own arrow keys.
       if (e.defaultPrevented || (e.target as HTMLElement).closest(FIELD)) return;
       const key = (e as KeyboardEvent).key;
-      const prevKey = this._vertical ? "ArrowUp" : "ArrowLeft";
-      const nextKey = this._vertical ? "ArrowDown" : "ArrowRight";
+      const [left, right] = this._rtl() ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"];
+      const prevKey = this._vertical ? "ArrowUp" : left;
+      const nextKey = this._vertical ? "ArrowDown" : right;
       if (key !== prevKey && key !== nextKey) return;
       e.preventDefault();
       if (key === prevKey) this.prev();
@@ -130,6 +131,10 @@ export const Carousel = define({
       return [...this.el.querySelectorAll<HTMLElement>(selector)].filter(
         (el) => el.closest(".carousel") === this.el,
       );
+    },
+
+    _rtl(this: SpInstance): boolean {
+      return getComputedStyle(this.el).direction === "rtl";
     },
 
     _rectStart(this: SpInstance, rect: DOMRect): number {
@@ -328,9 +333,10 @@ export const Carousel = define({
         this._sync();
         // Velocity only advances a flick that stayed on the starting slide;
         // a drag that already crossed to another slide settles there.
+        const forward = !this._vertical && this._rtl() ? velocity > 0 : velocity < 0;
         const flick =
           Math.abs(velocity) > 0.4 && this._index === startIndex
-            ? velocity < 0
+            ? forward
               ? 1
               : -1
             : 0;
