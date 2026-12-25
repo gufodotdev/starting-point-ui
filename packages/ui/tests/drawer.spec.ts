@@ -200,6 +200,21 @@ test.describe("with a mouse", () => {
     await expect(drawer(page)).toHaveClass("drawer");
   });
 
+  for (const [hold, name, cls] of [[0, "a flick closes", "drawer"], [600, "a short pull that is held still stays open", "drawer shown"]] as const) {
+    test(name, async ({ page }) => {
+      const { x, y } = await open(page);
+      await page.mouse.down();
+      for (let i = 1; i <= 4; i++) {
+        await page.mouse.move(x + 300, y + 6 + i * 15);
+        await page.waitForTimeout(8);
+      }
+      await page.waitForTimeout(hold);
+      await page.mouse.up();
+      await expect(drawer(page)).not.toHaveClass(/dragging|hide/);
+      await expect(drawer(page)).toHaveClass(cls);
+    });
+  }
+
   test("the right button doesn't drag", async ({ page }) => {
     const { x, y } = await open(page);
     await page.mouse.down({ button: "right" });

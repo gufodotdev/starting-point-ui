@@ -366,12 +366,13 @@ export const Drawer = define({
       if (this._dragging || (this._pending && drags)) e.preventDefault();
     },
 
-    _velocity(this: SpInstance): number {
+    // Measured up to the release, as holding still sends no moves.
+    _velocity(this: SpInstance, released: number): number {
       const samples = this._samples as { t: number; pos: number }[];
       if (samples.length < 2) return 0;
       const first = samples[0];
       const last = samples[samples.length - 1];
-      const dt = last.t - first.t;
+      const dt = released - first.t;
       if (dt < 10) return 0;
       return ((last.pos - first.pos) * this._direction().sign) / dt;
     },
@@ -384,7 +385,7 @@ export const Drawer = define({
       if (!this._dragging || e.pointerId !== this._pointerId) return;
       this._dragging = false;
       const translate = (this._translate as number) ?? 0;
-      const velocity = this._velocity();
+      const velocity = this._velocity(e.timeStamp);
       const size = this._size();
       const snaps = this._snaps as number[];
 
