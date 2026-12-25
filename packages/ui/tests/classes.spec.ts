@@ -372,6 +372,135 @@ test.describe("sidebar", () => {
   });
 });
 
+test.describe("a class of the app's own, written just before the state changes", () => {
+  const PANEL = `<button id="trigger">More</button><div id="panel" class="collapsible" data-sp-toggle="#trigger">Text</div>`;
+  const settle = (page: Page) => page.evaluate(() => new Promise((r) => setTimeout(r, 50)));
+
+  // Refusing after many events ends the loop a failure would leave the page in.
+  const mark = (page: Page, selector: string, on: string[], off: string[] = []) =>
+    page.locator(selector).evaluate(
+      (el, [add, remove]) => {
+        let count = 0;
+        for (const type of [...add, ...remove]) {
+          el.addEventListener(type, (e) => {
+            if (++count > 20) return e.preventDefault();
+            el.classList.toggle("mine", add.includes(type));
+          });
+        }
+      },
+      [on, off],
+    );
+
+  for (const [name, on, off] of [
+    ["added and removed", ["sp-beforeexpand"], ["sp-beforecollapse"]],
+    ["added on closing", ["sp-beforecollapse"], []],
+  ] as const) {
+    test(`a collapsible keeps toggling, ${name}`, async ({ page }) => {
+      await mount(page, PANEL);
+      await mark(page, "#panel", [...on], [...off]);
+      for (const open of [true, false, true, false]) {
+        await page.click("#trigger");
+        await settle(page);
+        await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", String(open));
+        await expect(page.locator("#panel")).toHaveClass(open ? /expanded/ : /^collapsible( mine)?$/);
+      }
+    });
+  }
+
+  test("a sidebar keeps toggling", async ({ page }) => {
+    await mount(page, `<button id="trigger">Menu</button><aside id="side" class="sidebar" data-sp-toggle="#trigger" data-sp-collapse="icon"></aside>`);
+    await mark(page, "#side", ["sp-beforeexpand"], ["sp-beforecollapse"]);
+    for (const collapsed of [true, false, true, false]) {
+      await page.click("#trigger");
+      await settle(page);
+      await expect(page.locator("#trigger")).toHaveAttribute("aria-expanded", String(!collapsed));
+    }
+  });
+
+  test("tabs move on step by step", async ({ page }) => {
+    const tab = (n: number) => `<button id="t${n}" class="tab${n === 1 ? " active" : ""}" data-sp-toggle="#s${n}">${n}</button>`;
+    await mount(page, `<div id="list" class="tab-list">${[1, 2, 3, 4].map(tab).join("")}</div>${[1, 2, 3, 4].map((n) => `<div id="s${n}" class="tab-content">${n}</div>`).join("")}`);
+    for (const n of [2, 3, 4]) {
+      await page.evaluate((next) => {
+        document.querySelector(".tab.active")!.classList.add("done");
+        (window as any).sp.tabs(document.querySelector("#list")).select(document.querySelector(`#t${next}`));
+      }, n);
+      await settle(page);
+      await expect(page.locator(".tab[aria-selected=true]")).toHaveId(`t${n}`);
+    }
+  });
+});
+
+test.describe("a method called after the app's own write in the same task", () => {
+  const ACCORDION = `<div class="accordion">${["one", "two"].map((id) => `<button id="${id}-trigger">Open</button><div id="${id}" class="accordion-panel" data-sp-toggle="#${id}-trigger">Text</div>`).join("")}</div>`;
+  const run = async (page: Page, html: string, code: string) => {
+    await mount(page, html);
+    await page.evaluate(`{
+      const $ = (id) => document.getElementById(id);
+      let count = 0;
+      const on = (el, type, fn) => el.addEventListener(type, (e) => (++count > 20 ? e.preventDefault() : fn(e)));
+      const { collapsible, sidebar, tabs } = sp;
+      ${code}
+    }`);
+    await page.waitForTimeout(100);
+  };
+  const expanded = (page: Page) => page.locator("[aria-expanded]").evaluateAll((els) => els.map((el) => el.getAttribute("aria-expanded")).join());
+
+  for (const [name, start, code, open] of [
+    ["expand", "expanded", "$('panel').classList.remove('expanded'); collapsible($('panel')).expand()", true],
+    ["collapse", "", "$('panel').classList.add('expanded'); collapsible($('panel')).collapse()", false],
+    [
+      "expand and collapse, around a class of its own",
+      "",
+      "on($('panel'), 'sp-expand', () => $('panel').classList.add('mine')); on($('panel'), 'sp-beforecollapse', () => $('panel').classList.remove('mine')); collapsible($('panel')).expand(); collapsible($('panel')).collapse()",
+      false,
+    ],
+  ] as const) {
+    test(`wins in a collapsible (${name})`, async ({ page }) => {
+      await run(page, `<button id="trigger">More</button><div id="panel" class="collapsible ${start}" data-sp-toggle="#trigger">Text</div>`, code);
+      expect(await expanded(page)).toBe(String(open));
+      await expect(page.locator("#panel")).toHaveClass(open ? /expanded/ : /^collapsible$/);
+    });
+  }
+
+  for (const name of ["expanded", "mine"]) {
+    test(`wins in an accordion where the app adds "${name}" before each panel opens`, async ({ page }) => {
+      await run(
+        page,
+        ACCORDION,
+        `for (const el of [$("one"), $("two")]) {
+          on(el, "sp-beforeexpand", () => el.classList.add("${name}"));
+          on(el, "sp-beforecollapse", () => el.classList.remove("mine"));
+        }
+        for (const el of [$("one"), $("two")]) collapsible(el).expand();`,
+      );
+      expect(await expanded(page)).toBe("false,true");
+    });
+  }
+
+  for (const [start, code, open] of [
+    ["collapsed", "$('side').classList.remove('collapsed'); sidebar($('side')).collapse()", false],
+    ["", "$('side').classList.add('collapsed'); sidebar($('side')).expand()", true],
+  ] as const) {
+    test(`wins in a sidebar that ${open ? "expands" : "collapses"}`, async ({ page }) => {
+      await run(page, `<button id="trigger">Menu</button><aside id="side" class="sidebar ${start}" data-sp-toggle="#trigger"></aside>`, code);
+      expect(await expanded(page)).toBe(String(open));
+      await expect(page.locator("#side")).toHaveClass(open ? "sidebar" : "sidebar collapsed");
+    });
+  }
+
+  test("wins in tabs", async ({ page }) => {
+    const tab = (n: number) => `<button id="t${n}" class="tab${n === 1 ? " active" : ""}" data-sp-toggle="#s${n}">${n}</button>`;
+    await run(
+      page,
+      `<div id="list" class="tab-list">${[1, 2, 3].map(tab).join("")}</div>${[1, 2, 3].map((n) => `<div id="s${n}" class="tab-content">${n}</div>`).join("")}`,
+      "tabs($('list')).select($('t2')); $('t2').classList.remove('active'); $('t1').classList.add('active'); tabs($('list')).select($('t3'))",
+    );
+    await expect(page.locator(".tab[aria-selected=true]")).toHaveId("t3");
+    await expect(page.locator(".tab.active")).toHaveId("t3");
+  });
+});
+
 test("command keeps its highlight when the classes are written", async ({ page }) => {
   await mount(
     page,

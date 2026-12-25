@@ -4,6 +4,7 @@
 import { define } from "./define";
 import type { OpenOptions, SpInstance } from "./define";
 import { getInstance } from "./observer";
+import type { ClassWrite } from "./utils";
 import { announceCurrent, belowBreakpoint, ensureId, rememberState, returnFocus, setClasses, wantedState } from "./utils";
 import { Tooltip } from "./tooltip";
 import { Togglable } from "./mixins/togglable";
@@ -117,14 +118,13 @@ export const Sidebar = define({
       Togglable.methods!.hide!.call(this);
     },
 
-    _classChanged(this: SpInstance, writes: Array<[string, string]>): void {
+    _classChanged(this: SpInstance, writes: ClassWrite[]): void {
       Togglable.methods!._classChanged!.call(this);
       this._setCollapsed(wantedState(this.el, writes, "collapsed") ?? this._collapsed, true);
-      setClasses(this.el, { collapsed: this._collapsed });
     },
 
     _setCollapsed(this: SpInstance, collapsed: boolean, byApp = false): void {
-      if (this._collapsed === collapsed) return;
+      if (this._collapsed === collapsed) return setClasses(this.el, { collapsed });
       if (!this.emit(collapsed ? "beforecollapse" : "beforeexpand") && !byApp) return;
       this._collapsed = collapsed;
 

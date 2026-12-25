@@ -4,7 +4,8 @@
 
 import type { ComponentFactory, SpInstance } from "./define";
 import { remount } from "./mixins/togglable";
-import { appWrites, findToggle, oldClasses } from "./utils";
+import { classWrites, findToggle, oldClasses } from "./utils";
+import type { ClassWrite } from "./utils";
 
 const instances = new WeakMap<HTMLElement, Map<ComponentFactory, SpInstance>>();
 let components: ComponentFactory[] = [];
@@ -147,11 +148,11 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
     const retargeted = new Set<Node>();
     const moved = new Set<HTMLElement>();
     const touched = new Set<Node>();
-    const rewritten = new Map<HTMLElement, Array<[string, string]>>();
+    const rewritten = new Map<HTMLElement, ClassWrite[]>();
     let changed = false;
     // Only for components, as the writes can be read once and tabs read their own.
     oldClasses(records).forEach((values, el) => {
-      if (components.some((create) => el.matches(create.selector))) rewritten.set(el, appWrites(el, values));
+      if (components.some((create) => el.matches(create.selector))) rewritten.set(el, classWrites(el, values));
     });
     // First, as the panel that replaces another sets up the same trigger.
     for (const { removedNodes } of records) {
@@ -176,7 +177,7 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
     }
     if (moved.size) remount(moved, focused);
     rewritten.forEach((writes, el) => {
-      if (writes.length) instances.get(el)?.forEach((instance) => instance._classChanged?.(writes));
+      if (writes.some(({ own }) => !own)) instances.get(el)?.forEach((instance) => instance._classChanged?.(writes));
     });
     updateParents(touched);
     if (changed || waiting || retargeted.size) relink(retargeted);

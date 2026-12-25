@@ -252,7 +252,7 @@ export function isComposing(e: KeyboardEvent): boolean {
 
 // What a component wrote to a class attribute since its observer last looked, and
 // whether the app's own last write had the state class.
-const written = new WeakMap<Element, string[]>();
+const written = new WeakMap<Element, Array<[string, string]>>();
 const wanted = new WeakMap<Element, boolean>();
 
 // Sets state classes in a single write, remembered to tell it from the app's.
@@ -264,8 +264,8 @@ export function setClasses(el: Element, classes: Record<string, boolean>): void 
   }
   const value = [...names].join(" ");
   if (value === [...el.classList].join(" ")) return;
+  written.set(el, [...(written.get(el) ?? []), [el.className, value]]);
   el.className = value;
-  written.set(el, [...(written.get(el) ?? []), value]);
 }
 
 // What each element's class was before every write to it.
@@ -280,15 +280,22 @@ export function oldClasses(records: MutationRecord[]): Map<HTMLElement, string[]
   return values;
 }
 
-// The writes to an element's class by anyone else, as pairs of before and after.
-// Matched from the last one, as writes made off the page are never reported.
-export function appWrites(el: Element, values: string[]): Array<[string, string]> {
-  const own = written.get(el) ?? [];
+export type ClassWrite = { before: string; after: string; own: boolean };
+
+// The writes to an element's class, and which of them a component made. Matched
+// from the last one, as writes made off the page are never reported.
+export function classWrites(el: Element, values: string[]): ClassWrite[] {
+  const left = written.get(el) ?? [];
   written.delete(el);
   return values
-    .map((before, i): [string, string] => [before, values[i + 1] ?? el.className])
+    .map((before, i) => ({ before, after: values[i + 1] ?? el.className }))
     .reverse()
-    .filter(([, after]) => after !== own.at(-1) || !own.pop())
+    .map(({ before, after }) => {
+      const last = left.at(-1);
+      const own = last?.[0] === before && last[1] === after;
+      if (own) left.pop();
+      return { before, after, own };
+    })
     .reverse();
 }
 
@@ -304,13 +311,19 @@ export function rememberState(el: Element, ...names: string[]): void {
 
 // The state that the app asks for with a class, if it does. A framework writes
 // the whole attribute when any class in it changes, without the state classes a
-// component set since. That is only a new state when no other class changed, or
-// when the class was not in the app's last write and is now, or the reverse.
-export function wantedState(el: Element, writes: Array<[string, string]>, ...names: string[]): boolean | undefined {
+// component set since. A write that changed the state class is only a new state
+// when no other class changed with it, or when the app's previous write had the
+// other state. A component that has since moved on from that state wins.
+export function wantedState(el: Element, writes: ClassWrite[], ...names: string[]): boolean | undefined {
   let state: boolean | undefined;
-  for (const [before, after] of writes) {
+  for (const { before, after, own } of writes) {
     const now = has(after, names);
-    if (now !== wanted.get(el) || (now !== has(before, names) && otherClasses(before, ...names) === otherClasses(after, ...names))) state = now;
+    if (own) {
+      if (now !== state) state = undefined;
+      continue;
+    }
+    const others = otherClasses(before, ...names) !== otherClasses(after, ...names);
+    if (now !== has(before, names) && (now !== wanted.get(el) || !others)) state = now;
     wanted.set(el, now);
   }
   return state;

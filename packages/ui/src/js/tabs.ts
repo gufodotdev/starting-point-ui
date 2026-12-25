@@ -4,7 +4,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { appWrites, ensureId, findToggle, isDisabled, oldClasses, otherClasses, rememberState, setClasses, wantedState } from "./utils";
+import { classWrites, ensureId, findToggle, isDisabled, oldClasses, otherClasses, rememberState, setClasses, wantedState } from "./utils";
 import { Navigable } from "./mixins/navigable";
 
 const TAB = ".tab";
@@ -58,7 +58,7 @@ export const Tabs = define({
       let picked: HTMLElement | undefined;
       tabs.forEach((tab, i) => {
         rememberState(tab, "active");
-        if (wantedState(tab, appWrites(tab, values.get(tab) ?? []), "active") && tab !== this._selected) picked ??= tab;
+        if (wantedState(tab, classWrites(tab, values.get(tab) ?? []), "active") && tab !== this._selected) picked ??= tab;
         if (!tab.hasAttribute("role")) tab.setAttribute("role", "tab");
         const panel: HTMLElement | null = this._panels[i];
         if (!panel) return;

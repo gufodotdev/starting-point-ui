@@ -9,6 +9,7 @@
 // beforecollapse -> collapse -> collapsed.
 
 import type { Mixin, OpenOptions, SpInstance } from "../define";
+import type { ClassWrite } from "../utils";
 import { rememberState, setClasses, wantedState } from "../utils";
 import { Togglable } from "./togglable";
 
@@ -30,16 +31,20 @@ export const Expandable: Mixin = {
       return this._expanded && !this.el.classList.contains("expanding");
     },
 
-    _classChanged(this: SpInstance, writes: Array<[string, string]>): void {
+    _classChanged(this: SpInstance, writes: ClassWrite[]): void {
       const wanted = wantedState(this.el, writes, ...STATE);
       if (wanted) this.expand({ animate: false }, true);
       else if (wanted === false) this._collapse(true);
+      this._keepClass();
+    },
+
+    _keepClass(this: SpInstance): void {
       if (!this.el.classList.contains("expanding")) setClasses(this.el, { expanded: this._expanded });
     },
 
     // A state set by the app itself is announced, but not up for refusal.
     expand(this: SpInstance, { animate = true, trigger = null }: OpenOptions = {}, byApp = false): void {
-      if (this._expanded) return;
+      if (this._expanded) return this._keepClass();
       if (!this.emit("beforeexpand") && !byApp) return;
 
       this._expanded = true;
@@ -66,7 +71,7 @@ export const Expandable: Mixin = {
     },
 
     _collapse(this: SpInstance, byApp = false): void {
-      if (!this._expanded) return;
+      if (!this._expanded) return this._keepClass();
       if (!this.emit("beforecollapse") && !byApp) return;
 
       this._expanded = false;
