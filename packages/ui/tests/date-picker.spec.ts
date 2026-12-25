@@ -60,7 +60,8 @@ const value = (page: Page) => page.locator(".date-picker-value");
 
 async function open(page: Page) {
   await page.locator("#trigger").click();
-  await expect(page.locator("#picker .calendar")).toBeVisible();
+  // The calendar takes the focus once the popover has opened.
+  await expect(page.locator("#picker .date-picker-popover")).toHaveClass(/shown/);
 }
 
 const formData = (page: Page, name: string) =>
