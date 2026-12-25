@@ -159,6 +159,19 @@ test("announces a message that the app adds, changes and removes", async ({ page
   await expect(region(page)).toHaveText("");
 });
 
+test("a page that is cleared piece by piece can clear the focused field too", async ({ page }) => {
+  await mount(page, `${BASIC}<p>After</p>`);
+  await input(page).focus();
+  await expect(region(page)).toHaveCount(1);
+  const left = await page.evaluate(() => {
+    const first = document.body.firstChild!;
+    while (first.nextSibling) document.body.removeChild(first.nextSibling);
+    document.body.removeChild(first);
+    return document.body.childNodes.length;
+  });
+  expect(left).toBe(0);
+});
+
 test("focusing the field leaves the spacing around it alone", async ({ page }) => {
   await page.goto("/styled.html");
   await mount(

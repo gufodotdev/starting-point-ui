@@ -80,7 +80,10 @@ export function announceEmpty(self: SpInstance, field: HTMLElement | null, selec
   self._stopAnnouncing = () => {
     clearTimeout(timer);
     observer.disconnect();
-    region?.remove();
+    // Later, as Chrome blurs a field in the middle of removing it, and code that
+    // clears the page node by node would find this one gone.
+    const old = region;
+    queueMicrotask(() => old?.remove());
   };
   const start = () => {
     self._stopAnnouncing();
