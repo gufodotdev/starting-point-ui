@@ -18,6 +18,7 @@ A field for one-time passwords and verification codes, with each character in it
     name="code"
     value="123456"
     inputmode="numeric"
+    pattern="[0-9]{6}"
     autocomplete="one-time-code"
     aria-label="One-time code"
   />
@@ -92,6 +93,7 @@ Add `input-otp-separated` to set the boxes apart.
     maxlength="6"
     name="code"
     inputmode="numeric"
+    pattern="[0-9]{6}"
     aria-label="One-time code"
   />
 </label>
@@ -126,7 +128,12 @@ Listen for the `input` event to read the code as it is typed.
     <span></span>
     <span></span>
     <span></span>
-    <input maxlength="6" inputmode="numeric" aria-label="One-time code" />
+    <input
+      maxlength="6"
+      inputmode="numeric"
+      pattern="[0-9]{6}"
+      aria-label="One-time code"
+    />
   </label>
   <div class="text-center text-sm" data-otp-message>
     Enter your one-time password.
@@ -281,6 +288,7 @@ Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). The code its
       id="input-otp-rtl"
       value="123456"
       inputmode="numeric"
+      pattern="[0-9]{6}"
     />
   </label>
 </div>
