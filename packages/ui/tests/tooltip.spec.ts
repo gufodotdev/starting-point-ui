@@ -54,6 +54,22 @@ test("closes when its trigger is clicked, and stays closed after the pointer lea
   await expect(tooltip(page)).toHaveClass("tooltip");
 });
 
+test("a text field keeps its tooltip while it is used", async ({ page }) => {
+  await mount(page, BASIC.replace('<button id="trigger" class="btn">Hover me</button>', '<input id="trigger" />'));
+  await page.click("#trigger");
+  await page.keyboard.type("text");
+  await page.waitForTimeout(150);
+  await expect(tooltip(page)).toHaveClass(/shown/);
+  await page.click("#other");
+  await expect(tooltip(page)).toHaveClass("tooltip");
+});
+
+test("opens from its trigger's own click with data-sp-mode=click", async ({ page }) => {
+  await mount(page, BASIC.replace('class="tooltip"', 'class="tooltip" data-sp-mode="click"').replace('class="btn"', `onclick="sp.tooltip(document.getElementById('tip')).show()"`));
+  await page.click("#trigger");
+  await expect(tooltip(page)).toHaveClass(/shown/);
+});
+
 test("opens on keyboard focus and closes on blur", async ({ page, tab }) => {
   await mount(page, BASIC);
   await tab();

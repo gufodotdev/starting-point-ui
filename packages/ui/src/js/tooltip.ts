@@ -35,7 +35,9 @@ export const Tooltip = define({
 
     const trigger = resolveTrigger(this);
     if (!trigger) return;
-    this.on(trigger, "click", () => {
+    this.on(trigger, "click", (e) => {
+      // A click in a text field starts using it, and the hint stays for that.
+      if (this.config.mode !== "hover" || (e.target as Element).closest("input, textarea, [contenteditable]")) return;
       clearTimeout(this._hoverT as ReturnType<typeof setTimeout>);
       this.hide();
     });
