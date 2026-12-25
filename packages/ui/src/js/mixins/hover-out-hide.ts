@@ -12,6 +12,7 @@ export const HoverOutHide: Mixin = {
 
   init(this: SpInstance) {
     this._pointerLeft = null;
+    this._remounted = null;
     if (this.config.mode !== "hover") return;
     const trigger = resolveTrigger(this);
     if (!trigger) return;
@@ -46,7 +47,8 @@ export const HoverOutHide: Mixin = {
     this.on(this.el, "focusout", () => {
       if (isHoverFocus()) scheduleHide();
     });
-    // Restarted while open: a new trigger may no longer be under the pointer.
+    // Restarted or moved while open: the trigger may no longer be under the pointer.
+    this._remounted = scheduleHide;
     if (this._restarting && this._isMounted()) scheduleHide();
   },
 };

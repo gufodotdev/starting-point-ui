@@ -27,19 +27,12 @@ export const Sidebar = define({
     // The open drawer is a modal dialog: announce it as one and manage focus,
     // mirroring the dialog/sheet. These apply only on mobile (the desktop column
     // never fires the show/hide lifecycle).
-    this.on(this.el, "sp-show", (e) => {
-      if (e.target !== this.el) return;
-      this.el.setAttribute("role", "dialog");
-      this.el.setAttribute("aria-modal", "true");
-    });
     this.on(this.el, "sp-shown", (e) => {
       if (e.target !== this.el) return;
       (this.el.querySelector<HTMLElement>("a, button, [tabindex]") ?? this.el).focus();
     });
     this.on(this.el, "sp-hidden", (e) => {
       if (e.target !== this.el) return;
-      this.el.removeAttribute("role");
-      this.el.removeAttribute("aria-modal");
       this.trigger?.focus();
     });
 
@@ -157,10 +150,8 @@ export const Sidebar = define({
       }
     },
 
-    // Mounted tracks data-sp-open (stable through the exit animation), not
-    // :popover-open which flips the instant hidePopover() runs.
     _isMounted(this: SpInstance): boolean {
-      return this.el.hasAttribute("data-sp-open");
+      return this.el.matches(":popover-open");
     },
     _mount(this: SpInstance): void {
       const el = this.el as HTMLElement & {
@@ -169,6 +160,8 @@ export const Sidebar = define({
       el.setAttribute("popover", "manual");
       if (!el.matches(":popover-open")) el.showPopover();
       el.setAttribute("data-sp-open", "");
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
     },
     _unmount(this: SpInstance): void {
       const el = this.el as HTMLElement & {
@@ -177,6 +170,8 @@ export const Sidebar = define({
       el.removeAttribute("data-sp-open");
       if (el.matches(":popover-open")) el.hidePopover();
       el.removeAttribute("popover");
+      el.removeAttribute("role");
+      el.removeAttribute("aria-modal");
     },
   },
 });

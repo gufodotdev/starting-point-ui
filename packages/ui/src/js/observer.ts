@@ -3,6 +3,7 @@
 // the element leaves the DOM.
 
 import type { ComponentFactory, SpInstance } from "./define";
+import { remount } from "./mixins/togglable";
 import { findToggle } from "./utils";
 
 const instances = new WeakMap<HTMLElement, Map<ComponentFactory, SpInstance>>();
@@ -100,9 +101,8 @@ function eachMatch(node: Node, fn: (el: HTMLElement) => void): void {
   if (node.nodeType !== 1) return;
   const el = node as HTMLElement;
   fn(el);
-  for (const create of components) {
-    el.querySelectorAll?.<HTMLElement>(create.selector).forEach(fn);
-  }
+  // In document order, so a dialog inside an open sheet opens after it.
+  el.querySelectorAll<HTMLElement>(components.map((create) => create.selector).join()).forEach(fn);
 }
 
 export function start(componentList: ComponentFactory[], root: HTMLElement = document.body): void {
@@ -110,11 +110,17 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
   eachMatch(root, initEl);
   const attributeFilter = [...new Set(["class", "data-sp-toggle", ...components.flatMap((c) => [...c.selector.matchAll(/\[([\w-]+)/g)].map((m) => m[1]))])];
 
+  let focused: HTMLElement | null = null;
+  document.addEventListener("focusin", (e) => {
+    focused = e.target as HTMLElement;
+  });
+
   // A moved node (framework reorder/portal) shows up as removal + addition of the
   // same node in one batch. Re-init is a no-op (WeakMap guard) so the instance
   // survives; only dispose nodes that actually left the DOM (!isConnected).
   new MutationObserver((records) => {
     const retargeted = new Set<Node>();
+    const moved = new Set<HTMLElement>();
     let changed = false;
     for (const rec of records) {
       if (rec.attributeName === "data-sp-toggle") retargeted.add(rec.target);
@@ -131,10 +137,12 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
       rec.addedNodes.forEach((node) => eachMatch(node, initEl));
       rec.removedNodes.forEach((node) =>
         eachMatch(node, (el) => {
-          if (!el.isConnected) disposeEl(el);
+          if (el.isConnected) moved.add(el);
+          else disposeEl(el);
         }),
       );
     }
+    if (moved.size) remount(moved, focused);
     if (changed || waiting || retargeted.size) relink(retargeted);
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter });
 }

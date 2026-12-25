@@ -53,6 +53,7 @@ export const NavbarContent = define({
         }, 50);
       });
       this.on(trigger, "pointerleave", leave);
+      this._remounted = leave;
       this.on(this.el, "pointerenter", () => clearTimeout(timer()));
       this.on(this.el, "pointerleave", leave);
       this.on(this.el, "sp-hide", (e) => {
@@ -142,10 +143,8 @@ export const NavbarContent = define({
       Anchorable.methods!._startAnchor!.call(this);
     },
 
-    // Mounted tracks data-sp-open (stable through the exit animation), not
-    // :popover-open which flips the instant hidePopover() runs.
     _isMounted(this: SpInstance): boolean {
-      return this.el.hasAttribute("data-sp-open");
+      return this.el.hasAttribute("data-sp-open") && (!this.el.hasAttribute("popover") || this.el.matches(":popover-open"));
     },
     _mount(this: SpInstance): void {
       const el = this.el as HTMLElement & { showPopover(): void };

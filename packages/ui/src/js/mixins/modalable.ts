@@ -35,11 +35,9 @@ export const Modalable: Mixin = {
       this._restoreFocus();
     });
 
-    for (const type of ["sp-show", "sp-hide"]) {
-      this.on(this.el, type, (e) => {
-        if (e.target === this.el) track(this.el, type === "sp-show");
-      });
-    }
+    this.on(this.el, "sp-hide", (e) => {
+      if (e.target === this.el) track(this.el, false);
+    });
 
     // target === el means the backdrop, not the content. The press is tracked
     // too, as selecting text and releasing over the backdrop also clicks it.
@@ -63,12 +61,16 @@ export const Modalable: Mixin = {
       return true;
     },
     _isMounted(this: SpInstance): boolean {
-      return (this.el as HTMLDialogElement).open;
+      return this.el.matches("[open]:modal");
     },
     _mount(this: SpInstance): void {
       const focused = document.activeElement;
-      this._opener = focused === document.body ? this.trigger : focused;
-      (this.el as HTMLDialogElement).showModal();
+      this._opener ??= focused === document.body ? this.trigger : focused;
+      const dialog = this.el as HTMLDialogElement;
+      // Still set on one that was moved or restored, which showModal refuses.
+      if (!this._isMounted()) dialog.open = false;
+      dialog.showModal();
+      track(dialog, true);
     },
     _unmount(this: SpInstance): void {
       const dialog = this.el as HTMLDialogElement;

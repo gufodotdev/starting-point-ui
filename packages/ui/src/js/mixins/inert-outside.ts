@@ -33,6 +33,7 @@ export const InertOutside: Mixin = {
   init(this: SpInstance) {
     // A page cache snapshot taken with a drawer open is still inert.
     update();
+    this._remounted = update;
 
     this.on(this.el, "sp-show", (e) => {
       if (e.target !== this.el) return;
@@ -46,7 +47,9 @@ export const InertOutside: Mixin = {
     });
     // A morph back to the server's markup closes the drawer without hide().
     this.on(this.el, "toggle", () => {
-      if (!this._isMounted()) this._settleHidden();
+      if (this._isMounted()) return;
+      this._unmount();
+      this._settleHidden();
     });
 
     // Containers of a popover can't be inert, and a slow tap ends after the

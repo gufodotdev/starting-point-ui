@@ -80,7 +80,7 @@ let hostObserver: MutationObserver | undefined;
 
 function place(position: string, container: HTMLElement) {
   const parent = host?.isConnected ? host : document.body;
-  if (container.parentElement === parent) return;
+  if (container.parentElement === parent && container.matches(":popover-open")) return;
   parent.append(container);
   // Moving it closed it, and may have skipped the events that resume the timers.
   container.showPopover();

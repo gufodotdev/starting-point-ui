@@ -50,11 +50,6 @@ export const NavbarCollapse = define({
     const close = this.el.querySelector<HTMLElement>(":scope > .navbar-collapse-header .navbar-close");
     if (close) this.on(close, "click", () => this.hide());
 
-    this.on(this.el, "sp-show", (e) => {
-      if (e.target !== this.el) return;
-      this.el.setAttribute("role", "dialog");
-      this.el.setAttribute("aria-modal", "true");
-    });
     // Unless the arrow keys that opened it already put focus on a row.
     this.on(this.el, "sp-shown", (e) => {
       if (e.target !== this.el || this.el.contains(document.activeElement)) return;
@@ -62,8 +57,6 @@ export const NavbarCollapse = define({
     });
     this.on(this.el, "sp-hidden", (e) => {
       if (e.target !== this.el) return;
-      this.el.removeAttribute("role");
-      this.el.removeAttribute("aria-modal");
       this.trigger?.focus();
     });
     this.on(window, "resize", () => {
@@ -88,22 +81,24 @@ export const NavbarCollapse = define({
       (Togglable.methods!.show as (this: SpInstance, opts?: OpenOptions) => void).call(this, opts);
     },
 
-    // Mounted tracks data-sp-open (stable through the exit animation), not
-    // :popover-open which flips the instant hidePopover() runs.
     _isMounted(this: SpInstance): boolean {
-      return this.el.hasAttribute("data-sp-open");
+      return this.el.matches(":popover-open");
     },
     _mount(this: SpInstance): void {
       const el = this.el as HTMLElement & { showPopover(): void };
       el.setAttribute("popover", "manual");
       if (!el.matches(":popover-open")) el.showPopover();
       el.setAttribute("data-sp-open", "");
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-modal", "true");
     },
     _unmount(this: SpInstance): void {
       const el = this.el as HTMLElement & { hidePopover(): void };
       el.removeAttribute("data-sp-open");
       if (el.matches(":popover-open")) el.hidePopover();
       el.removeAttribute("popover");
+      el.removeAttribute("role");
+      el.removeAttribute("aria-modal");
     },
   },
 });

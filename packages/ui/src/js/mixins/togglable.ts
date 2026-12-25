@@ -6,7 +6,7 @@
 // Events per phase: beforeshow -> show -> shown / beforehide -> hide -> hidden.
 
 import type { Mixin, OpenOptions, SpInstance } from "../define";
-import { waitForAnimations } from "../utils";
+import { returnFocus, waitForAnimations } from "../utils";
 
 // Open overlays, last opened last. The state lives here because frameworks
 // rewrite the class attribute when they render, dropping the classes below.
@@ -18,12 +18,40 @@ export function topLayer(): SpInstance | undefined {
   return [...layers].reverse().find((layer) => layer._isMounted() && !layer._defersEscape?.());
 }
 
+// The browser closes a panel that is taken off the page and put back, as when
+// its row moves, without telling anyone. That one is opened again, and so are
+// the layers above it, as each goes on top. A dialog closed as well stays closed.
+export function remount(moved: Set<HTMLElement>, focused: HTMLElement | null): void {
+  let reopened = false;
+  let refocus = false;
+  for (const layer of layers) {
+    const { el } = layer;
+    if (!layer._isMounted()) {
+      if (!moved.has(el) || !el.matches("[open], [popover]")) continue;
+    } else if (!reopened) continue;
+    else if (el.matches(":popover-open")) el.hidePopover();
+    else if (el.matches(":modal")) (el as HTMLDialogElement).close();
+    else continue;
+    reopened = true;
+    layer._mount();
+    layer._remounted?.();
+    refocus ||= el.contains(focused);
+  }
+  if (refocus) returnFocus(focused!, { preventScroll: true });
+}
+
 export const Togglable: Mixin = {
   // Markup shipped with .shown: settle the lifecycle without the enter animation.
+  // A page restored from its HTML can also have been saved while a panel closed.
   ready(this: SpInstance) {
-    if (!this.el.classList.contains("shown")) return;
-    if (this._isMounted()) layers.add(this);
-    else this.show({ animate: false });
+    const { classList } = this.el;
+    if (classList.contains("shown")) {
+      if (this._isMounted()) layers.add(this);
+      else this.show({ animate: false });
+    } else if (!classList.contains("hide")) return;
+    if (layers.has(this) || !this.el.isConnected) return;
+    classList.remove("shown", "hide");
+    this._unmount();
   },
 
   destroy(this: SpInstance) {
