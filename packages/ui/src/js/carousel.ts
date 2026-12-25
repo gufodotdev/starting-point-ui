@@ -531,15 +531,16 @@ export const Carousel = define({
       if (!((this.config.autoplay as number) > 0) || reducedMotion()) return;
       this.on(this.el, "pointerenter", () => (this._autoplayPaused = true));
       this.on(this.el, "pointerleave", () => (this._autoplayPaused = false));
-      this.on(this.el, "focusin", () => (this._autoplayPaused = true));
-      this.on(this.el, "focusout", () => (this._autoplayPaused = false));
       this._autoplayStart();
     },
 
     _autoplayStart(this: SpInstance): void {
       clearInterval(this._autoplayTimer as number);
       this._autoplayTimer = window.setInterval(() => {
-        if (this._autoplayPaused) return;
+        const active = document.activeElement;
+        // A click leaves the focus on what it hit, which is no reason to wait.
+        const clicked = active?.matches(":is(a, button, [tabindex]):not(:focus-visible)");
+        if (this._autoplayPaused || (this.el.contains(active) && !clicked)) return;
         const index = this._index as number;
         if (this.config.loop) {
           this.to(index + 1);

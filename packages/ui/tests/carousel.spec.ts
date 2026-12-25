@@ -260,6 +260,47 @@ test("autoplay pauses while hovered", async ({ page }) => {
   expect(await scrollLeft(page)).toBe(0);
 });
 
+test("autoplay waits while the keyboard is in the carousel, also after the pointer crosses it", async ({ page }) => {
+  await mount(page, BASIC.replace('class="carousel"', 'class="carousel" data-sp-autoplay="300"') + '<button id="after">After</button>');
+  await page.keyboard.press("Shift");
+  await page.focus("#next");
+  await page.hover("#s1");
+  await page.mouse.move(600, 500);
+  await page.waitForTimeout(900);
+  expect(await scrollLeft(page)).toBe(0);
+  await page.focus("#after");
+  await expect.poll(() => scrollLeft(page)).toBeGreaterThan(0);
+});
+
+test("autoplay goes on after a click on a button and leaving", async ({ page }) => {
+  await mount(page, BASIC.replace('class="carousel"', 'class="carousel" data-sp-autoplay="300"'));
+  await page.click("#next");
+  await page.mouse.move(600, 500);
+  await expect.poll(() => scrollLeft(page), { intervals: [50], timeout: 5000 }).toBe(400);
+});
+
+for (const kind of ["a custom element", "an iframe"]) {
+  test(`autoplay waits while ${kind} in a slide has the focus`, async ({ page }) => {
+    await mount(page, BASIC.replace('class="carousel"', 'class="carousel" data-sp-autoplay="300"'));
+    await page.evaluate((kind) => {
+      const slide = document.getElementById("s1")!;
+      const field = document.createElement("input");
+      if (kind === "an iframe") {
+        const frame = document.createElement("iframe");
+        slide.append(frame);
+        frame.contentDocument!.body.append(field);
+      } else {
+        const host = document.createElement("div");
+        slide.append(host);
+        host.attachShadow({ mode: "open" }).append(field);
+      }
+      field.focus();
+    }, kind);
+    await page.waitForTimeout(900);
+    expect(await scrollLeft(page)).toBe(0);
+  });
+}
+
 test("double-click selects slide text", async ({ page }) => {
   await mount(page, BASIC);
   await page.dblclick("#s1", { position: { x: 4, y: 12 } });
