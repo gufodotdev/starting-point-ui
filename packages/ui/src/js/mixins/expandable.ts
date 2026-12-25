@@ -9,56 +9,72 @@
 // beforecollapse -> collapse -> collapsed.
 
 import type { Mixin, OpenOptions, SpInstance } from "../define";
+import { rememberState, setClasses, wantedState } from "../utils";
 import { Togglable } from "./togglable";
+
+const STATE = ["expanded", "expanding"];
 
 export const Expandable: Mixin = {
   // Markup shipped with .expanded: settle the lifecycle without the enter animation.
   ready(this: SpInstance) {
-    if (this._isExpanded() && !this._isMounted()) {
-      this.expand({ animate: false });
-    }
+    const authored = STATE.some((name) => this.el.classList.contains(name));
+    rememberState(this.el, ...STATE);
+    this._expanded = authored && this._isMounted();
+    if (authored) this.expand({ animate: false });
+    setClasses(this.el, { expanded: this._expanded });
   },
 
   methods: {
+    // Expanded by the component itself, whatever a framework makes of the class.
     _isExpanded(this: SpInstance): boolean {
-      return this.el.classList.contains("expanded");
+      return this._expanded && !this.el.classList.contains("expanding");
     },
 
-    expand(this: SpInstance, { animate = true, trigger = null }: OpenOptions = {}): void {
-      if (this._isExpanded() && this._isMounted()) return;
-      if (this.el.classList.contains("expanding")) return;
-      if (!this.emit("beforeexpand")) return;
+    _classChanged(this: SpInstance, writes: Array<[string, string]>): void {
+      const wanted = wantedState(this.el, writes, ...STATE);
+      if (wanted) this.expand({ animate: false }, true);
+      else if (wanted === false) this._collapse(true);
+      if (!this.el.classList.contains("expanding")) setClasses(this.el, { expanded: this._expanded });
+    },
 
+    // A state set by the app itself is announced, but not up for refusal.
+    expand(this: SpInstance, { animate = true, trigger = null }: OpenOptions = {}, byApp = false): void {
+      if (this._expanded) return;
+      if (!this.emit("beforeexpand") && !byApp) return;
+
+      this._expanded = true;
       if (trigger) this.trigger = trigger;
       this._markExpanded?.();
       this._mount();
-      this.el.classList.remove("collapsing");
+      setClasses(this.el, { collapsing: false, expanding: animate, expanded: !animate });
+      this._token = null;
+      this.emit("expand");
 
       if (!animate) {
-        this.el.classList.add("expanded");
-        this.emit("expand");
         this.emit("expanded");
         return;
       }
 
-      this.el.classList.add("expanding");
-      this.emit("expand");
       this._afterTransition(() => {
-        this.el.classList.replace("expanding", "expanded");
+        setClasses(this.el, { expanding: false, expanded: true });
         this.emit("expanded");
       });
     },
 
     collapse(this: SpInstance): void {
-      if (!this._isExpanded() && !this.el.classList.contains("expanding")) return;
-      if (!this.emit("beforecollapse")) return;
+      this._collapse();
+    },
 
-      this.el.classList.remove("expanded", "expanding");
-      this.el.classList.add("collapsing");
+    _collapse(this: SpInstance, byApp = false): void {
+      if (!this._expanded) return;
+      if (!this.emit("beforecollapse") && !byApp) return;
+
+      this._expanded = false;
+      setClasses(this.el, { expanded: false, expanding: false, collapsing: true });
       this.emit("collapse");
 
       this._afterTransition(() => {
-        this.el.classList.remove("collapsing");
+        setClasses(this.el, { collapsing: false });
         this._unmount();
         this.emit("collapsed");
       });

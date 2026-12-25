@@ -6,7 +6,7 @@
 // Events per phase: beforeshow -> show -> shown / beforehide -> hide -> hidden.
 
 import type { Mixin, OpenOptions, SpInstance } from "../define";
-import { returnFocus, waitForAnimations } from "../utils";
+import { returnFocus, setClasses, waitForAnimations } from "../utils";
 
 // Open overlays, last opened last. The state lives here because frameworks
 // rewrite the class attribute when they render, dropping the classes below.
@@ -50,7 +50,7 @@ export const Togglable: Mixin = {
       else this.show({ animate: false });
     } else if (!classList.contains("hide")) return;
     if (layers.has(this) || !this.el.isConnected) return;
-    classList.remove("shown", "hide");
+    setClasses(this.el, { shown: false, hide: false });
     this._unmount();
   },
 
@@ -65,9 +65,9 @@ export const Togglable: Mixin = {
 
     // htmx gives an element its own classes only after inserting it. One that
     // has been open stays closed, as frameworks rewrite the authored class.
-    _shownLater(this: SpInstance): void {
-      if (this._isMounted()) return;
-      if (this._opened) this.el.classList.remove("shown");
+    _classChanged(this: SpInstance): void {
+      if (!this.el.classList.contains("shown") || this._isMounted()) return;
+      if (this._opened) setClasses(this.el, { shown: false });
       else this.show({ animate: false });
     },
 
@@ -83,19 +83,17 @@ export const Togglable: Mixin = {
       this._mount();
       layers.delete(this);
       layers.add(this);
-      this.el.classList.remove("hide");
+      setClasses(this.el, { hide: false, show: animate, shown: !animate });
+      this._token = null;
+      this.emit("show");
 
       if (!animate) {
-        this.el.classList.add("shown");
-        this.emit("show");
         this.emit("shown");
         return;
       }
 
-      this.el.classList.add("show");
-      this.emit("show");
       this._afterTransition(() => {
-        this.el.classList.replace("show", "shown");
+        setClasses(this.el, { show: false, shown: true });
         this.emit("shown");
       });
     },
@@ -105,12 +103,11 @@ export const Togglable: Mixin = {
       if (!this.emit("beforehide")) return;
 
       layers.delete(this);
-      this.el.classList.remove("shown", "show");
-      this.el.classList.add("hide");
+      setClasses(this.el, { show: false, shown: false, hide: true });
       this.emit("hide");
 
       this._afterTransition(() => {
-        this.el.classList.remove("hide");
+        setClasses(this.el, { hide: false });
         this._unmount();
         this.emit("hidden");
       });
@@ -121,7 +118,7 @@ export const Togglable: Mixin = {
       const wasOpen = layers.delete(this);
       if (!wasOpen && !this.el.classList.contains("hide")) return;
       this._token = null;
-      this.el.classList.remove("show", "shown", "hide");
+      setClasses(this.el, { show: false, shown: false, hide: false });
       if (wasOpen) this.emit("hide");
       this.emit("hidden");
     },

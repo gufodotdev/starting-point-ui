@@ -247,6 +247,72 @@ export function isComposing(e: KeyboardEvent): boolean {
   return e.isComposing || e.keyCode === 229;
 }
 
+// What a component wrote to a class attribute since its observer last looked, and
+// whether the app's own last write had the state class.
+const written = new WeakMap<Element, string[]>();
+const wanted = new WeakMap<Element, boolean>();
+
+// Sets state classes in a single write, remembered to tell it from the app's.
+export function setClasses(el: Element, classes: Record<string, boolean>): void {
+  const names = new Set(el.classList);
+  for (const [name, on] of Object.entries(classes)) {
+    if (on) names.add(name);
+    else names.delete(name);
+  }
+  const value = [...names].join(" ");
+  if (value === [...el.classList].join(" ")) return;
+  el.className = value;
+  written.set(el, [...(written.get(el) ?? []), value]);
+}
+
+// What each element's class was before every write to it.
+export function oldClasses(records: MutationRecord[]): Map<HTMLElement, string[]> {
+  const values = new Map<HTMLElement, string[]>();
+  for (const { attributeName, target, oldValue } of records) {
+    if (attributeName !== "class") continue;
+    const el = target as HTMLElement;
+    if (!values.has(el)) values.set(el, []);
+    values.get(el)!.push(oldValue ?? "");
+  }
+  return values;
+}
+
+// The writes to an element's class by anyone else, as pairs of before and after.
+// Matched from the last one, as writes made off the page are never reported.
+export function appWrites(el: Element, values: string[]): Array<[string, string]> {
+  const own = written.get(el) ?? [];
+  written.delete(el);
+  return values
+    .map((before, i): [string, string] => [before, values[i + 1] ?? el.className])
+    .reverse()
+    .filter(([, after]) => after !== own.at(-1) || !own.pop())
+    .reverse();
+}
+
+export function otherClasses(value: string, ...names: string[]): string {
+  return value.split(/\s+/).filter((name) => name && !names.includes(name)).join(" ");
+}
+
+const has = (value: string, names: string[]) => value.split(/\s+/).some((name) => names.includes(name));
+
+export function rememberState(el: Element, ...names: string[]): void {
+  if (!wanted.has(el)) wanted.set(el, has(el.className, names));
+}
+
+// The state that the app asks for with a class, if it does. A framework writes
+// the whole attribute when any class in it changes, without the state classes a
+// component set since. That is only a new state when no other class changed, or
+// when the class was not in the app's last write and is now, or the reverse.
+export function wantedState(el: Element, writes: Array<[string, string]>, ...names: string[]): boolean | undefined {
+  let state: boolean | undefined;
+  for (const [before, after] of writes) {
+    const now = has(after, names);
+    if (now !== wanted.get(el) || (now !== has(before, names) && otherClasses(before, ...names) === otherClasses(after, ...names))) state = now;
+    wanted.set(el, now);
+  }
+  return state;
+}
+
 export function findNextEnabled(
   items: HTMLElement[],
   startIndex: number,

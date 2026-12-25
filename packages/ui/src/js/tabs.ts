@@ -4,10 +4,11 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { ensureId, findToggle, isDisabled } from "./utils";
+import { appWrites, ensureId, findToggle, isDisabled, oldClasses, otherClasses, rememberState, setClasses, wantedState } from "./utils";
 import { Navigable } from "./mixins/navigable";
 
 const TAB = ".tab";
+const CLASS = { attributeFilter: ["class"], attributeOldValue: true };
 
 export const Tabs = define({
   name: "tabs",
@@ -26,9 +27,16 @@ export const Tabs = define({
       this.el.setAttribute("aria-orientation", "vertical");
     }
 
-    this._wire();
-    this._observer = new MutationObserver(() => this._wire());
-    this._observer.observe(this.el, { childList: true, subtree: true });
+    this._observer = new MutationObserver((records) => {
+      // A panel is only put right when its class was rewritten, as another list
+      // can show the same panels.
+      const matters = ({ target, oldValue }: MutationRecord) =>
+        this.el.contains(target) ||
+        otherClasses(oldValue ?? "", "active") !== otherClasses((target as Element).className, "active");
+      if (records.some(matters)) this._wire(records);
+    });
+    this._observer.observe(this.el, { childList: true, subtree: true, ...CLASS });
+    this._wire([]);
 
     this.on(this.el, "click", (e) => {
       const tab = (e.target as HTMLElement).closest<HTMLElement>(TAB);
@@ -41,13 +49,18 @@ export const Tabs = define({
   },
 
   methods: {
-    _wire(this: SpInstance): void {
+    _wire(this: SpInstance, records: MutationRecord[]): void {
       const tabs: HTMLElement[] = this._tabs();
+      const values = oldClasses(records);
+      let picked: HTMLElement | undefined;
       tabs.forEach((tab) => {
+        rememberState(tab, "active");
+        if (wantedState(tab, appWrites(tab, values.get(tab) ?? []), "active") && tab !== this._selected) picked ??= tab;
         if (!tab.hasAttribute("role")) tab.setAttribute("role", "tab");
         const panel = this._panel(tab);
         if (!panel) return;
         if (!panel.hasAttribute("role")) panel.setAttribute("role", "tabpanel");
+        this._observer.observe(panel, CLASS);
         tab.setAttribute("aria-controls", ensureId(panel));
         panel.setAttribute("aria-labelledby", ensureId(tab));
         // Tab from the tablist lands on the panel even when its content
@@ -56,6 +69,8 @@ export const Tabs = define({
       });
 
       const selected =
+        picked ??
+        tabs.find((tab) => tab === this._selected) ??
         tabs.find((tab) => tab.classList.contains("active")) ??
         tabs.find((tab) => !isDisabled(tab));
       if (selected) this._sync(selected);
@@ -76,7 +91,7 @@ export const Tabs = define({
 
     select(this: SpInstance, tab: HTMLElement): void {
       if (!this._tabs().includes(tab)) return;
-      if (isDisabled(tab) || tab.classList.contains("active")) return;
+      if (isDisabled(tab) || tab === this._selected) return;
       if (!this.emit("beforechange", { tab })) return;
       this._sync(tab);
       this.emit("change", { tab });
@@ -84,13 +99,16 @@ export const Tabs = define({
 
     // Reflect the selection into classes, aria-selected, and the roving tabindex.
     _sync(this: SpInstance, selected: HTMLElement): void {
+      this._selected = selected;
+      const shown = this._panel(selected);
       const tabs: HTMLElement[] = this._tabs();
       tabs.forEach((tab) => {
         const active = tab === selected;
-        tab.classList.toggle("active", active);
+        setClasses(tab, { active });
         tab.setAttribute("aria-selected", String(active));
         tab.tabIndex = active ? 0 : -1;
-        this._panel(tab)?.classList.toggle("active", active);
+        const panel = this._panel(tab);
+        panel?.classList.toggle("active", panel === shown);
       });
     },
 

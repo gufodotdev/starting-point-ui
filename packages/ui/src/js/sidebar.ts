@@ -4,7 +4,7 @@
 import { define } from "./define";
 import type { OpenOptions, SpInstance } from "./define";
 import { getInstance } from "./observer";
-import { announceCurrent, belowBreakpoint, ensureId } from "./utils";
+import { announceCurrent, belowBreakpoint, ensureId, rememberState, setClasses, wantedState } from "./utils";
 import { Tooltip } from "./tooltip";
 import { Togglable } from "./mixins/togglable";
 import { ClickToShow } from "./mixins/click-to-show";
@@ -46,6 +46,8 @@ export const Sidebar = define({
 
     if (this.el.contains(this.trigger ?? null)) this.trigger?.setAttribute("data-sp-sidebar-trigger", "");
 
+    this._collapsed = this.el.classList.contains("collapsed");
+    rememberState(this.el, "collapsed");
     this._current = announceCurrent(
       this.el,
       ".sidebar-menu-button, .sidebar-menu-sub-button",
@@ -66,7 +68,7 @@ export const Sidebar = define({
     _syncAria(this: SpInstance): void {
       const expanded = this._isMobile()
         ? this._isShown()
-        : !this.el.classList.contains("collapsed");
+        : !this._collapsed;
       this.trigger?.setAttribute("aria-expanded", String(expanded));
     },
 
@@ -95,7 +97,7 @@ export const Sidebar = define({
         if (this._isShown()) this.hide();
         else this.show(opts);
       }
-      else if (this.el.classList.contains("collapsed")) this.expand();
+      else if (this._collapsed) this.expand();
       else this.collapse();
     },
 
@@ -103,19 +105,25 @@ export const Sidebar = define({
       Togglable.methods!.hide!.call(this);
     },
 
-    _setCollapsed(this: SpInstance, collapsed: boolean): void {
-      if (this.el.classList.contains("collapsed") === collapsed) return;
-      if (!this.emit(collapsed ? "beforecollapse" : "beforeexpand")) return;
+    _classChanged(this: SpInstance, writes: Array<[string, string]>): void {
+      Togglable.methods!._classChanged!.call(this);
+      this._setCollapsed(wantedState(this.el, writes, "collapsed") ?? this._collapsed, true);
+      setClasses(this.el, { collapsed: this._collapsed });
+    },
+
+    _setCollapsed(this: SpInstance, collapsed: boolean, byApp = false): void {
+      if (this._collapsed === collapsed) return;
+      if (!this.emit(collapsed ? "beforecollapse" : "beforeexpand") && !byApp) return;
+      this._collapsed = collapsed;
 
       // Transition is armed only on the transient class, so a user toggle
       // animates but an authored .collapsed settles instantly (dialog model).
       const transient = collapsed ? "collapsing" : "expanding";
-      this.el.classList.add(transient);
-      this.el.classList.toggle("collapsed", collapsed);
+      setClasses(this.el, { collapsing: false, expanding: false, [transient]: true, collapsed });
       this._syncAria();
       this.emit(collapsed ? "collapse" : "expand");
       this._afterTransition(() => {
-        this.el.classList.remove(transient);
+        setClasses(this.el, { [transient]: false });
         this.emit(collapsed ? "collapsed" : "expanded");
       });
     },

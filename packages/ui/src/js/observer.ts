@@ -4,7 +4,7 @@
 
 import type { ComponentFactory, SpInstance } from "./define";
 import { remount } from "./mixins/togglable";
-import { findToggle } from "./utils";
+import { appWrites, findToggle, oldClasses } from "./utils";
 
 const instances = new WeakMap<HTMLElement, Map<ComponentFactory, SpInstance>>();
 let components: ComponentFactory[] = [];
@@ -121,16 +121,18 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
   new MutationObserver((records) => {
     const retargeted = new Set<Node>();
     const moved = new Set<HTMLElement>();
+    const rewritten = new Map<HTMLElement, Array<[string, string]>>();
     let changed = false;
+    // Only for components, as the writes can be read once and tabs read their own.
+    oldClasses(records).forEach((values, el) => {
+      if (components.some((create) => el.matches(create.selector))) rewritten.set(el, appWrites(el, values));
+    });
     for (const rec of records) {
       if (rec.attributeName === "data-sp-toggle") retargeted.add(rec.target);
       if (rec.type === "attributes") {
         const el = rec.target as HTMLElement;
         if (!el.isConnected) continue;
         rematch(el);
-        if (el.classList.contains("shown") && !rec.oldValue?.split(/\s+/).includes("shown")) {
-          instances.get(el)?.forEach((instance) => instance._shownLater?.());
-        }
         continue;
       }
       changed = true;
@@ -143,6 +145,9 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
       );
     }
     if (moved.size) remount(moved, focused);
+    rewritten.forEach((writes, el) => {
+      if (writes.length) instances.get(el)?.forEach((instance) => instance._classChanged?.(writes));
+    });
     if (changed || waiting || retargeted.size) relink(retargeted);
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter });
 }

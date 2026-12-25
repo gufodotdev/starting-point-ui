@@ -86,8 +86,17 @@ export const Command = define({
 
     // Items rendered later (async search results) get wired and highlighted
     // as they appear.
-    this._observer = new MutationObserver(() => this._sync());
-    this._observer.observe(list ?? this.el, { childList: true, subtree: true });
+    this._observer = new MutationObserver((records) => {
+      // A framework that writes an item's class drops the highlight, and an app
+      // can move it.
+      const item = this._highlighted as HTMLElement | null;
+      const active = [...this.el.querySelectorAll<HTMLElement>(`${ITEM}.active`)];
+      const other = active.find((el) => el !== item);
+      if (item && other) this._setActive(other, false);
+      else if (item?.isConnected && !active.length) item.classList.add("active");
+      if (records.some((record) => record.type === "childList")) this._sync();
+    });
+    this._observer.observe(list ?? this.el, { childList: true, subtree: true, attributeFilter: ["class"] });
 
     // Highlight the first item so Enter works before the user arrows down.
     this._sync();
@@ -187,6 +196,7 @@ export const Command = define({
         prev.classList.remove("active");
         prev.removeAttribute("aria-selected");
       });
+      this._highlighted = item;
       item.classList.add("active");
       item.setAttribute("aria-selected", "true");
       (this._input as HTMLElement | null)?.setAttribute("aria-activedescendant", ensureId(item));
@@ -197,6 +207,7 @@ export const Command = define({
     },
 
     _clearActive(this: SpInstance): void {
+      this._highlighted = null;
       this.el.querySelectorAll(`${ITEM}.active`).forEach((prev) => {
         prev.classList.remove("active");
         prev.removeAttribute("aria-selected");
