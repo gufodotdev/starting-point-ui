@@ -25,15 +25,21 @@ export const Accordion = define({
     this._observer = new MutationObserver(() => this._labelPanels());
     this._observer.observe(this.el, { childList: true, subtree: true });
 
-    this.on(this.el, "sp-expand", (e) => {
-      if (this.config.multiple) return;
-      const target = e.target as HTMLElement;
-      const panels = this._panels() as HTMLElement[];
-      if (!panels.includes(target)) return;
-      for (const panel of panels) {
-        if (panel !== target) getInstance(panel, Collapsible)?.collapse();
-      }
-    });
+    // On the way down, so that the app hears of the closing before the opening.
+    this.on(
+      this.el,
+      "sp-expand",
+      (e) => {
+        if (this.config.multiple) return;
+        const target = e.target as HTMLElement;
+        const panels = this._panels() as HTMLElement[];
+        if (!panels.includes(target)) return;
+        for (const panel of panels) {
+          if (panel !== target) getInstance(panel, Collapsible)?.collapse();
+        }
+      },
+      { capture: true },
+    );
   },
 
   destroy(this: SpInstance) {

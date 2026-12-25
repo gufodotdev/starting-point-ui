@@ -87,6 +87,20 @@ test("opening a panel closes an authored .expanded sibling", async ({ page }) =>
   await expect(page.locator("#p2")).not.toHaveClass(/expanded/);
 });
 
+test("the open panel closes before the app hears of the new one", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.evaluate(() => {
+    const log: string[] = [];
+    for (const panel of document.querySelectorAll(".accordion-panel")) {
+      for (const type of ["sp-expand", "sp-collapse"]) panel.addEventListener(type, () => log.push(`${type} ${panel.id}`));
+    }
+    Object.assign(window, { log });
+  });
+  await page.click("#t1");
+  await page.click("#t2");
+  expect(await page.evaluate(() => (window as any).log)).toEqual(["sp-expand p1", "sp-collapse p1", "sp-expand p2"]);
+});
+
 test("a cancelled expand keeps the open panel open", async ({ page }) => {
   await mount(page, BASIC);
   await page.click("#t1");
