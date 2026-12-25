@@ -236,6 +236,12 @@
   }
 
   .dark {
-    @apply scheme-dark text-foreground;
+    @apply text-foreground;
+  }
+
+  /* Not on the whole page, where browsers paint a white box behind embedded
+     pages that have no color scheme of their own. */
+  .dark :is(input, select, textarea) {
+    @apply scheme-dark forced-colors:scheme-light-dark;
   }
 }
