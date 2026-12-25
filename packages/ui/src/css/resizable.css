@@ -13,6 +13,25 @@
 @utility resizable-panel {
   @layer l1.l2 {
     @apply min-h-0 min-w-0 flex-1 overflow-hidden;
+
+    /* The split before the script starts, in browsers that can read the attribute. A panel on its own fills the group. */
+    @supports (flex-grow: attr(data-sp-size type(<number>), 0)) {
+      .resizable:has(> .resizable-panel ~ .resizable-panel) > & {
+        flex-basis: 0px;
+      }
+      .resizable:has(> .resizable-panel ~ .resizable-panel) > &[data-sp-size] {
+        flex: attr(data-sp-size type(<number>), 0) 1
+          attr(data-sp-size type(<length-percentage>), 0px);
+      }
+      /* Panels without a size share what the others leave. */
+      .resizable:has(> .resizable-panel:not([data-sp-size])) > &[data-sp-size] {
+        flex: 0 1
+          calc(
+            attr(data-sp-size %, 0px) +
+              attr(data-sp-size type(<length-percentage>), 0px)
+          );
+      }
+    }
   }
 }
 

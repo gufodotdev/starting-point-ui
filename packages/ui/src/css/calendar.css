@@ -8,6 +8,13 @@
     & > input {
       @apply sr-only;
     }
+
+    /* The space of a month with five weeks, held until the script draws it. */
+    &:not(:has(> .calendar-months)) {
+      contain: size;
+      contain-intrinsic-size: calc(var(--calendar-cell-size) * 7)
+        calc(var(--calendar-cell-size) * 6 + --spacing(14) + 1.45rem);
+    }
   }
 }
 
