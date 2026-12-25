@@ -364,18 +364,12 @@ test.describe("input-anchored", () => {
   });
 
   test("a selected option that loads later fills the field", async ({ page }) => {
-    await mount(page, PRESELECTED);
-    const list = await page.evaluate(() => {
-      const el = document.querySelector("#cb .combobox-list")!;
-      const html = el.innerHTML;
-      el.innerHTML = "";
-      return html;
-    });
-    await expect(page.locator("#fw")).toHaveValue("Astro");
-    await page.fill("#fw", "");
-    await page.keyboard.press("Escape");
+    await mount(page, INPUT_ANCHORED);
     await expect(page.locator("#fw")).toHaveValue("");
-    await page.evaluate((html) => (document.querySelector("#cb .combobox-list")!.innerHTML = html), list);
+    await page.evaluate((hide) => {
+      document.querySelector("#cb .combobox-list")!.innerHTML =
+        `<div class="combobox-item"><input type="radio" ${hide} name="fw" value="astro" checked /> Astro</div>`;
+    }, HIDE);
     await expect(page.locator("#fw")).toHaveValue("Astro");
     await expect(page.locator("#clear")).toBeVisible();
   });
@@ -523,8 +517,8 @@ test.describe("framework rendering", () => {
     await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(2);
   });
 
-  const option = (value: string, attrs = "") =>
-    `<div class="combobox-item"><input type="checkbox" ${HIDE} name="fws" value="${value}" ${attrs} /> ${value}</div>`;
+  const option = (label: string, attrs = "") =>
+    `<div class="combobox-item"><input type="checkbox" ${HIDE} name="fws" value="${label === "Next.js" ? "next" : label}" ${attrs} /> ${label}</div>`;
 
   test("selected options that load later show as chips", async ({ page }) => {
     await mount(page, CHIPS.replace(/<div class="combobox-list">[^]*?<\/div>\s*<\/div>\s*<\/div>/, '<div class="combobox-list"></div></div>'));
@@ -546,7 +540,7 @@ test.describe("framework rendering", () => {
     await load(page, option("Astro", "checked") + option("Angular"));
     await expect(chips).toHaveText(["Next.js", "Astro"]);
     await load(page, "");
-    await expect(page.locator("#cb .combobox-item")).toHaveCount(0);
+    await expect(page.locator("#cb .combobox-item:visible")).toHaveCount(0);
     await expect(chips).toHaveText(["Next.js", "Astro"]);
   });
 
@@ -574,5 +568,230 @@ test.describe("framework rendering", () => {
     await page.keyboard.press("Enter");
     await expect(page.locator("#fw")).toHaveValue("Svelte");
     await expect(page.locator("#s1")).toHaveAttribute("aria-selected", "true");
+  });
+});
+
+test.describe("server search", () => {
+  const options = (type: string, ...cities: string[]) =>
+    cities.map((city) => `<div class="combobox-item"><input type="${type}" ${HIDE} name="city" value="${city}" /> ${city}</div>`).join("");
+  const setup = (page: Page, type: string, attrs = "") =>
+    mount(
+      page,
+      `<form>
+        <div id="field" class="${type === "checkbox" ? "combobox-chips" : "input-group"}">
+          <input id="q" /><button type="button" class="combobox-clear">Clear</button>
+        </div>
+        <div id="cb" class="combobox" data-sp-toggle="#field" ${attrs}>
+          <div class="combobox-empty">Nothing found</div>
+          <div class="combobox-list">${options(type, "Oslo", "Bergen")}</div>
+        </div>
+      </form>`,
+    );
+  const search = async (page: Page, text: string, html: string) => {
+    await page.locator("#q").pressSequentially(text);
+    await respond(page, html);
+  };
+  const respond = (page: Page, html: string) =>
+    page.evaluate((h) => {
+      document.querySelector(".combobox-list")!.innerHTML = h;
+      return new Promise((r) => setTimeout(r));
+    }, html);
+  const sent = (page: Page) => page.evaluate(() => new FormData(document.querySelector("form")!).getAll("city"));
+  const item = (page: Page, city: string) => page.locator(`.combobox-list .combobox-item:has-text("${city}")`);
+  const shut = async (page: Page) => {
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toHaveClass("combobox");
+  };
+
+  test("the form sends the picks a search leaves out", async ({ page }) => {
+    await setup(page, "checkbox");
+    const chips = page.locator(".combobox-chip");
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await search(page, "ro", options("checkbox", "Rome", "Rostock"));
+    expect(await sent(page)).toEqual(["Oslo"]);
+    await item(page, "Rome").click();
+    await search(page, "par", options("checkbox", "Paris"));
+    await item(page, "Paris").click();
+    await expect(chips).toHaveText(["Oslo", "Rome", "Paris"]);
+    expect(await sent(page)).toEqual(["Oslo", "Rome", "Paris"]);
+    await chips.first().locator("button").click();
+    await expect(chips).toHaveText(["Rome", "Paris"]);
+    expect(await sent(page)).toEqual(["Rome", "Paris"]);
+    await page.click(".combobox-clear");
+    await expect(chips).toHaveCount(0);
+    expect(await sent(page)).toEqual([]);
+    await expect(page.locator(".combobox-item")).toHaveCount(1);
+  });
+
+  test("a pick stays until another one replaces it", async ({ page }) => {
+    await setup(page, "radio");
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await page.fill("#q", "");
+    await search(page, "ro", options("radio", "Rome"));
+    await shut(page);
+    await expect(page.locator("#q")).toHaveValue("Oslo");
+    expect(await sent(page)).toEqual(["Oslo"]);
+    await page.click("#q");
+    await item(page, "Rome").click();
+    await expect(page.locator("#q")).toHaveValue("Rome");
+    expect(await sent(page)).toEqual(["Rome"]);
+    await expect(page.locator(".combobox-item")).toHaveCount(1);
+  });
+
+  for (const type of ["checkbox", "radio"]) {
+    test(`a ${type} pick is checked again when a later search finds it`, async ({ page }) => {
+      await setup(page, type);
+      await page.click("#q");
+      await item(page, "Oslo").click();
+      await search(page, "o", options(type, "Oslo", "Rome"));
+      await expect(item(page, "Oslo").locator("input")).toBeChecked();
+      await respond(page, options(type, "Rome"));
+      await shut(page);
+      await respond(page, options(type, "Bergen", "Oslo"));
+      await expect(item(page, "Oslo").locator("input")).toBeChecked();
+      await expect(item(page, "Oslo")).toHaveAttribute("aria-selected", "true");
+      expect(await sent(page)).toEqual(["Oslo"]);
+      await expect(page.locator(".combobox-item")).toHaveCount(2);
+    });
+  }
+
+  test("the arrow keys and the empty message pass over a pick that was left out", async ({ page }) => {
+    await setup(page, "checkbox");
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await search(page, "ro", options("checkbox", "Rome"));
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator(".active")).toHaveText("Rome");
+    await page.keyboard.press("ArrowDown");
+    await expect(page.locator(".active")).toHaveText("Rome");
+    await respond(page, "");
+    await page.keyboard.type("x");
+    await expect(page.locator(".combobox-empty")).toHaveClass(/visible/);
+  });
+
+  test("without the filter the list shows what the search found", async ({ page }) => {
+    await setup(page, "radio", 'data-sp-filter="false" data-sp-auto-highlight');
+    const empty = page.locator(".combobox-empty");
+    await search(page, "norwegian", options("radio", "Oslo", "Bergen"));
+    await page.keyboard.type(" c");
+    await expect(item(page, "Oslo")).toBeVisible();
+    await expect(empty).not.toHaveClass(/visible/);
+    await respond(page, options("radio", "Tromso"));
+    await expect(item(page, "Tromso")).toHaveClass(/active/);
+    await respond(page, "");
+    await expect(empty).toHaveClass(/visible/);
+    await expect(page.locator("#q")).not.toHaveAttribute("aria-activedescendant");
+  });
+
+  test("options are told apart by their name too", async ({ page }) => {
+    const role = (name: string) => `<div class="combobox-item"><input type="checkbox" ${HIDE} name="roles[${name}]" value="1" /> ${name}</div>`;
+    await setup(page, "checkbox");
+    await respond(page, role("Admin") + role("Viewer"));
+    await page.click("#q");
+    await item(page, "Admin").click();
+    await search(page, "vi", role("Viewer"));
+    await expect(page.locator(".combobox-chip")).toHaveText(["Admin"]);
+    expect(await page.evaluate(() => [...new FormData(document.querySelector("form")!).keys()])).toEqual(["roles[Admin]"]);
+  });
+
+  test("a highlighted pick that is left out can't be unpicked with Enter", async ({ page }) => {
+    await setup(page, "checkbox", 'data-sp-filter="false"');
+    await page.evaluate(() => document.querySelector("form")!.addEventListener("submit", (e) => e.preventDefault()));
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await page.keyboard.type("zz");
+    await page.keyboard.press("ArrowDown");
+    await expect(item(page, "Oslo")).toHaveClass(/active/);
+    await respond(page, "");
+    await expect(page.locator(".combobox-empty")).toHaveClass(/visible/);
+    await page.keyboard.press("Enter");
+    expect(await sent(page)).toEqual(["Oslo"]);
+  });
+
+  test("the highlight is announced when results reuse the ids of the last ones", async ({ page }) => {
+    const numbered = (...cities: string[]) =>
+      cities.map((city, i) => options("checkbox", city).replace("<div", `<div id="option-${i}" data-app="${i}"`)).join("");
+    await setup(page, "checkbox");
+    await respond(page, numbered("Oslo", "Bergen"));
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await search(page, "ro", numbered("Rome", "Rostock"));
+    await page.keyboard.press("ArrowDown");
+    const id = await page.locator("#q").getAttribute("aria-activedescendant");
+    await expect(page.locator(`#${id}`)).toHaveText("Rome");
+    await expect(page.locator("[data-app]")).toHaveCount(2);
+  });
+
+  for (const type of ["checkbox", "radio"]) {
+    test(`a response that comes after closing keeps the ${type} pick`, async ({ page }) => {
+      await setup(page, type, 'data-sp-filter="false"');
+      await page.locator("#q").pressSequentially("osl");
+      await item(page, "Oslo").click();
+      await shut(page);
+      await respond(page, options(type, "Oslo"));
+      expect(await sent(page)).toEqual(["Oslo"]);
+      if (type === "radio") await expect(page.locator("#q")).toHaveValue("Oslo");
+      else await expect(page.locator(".combobox-chip")).toHaveText(["Oslo"]);
+    });
+  }
+
+  test("a picked option that turns into a loading row doesn't stop the others", async ({ page }) => {
+    await setup(page, "checkbox");
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await item(page, "Oslo").evaluate((el) => (el.innerHTML = "Loading"));
+    await respond(page, options("checkbox", "Rome"));
+    await item(page, "Rome").click();
+    await expect(page.locator(".combobox-chip")).toHaveText(["Rome"]);
+    expect(await sent(page)).toEqual(["Rome"]);
+  });
+
+  test("removing a pick that was left out fires change inside the form", async ({ page }) => {
+    await setup(page, "checkbox");
+    await page.evaluate(() => {
+      document.addEventListener("change", (e) => {
+        const input = e.target as HTMLInputElement;
+        Object.assign(window, { seen: [input.value, input.checked, !!input.form, !!input.closest(".combobox")] });
+      });
+    });
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await respond(page, options("checkbox", "Rome"));
+    await page.click(".combobox-chip-remove");
+    expect(await page.evaluate(() => (window as any).seen)).toEqual(["Oslo", false, true, true]);
+    await expect(page.locator(".combobox-item")).toHaveCount(1);
+  });
+
+  test("auto highlight follows what was typed, not the picked text", async ({ page }) => {
+    await setup(page, "radio", 'data-sp-filter="false" data-sp-auto-highlight');
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await shut(page);
+    await page.click("#q");
+    await respond(page, options("radio", "Bergen", "Oslo"));
+    await expect(page.locator(".active")).toHaveCount(0);
+    await page.fill("#q", "b");
+    await respond(page, options("radio", "Bergen"));
+    await expect(page.locator(".active")).toHaveText("Bergen");
+  });
+
+  test("a required pick that was left out still counts, and a reset takes it away", async ({ page }) => {
+    const required = (...cities: string[]) => options("radio", ...cities).replaceAll("<input", "<input required");
+    await setup(page, "radio");
+    await respond(page, required("Oslo", "Bergen"));
+    const valid = () => page.evaluate(() => document.querySelector("form")!.checkValidity());
+    expect(await valid()).toBe(false);
+    await page.click("#q");
+    await item(page, "Oslo").click();
+    await page.fill("#q", "ro");
+    await respond(page, required("Rome"));
+    await shut(page);
+    expect(await valid()).toBe(true);
+    await page.evaluate(() => document.querySelector("form")!.reset());
+    await expect(page.locator("#q")).toHaveValue("");
+    expect(await sent(page)).toEqual([]);
+    expect(await valid()).toBe(false);
   });
 });

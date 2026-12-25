@@ -16,12 +16,27 @@ import { Popoverable } from "./mixins/popoverable";
 import { Anchorable } from "./mixins/anchorable";
 
 const ITEM = ".combobox-item";
+const LISTED = `${ITEM}:not([data-sp-clone])`;
 
 // Chips keep a reference to their option element for the remove button.
 type ChipElement = HTMLSpanElement & { _spItem?: HTMLElement };
 
 function itemLabel(item: HTMLElement): string {
   return (item.dataset.spLabel ?? item.textContent ?? "").trim();
+}
+
+// Only what the form needs, as ids and template attributes belong to the app.
+function copyOf(item: HTMLElement, input: HTMLInputElement): HTMLElement {
+  const { type, name, value, required, disabled, defaultChecked, checked } = input;
+  const copy = document.createElement("div");
+  copy.className = "combobox-item";
+  copy.hidden = true;
+  copy.dataset.spClone = "";
+  copy.dataset.spLabel = itemLabel(item);
+  const own = Object.assign(document.createElement("input"), { type, name, value, required, disabled, defaultChecked, checked });
+  if (input.hasAttribute("form")) own.setAttribute("form", input.getAttribute("form")!);
+  copy.append(own);
+  return copy;
 }
 
 export const Combobox = define({
@@ -37,6 +52,8 @@ export const Combobox = define({
     matchWidth: { type: Boolean, default: true },
     // Highlight the first match while the user types; opt-in.
     autoHighlight: { type: Boolean, default: false },
+    // Off when the options come from your own search, like a server's.
+    filter: { type: Boolean, default: true },
   },
 
   init(this: SpInstance) {
@@ -46,6 +63,7 @@ export const Combobox = define({
     this._chips = chips;
     this._anchorInput = anchorInput;
     this._required = !!chips && !!anchorInput?.required;
+    this._picked ??= [];
 
     // WAI-ARIA combobox semantics on the field input.
     if (anchorInput) {
@@ -64,7 +82,10 @@ export const Combobox = define({
     this._observer = new MutationObserver(() => {
       this._wireItems();
       this._revealAdded();
-      this._adoptAdded();
+      // Without a pick, before or after, the text is what the user typed.
+      if (this._picked.length || this._checkedItems().length) settle();
+      else this._sync();
+      if (!this.config.filter && !this.el.querySelector(`${ITEM}.active`)) this._refresh(this._query ?? "");
     });
     this._observer.observe(this.el, { childList: true, subtree: true });
 
@@ -118,7 +139,7 @@ export const Combobox = define({
       // animating shut after a selection.
       this.on(anchorInput, "input", () => {
         this.show({ trigger });
-        this.filter(anchorInput.value);
+        this._search(anchorInput.value);
       });
 
       this.on(anchorInput, "keydown", (e) => this._anchorKeydown(e as KeyboardEvent));
@@ -137,12 +158,12 @@ export const Combobox = define({
 
     // Opening always starts from the full list; typing narrows it down.
     this.on(this.el, "sp-show", (e) => {
-      if (e.target === this.el) this.filter("");
+      if (e.target === this.el) this._search("");
     });
 
     this.on(this.el, "sp-hidden", (e) => {
       if (e.target !== this.el) return;
-      this.filter("");
+      this._search("");
       // The field text resettles to the actual selection; a chips input
       // just empties.
       if (anchorInput) anchorInput.value = chips ? "" : this._selectedLabel();
@@ -163,7 +184,10 @@ export const Combobox = define({
     const form = anchorInput?.form ?? this.el.closest("form");
     if (form) this.on(form, "reset", () => setTimeout(settle));
     this._assigned = settle;
-    this.on(this.el, "change", settle);
+    // Unpicking a copy takes it away, which waits until the event has passed.
+    this.on(this.el, "change", (e) => {
+      if (!(e.target as HTMLElement).closest(`${ITEM}[data-sp-clone]`)) settle();
+    });
     // The Back button restores the options without an event.
     this.on(window, "pageshow", settle);
   },
@@ -215,34 +239,38 @@ export const Combobox = define({
       }
     },
 
-    // Options that load later bring their selection with them. A search that
-    // swaps the options must not drop the chips of the ones it leaves out.
-    _adoptAdded(this: SpInstance): void {
-      const input = this._anchorInput as HTMLInputElement | null;
-      const chips = this._chips as HTMLElement | null;
-      const checked = this._checkedItems().length > 0;
-      if (chips) {
-        const labels = [...this.el.querySelectorAll<HTMLElement>(ITEM)].map(itemLabel);
-        const generated = () => [...chips.querySelectorAll<HTMLElement>(".combobox-chip[data-sp-clone]")];
-        const leftOut = generated().filter((chip) => !labels.includes(chip.textContent ?? ""));
-        this._renderChips();
-        const next = generated()[0] ?? input;
-        if (next) next.before(...leftOut);
-      } else if (input && checked && !this._isMounted()) {
-        input.value = this._selectedLabel();
+    // A search can replace the options. The picked ones it leaves out stay in the
+    // panel as hidden copies, so the form still sends them.
+    _keepPicked(this: SpInstance): void {
+      const inputOf = (item: HTMLElement) => item.querySelector("input");
+      const listed = [...this.el.querySelectorAll<HTMLElement>(LISTED)];
+      const inputs = listed.map(inputOf);
+      for (const item of this._picked as HTMLElement[]) {
+        const input = inputOf(item);
+        if (!input || listed.includes(item)) continue;
+        const copied = this.el.contains(item);
+        const same = inputs.find((other) => other?.name === input.name && other.value === input.value);
+        const replaced = input.type === "radio" && inputs.some((other) => other?.checked);
+        if (!input.checked || same || replaced) {
+          // A search may not know the picks, but a full list that loads while
+          // closed has its own.
+          const search = copied || this._isMounted() || !this.config.filter;
+          if (input.checked && same && !replaced && search) same.checked = true;
+          if (copied) item.remove();
+        } else if (!copied) {
+          const list = this.el.querySelector(".combobox-list");
+          if (list) list.before(copyOf(item, input));
+          else this.el.append(copyOf(item, input));
+        }
       }
-      if (checked) this._syncClear();
-      this._syncRequired();
+      this._picked = this._checkedItems();
     },
 
     filter(this: SpInstance, query: string): void {
       const normalized = query.trim().toLowerCase();
-      let visibleCount = 0;
 
-      this.el.querySelectorAll<HTMLElement>(ITEM).forEach((item) => {
-        const matches = !normalized || itemLabel(item).toLowerCase().includes(normalized);
-        item.hidden = !matches;
-        if (matches) visibleCount++;
+      this.el.querySelectorAll<HTMLElement>(LISTED).forEach((item) => {
+        item.hidden = !!normalized && !itemLabel(item).toLowerCase().includes(normalized);
       });
 
       // A group (label + its options) disappears when the filter empties it.
@@ -250,15 +278,26 @@ export const Combobox = define({
         group.hidden = !group.querySelector(`${ITEM}:not([hidden])`);
       });
 
+      this._refresh(query);
+    },
+
+    _search(this: SpInstance, query: string): void {
+      this._query = query;
+      if (this.config.filter) this.filter(query);
+      else this._refresh(query);
+    },
+
+    // The empty message and the highlight follow the visible options.
+    _refresh(this: SpInstance, query: string): void {
       this.el
         .querySelector<HTMLElement>(".combobox-empty")
-        ?.classList.toggle("visible", visibleCount === 0);
+        ?.classList.toggle("visible", !this.el.querySelector(`${ITEM}:not([hidden])`));
 
       // With autoHighlight, a query pre-highlights its first match so Enter
       // selects it right away; otherwise the user arrows down first.
       const visible = [...this.el.querySelectorAll<HTMLElement>(this.config.item as string)];
       const target =
-        normalized && this.config.autoHighlight
+        query.trim() && this.config.autoHighlight
           ? (visible.find((item) => !isDisabled(item)) ?? null)
           : null;
       if (target) this._setActive(target);
@@ -270,6 +309,8 @@ export const Combobox = define({
       if (!input) return;
 
       const multiple = input.type === "checkbox";
+      // React throws on a radio in the group that it didn't render.
+      if (!multiple) this.el.querySelectorAll(`${ITEM}[data-sp-clone]`).forEach((copy) => copy.remove());
       // Multi select toggles; single select settles (clearing is the clear
       // button's job) and the shared radio name unchecks the previous pick.
       // click() keeps the change event native so every listener hears it,
@@ -283,7 +324,7 @@ export const Combobox = define({
           anchorInput.value = "";
           anchorInput.focus();
         }
-        this.filter("");
+        this._search("");
       } else if (anchorInput) {
         anchorInput.value = this._selectedLabel();
         anchorInput.focus();
@@ -305,7 +346,7 @@ export const Combobox = define({
       const anchorInput = this._anchorInput as HTMLInputElement | null;
       if (anchorInput) anchorInput.value = "";
       this._sync();
-      this.filter("");
+      this._search("");
     },
 
     _anchorKeydown(this: SpInstance, e: KeyboardEvent): void {
@@ -357,6 +398,7 @@ export const Combobox = define({
     },
 
     _sync(this: SpInstance): void {
+      this._keepPicked();
       this._syncSelected();
       this._renderChips();
       this._syncClear();
