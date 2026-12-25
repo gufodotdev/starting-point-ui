@@ -825,6 +825,105 @@ test.describe("the highlight follows the pointer", () => {
     expect(await activeId(page)).toBe("i1");
   });
 
+  test("the keyboard keeps working after the focused item is replaced", async ({ page }) => {
+    await mount(page, BASIC);
+    await page.focus("#trigger");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("ArrowDown");
+    expect(await activeId(page)).toBe("i2");
+    await page.evaluate(() => {
+      const el = document.querySelector("#menu")!;
+      el.innerHTML = String(el.innerHTML);
+    });
+    expect(await activeId(page)).toBe("i2");
+    await page.keyboard.press("ArrowDown");
+    expect(await activeId(page)).toBe("i3");
+  });
+
+  test("items that arrive while the menu opens or closes", async ({ page }) => {
+    await mount(page, BASIC);
+    const refresh = () =>
+      page.evaluate(() => {
+        const el = document.querySelector("#menu")!;
+        (window as any).phase = el.className;
+        el.innerHTML = String(el.innerHTML);
+      });
+    await page.addStyleTag({ content: "#menu { transition: opacity 0.4s } #menu.show, #menu.hide { opacity: 0 }" });
+    await page.focus("#trigger");
+    await page.keyboard.press("Enter");
+    await refresh();
+    expect(await page.evaluate(() => (window as any).phase)).toBe("dropdown show");
+    expect(await activeId(page)).toBe("i1");
+    await expect(menu(page)).toHaveClass("dropdown shown");
+    await page.evaluate(() => {
+      (window as any).sp.dropdown(document.querySelector("#menu")).hide();
+      (document.activeElement as HTMLElement).blur();
+    });
+    await refresh();
+    expect(await page.evaluate(() => (window as any).phase)).toBe("dropdown hide");
+    expect(await activeId(page)).toBe("");
+  });
+
+  test("removing the focused item moves on to the one after it", async ({ page }) => {
+    await mount(page, BASIC);
+    await page.focus("#trigger");
+    await page.keyboard.press("Enter");
+    const remove = (id: string) => page.evaluate((i) => document.getElementById(i)!.remove(), id);
+    await remove("i1");
+    expect(await activeId(page)).toBe("i2");
+    await page.keyboard.press("End");
+    await remove("i3");
+    expect(await activeId(page)).toBe("i2");
+    await remove("i2");
+    expect(await activeId(page)).toBe("trigger");
+    await expect(menu(page)).toHaveClass(/shown/);
+  });
+
+  test("the focus keeps its place as other items come, go and hide", async ({ page }) => {
+    const items = (ids: string[]) => ids.map((id) => `<button id="${id}" class="dropdown-item">${id}</button>`).join("");
+    const act = (js: string) => page.evaluate(`{ const $ = (id) => document.getElementById(id); ${js} }`);
+    const openAt = async (id: string) => {
+      await mount(page, `<button id="trigger" class="btn">Open</button><div id="menu" class="dropdown" data-sp-toggle="#trigger">${items(["i1", "i2", "i3", "i4"])}</div>`);
+      await page.focus("#trigger");
+      await page.keyboard.press("Enter");
+      while ((await activeId(page)) !== id) await page.keyboard.press("ArrowDown");
+    };
+    await openAt("i2");
+    await act(`$("i3").hidden = true; $("i2").remove()`);
+    expect(await activeId(page)).toBe("i4");
+
+    await openAt("i2");
+    await act(`$("i1").remove()`);
+    await act(`$("i2").remove()`);
+    expect(await activeId(page)).toBe("i3");
+
+    await openAt("i2");
+    await act(`$("i1").before($("i2"))`);
+    expect(await activeId(page)).toBe("i2");
+  });
+
+  test("a menu used with the mouse and then the keyboard keeps its place", async ({ page }) => {
+    await openWithPointer(page, BASIC);
+    await page.hover("#i2");
+    await page.keyboard.press("ArrowDown");
+    expect(await activeId(page)).toBe("i3");
+    await page.evaluate(() => {
+      const el = document.querySelector("#menu")!;
+      el.innerHTML = String(el.innerHTML);
+    });
+    expect(await activeId(page)).toBe("i3");
+  });
+
+  test("replaced items leave focus that is elsewhere alone", async ({ page }) => {
+    await mount(page, BASIC.replace('<button id="i1"', '<input id="field" /><button id="i1"'));
+    await page.focus("#trigger");
+    await page.keyboard.press("Enter");
+    expect(await activeId(page)).toBe("i1");
+    await page.focus("#field");
+    await page.evaluate(() => (document.getElementById("i1")!.outerHTML = '<button id="i1" class="dropdown-item">New</button>'));
+    expect(await activeId(page)).toBe("field");
+  });
+
   test("crossing another item on the way to the submenu keeps it open", async ({ page }) => {
     await openWithPointer(page, SUBMENU);
     await page.hover("#subtrigger");

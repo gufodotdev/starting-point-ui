@@ -5,7 +5,7 @@
 
 import type { ComponentFactory, Mixin, SpInstance } from "../define";
 import { getInstance } from "../observer";
-import { anchoredPanels, ensureId, hoverFocus, isDisabled, resolveTrigger, watchInput } from "../utils";
+import { anchoredPanels, ensureId, hoverFocus, isDisabled, resolveTrigger, returnFocus, watchInput } from "../utils";
 
 // Where the pointer last was, on any part of the page. Content scrolling under a
 // still pointer emits a pointermove as well, which must not move the highlight.
@@ -35,7 +35,13 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
       this._itemObserver = new MutationObserver(() => {
         this._wireItems();
         // The item under the pointer was replaced, taking the focus with it.
-        if (this._hovered && !this._hovered.isConnected && document.activeElement === document.body) this._releaseHover();
+        if (this._hovered && this._hovered === this._focused?.item && !this._hovered.isConnected && document.activeElement === document.body) this._releaseHover();
+        else this._keepFocus();
+      });
+      this.on(this.el, "focusin", (e) => {
+        const items = this._ownItems();
+        const index = items.indexOf(e.target as HTMLElement);
+        this._focused = index < 0 ? null : { item: items[index], index };
       });
       this._itemObserver.observe(this.el, { childList: true, subtree: true });
       this.on(this.el, "change", () => this._syncChecked());
@@ -98,6 +104,7 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
         if (e.target !== this.el) return;
         this._inUse = false;
         this._hovered = null;
+        this._focused = null;
         this._hideSubs();
       });
 
@@ -198,6 +205,25 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
         return anchoredPanels(root.el).some(
           (panel) => panel === active || (panel.contains(active) && active.matches(this.config.item as string)),
         );
+      },
+
+      _ownItems(this: SpInstance): HTMLElement[] {
+        return [...this.el.querySelectorAll<HTMLElement>(this.config.item as string)].filter(
+          (item) => item.closest(`.${prefix}`) === this.el && item.getClientRects().length,
+        );
+      },
+
+      // An item that is replaced, removed or moved drops the focus, which leaves
+      // the arrow keys with nothing to move from.
+      _keepFocus(this: SpInstance): void {
+        if (!this._focused || !this._isMounted()) return;
+        const items: HTMLElement[] = this._ownItems();
+        const at = items.indexOf(this._focused.item);
+        if (at >= 0) this._focused.index = at;
+        if (document.activeElement !== document.body) return;
+        const { index } = this._focused;
+        const next = [...items.slice(index), ...items.slice(0, index).reverse()].find((item) => !isDisabled(item));
+        returnFocus(next ?? (this.config.mode === "context" ? this.el : (this.trigger ?? this.el)), { preventScroll: true });
       },
 
       _releaseHover(this: SpInstance): void {
