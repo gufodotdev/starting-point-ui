@@ -391,8 +391,9 @@ export function toast(title: string, options: ToastOptions = {}): ToastInstance 
 const sugar = (type: ToastType) => (title: string, options: ToastOptions = {}) =>
   toast(title, { ...options, type });
 
-toast.update = update;
-toast.dismiss = dismiss;
+// Typed in place, as `typeof update` would point at itself in the type file.
+toast.update = update as (id: string, options: ToastUpdateOptions) => void;
+toast.dismiss = dismiss as (id?: string) => Promise<void>;
 toast.promise = <T,>(
   promise: Promise<T>,
   messages: {
