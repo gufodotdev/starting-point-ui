@@ -459,6 +459,57 @@ Add `data-sp-auto-highlight` to highlight the first match while typing, so Enter
 </div>
 ```
 
+### Async search
+
+Set `data-sp-filter="false"` to fill the list from your own code, like server results. A picked option stays picked when the results leave it out.
+
+```html preview preset=base align=top open=.combobox
+<div class="input-group w-full max-w-sm" id="cb-async-field">
+  <input class="input" placeholder="Try holland..." aria-label="Country" />
+  <span class="input-group-addon input-group-addon-end">
+    <button class="btn btn-ghost btn-xs btn-icon" type="button" tabindex="-1" aria-label="Open list"><svg class="text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+  </span>
+</div>
+
+<div class="combobox" id="cb-async" data-sp-toggle="#cb-async-field" data-sp-filter="false">
+  <div class="combobox-empty">No countries found.</div>
+  <div class="combobox-list"></div>
+</div>
+
+<script>
+  const combobox = document.querySelector("#cb-async");
+const input = document.querySelector("#cb-async-field input");
+const list = combobox.querySelector(".combobox-list");
+
+const countries = [
+  { code: "de", name: "Germany", also: "deutschland" },
+  { code: "nl", name: "Netherlands", also: "holland" },
+  { code: "es", name: "Spain", also: "españa" },
+  { code: "ch", name: "Switzerland", also: "schweiz suisse" },
+];
+
+// Stands in for a request to your server.
+async function search(query) {
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  return countries.filter(({ name, also }) => `${name} ${also}`.toLowerCase().includes(query));
+}
+
+let latest = 0;
+async function load(query) {
+  const request = ++latest;
+  const results = await search(query.trim().toLowerCase());
+  if (request !== latest) return;
+  list.innerHTML = results
+    .map(({ code, name }) => `<div class="combobox-item"><input type="radio" name="country" value="${code}" /> ${name}</div>`)
+    .join("");
+}
+
+load("");
+input.addEventListener("input", () => load(input.value));
+combobox.addEventListener("sp-hidden", () => load(""));
+</script>
+```
+
 ### Combobox in an input group
 
 Add a leading icon or other addons, since the field is a regular [input group](/components/input-group).
@@ -624,6 +675,7 @@ Set each option with its own `data-sp-*` attribute on the `combobox` element.
 | `data-sp-align-offset`   | Number                | `0`                            |
 | `data-sp-match-width`    | Boolean               | `true`                         |
 | `data-sp-auto-highlight` | Boolean               | `false`                        |
+| `data-sp-filter`         | Boolean               | `true`                         |
 | `data-sp-item`           | CSS selector          | `.combobox-item:not([hidden])` |
 
 ```html
@@ -663,6 +715,8 @@ Get the instance with `sp.combobox(el)`, then call its methods:
 | `filter(query)` | Filter the options to those matching `query` |
 | `select(item)`  | Select an option element programmatically    |
 | `clear()`       | Uncheck every option and empty the field     |
+
+Call `clear()` when the options change meaning, like the cities after picking another country.
 
 ```js
 const combobox = sp.combobox(document.querySelector("#my-combobox"));

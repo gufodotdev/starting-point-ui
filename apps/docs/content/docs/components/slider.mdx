@@ -310,11 +310,11 @@ slider.addEventListener("input", (e) => {
 
 ### Methods
 
-After setting a value in code, call `update()` on the slider, and in a range on `sp.sliderRange(el)` too:
+A value set in code shows right away. After changing `min` or `max`, call `update()` on the slider, and in a range on `sp.sliderRange(el)` too:
 
 ```js
 const slider = document.querySelector("#volume");
 
-slider.value = "90";
+slider.max = "200";
 sp.slider(slider).update();
 ```
