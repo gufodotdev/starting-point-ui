@@ -3,7 +3,7 @@
 
 import { define } from "./define";
 import type { OpenOptions, SpInstance } from "./define";
-import { belowBreakpoint, ensureId, resolveTrigger } from "./utils";
+import { belowBreakpoint, ensureId, resolveTrigger, returnFocus } from "./utils";
 import { Togglable } from "./mixins/togglable";
 import { ClickToShow } from "./mixins/click-to-show";
 import { ClickOutsideHide } from "./mixins/click-outside-hide";
@@ -57,13 +57,16 @@ export const NavbarCollapse = define({
     });
     this.on(this.el, "sp-hidden", (e) => {
       if (e.target !== this.el) return;
-      this.trigger?.focus();
+      // The page may have gone to where a followed link points.
+      if (this.trigger) returnFocus(this.trigger, { preventScroll: true });
     });
     this.on(window, "resize", () => {
       if (this._isMounted() && !this._isMobile()) this.hide();
     });
     this.on(this.el, "click", (e) => {
-      if ((e.target as Element).closest("a[href]")) this.hide();
+      const link = (e.target as Element).closest("a[href]:not([aria-expanded])");
+      // An open dialog in here would lose its place on the page.
+      if (link && !this.el.querySelector("dialog[open]")) this.hide();
     });
   },
 

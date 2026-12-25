@@ -98,6 +98,28 @@ test("following a link inside the drawer closes it", async ({ page }) => {
   await expect(page.locator("#collapse")).not.toHaveClass(/shown/);
 });
 
+test("a link that opens something, or sits in a dialog, keeps the drawer open", async ({ page }) => {
+  await page.goto("/styled.html");
+  await mount(page, BAR.replace('<div class="navbar-actions">', `<a id="group" href="#">Group</a><div id="items" class="collapsible" data-sp-toggle="#group">Items</div><button id="set">Settings</button><dialog id="dialog" class="dialog" data-sp-toggle="#set"><div class="dialog-panel"><a id="terms" href="#terms">Terms</a></div></dialog><div class="navbar-actions">`));
+  await page.click("#toggle");
+  await expect(page.locator("#collapse")).toHaveClass(/shown/);
+  await page.click("#group");
+  await expect(page.locator("#group")).toHaveAttribute("aria-expanded", "true");
+  await page.click("#set");
+  await expect(page.locator("#dialog")).toHaveClass(/shown/);
+  await page.click("#terms");
+  await expect(page.locator("#collapse")).toHaveClass(/shown/);
+});
+
+test("the page stays where a followed link went", async ({ page }) => {
+  await mount(page, BAR.replace('id="login" href="#"', 'id="login" href="#far"') + '<p id="far" style="margin: 3000px 0">Far down</p>');
+  await page.click("#toggle");
+  await expect(page.locator("#collapse")).toHaveClass(/shown/);
+  await page.click("#login");
+  await expect(page.locator("#toggle")).toBeFocused();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(2000);
+});
+
 test("growing past the breakpoint closes the drawer", async ({ page }) => {
   await mount(page, BAR);
   await page.click("#toggle");

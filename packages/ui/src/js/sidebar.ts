@@ -4,7 +4,7 @@
 import { define } from "./define";
 import type { OpenOptions, SpInstance } from "./define";
 import { getInstance } from "./observer";
-import { announceCurrent, belowBreakpoint, ensureId, rememberState, setClasses, wantedState } from "./utils";
+import { announceCurrent, belowBreakpoint, ensureId, rememberState, returnFocus, setClasses, wantedState } from "./utils";
 import { Tooltip } from "./tooltip";
 import { Togglable } from "./mixins/togglable";
 import { ClickToShow } from "./mixins/click-to-show";
@@ -33,13 +33,20 @@ export const Sidebar = define({
     });
     this.on(this.el, "sp-hidden", (e) => {
       if (e.target !== this.el) return;
-      this.trigger?.focus();
+      // The page may have gone to where a followed link points.
+      if (this.trigger) returnFocus(this.trigger, { preventScroll: true });
     });
 
     // Resizing up to desktop discards an open drawer.
     this.on(window, "resize", () => {
       if (!this._isMobile() && this._isMounted()) this._hideDrawer();
       this._syncAria();
+    });
+
+    this.on(this.el, "click", (e) => {
+      const link = (e.target as Element).closest("a[href]:not([aria-expanded])");
+      // An open dialog in here would lose its place on the page.
+      if (link && !this.el.querySelector("dialog[open]")) this.hide();
     });
 
     for (const tip of this.el.querySelectorAll(":scope > .tooltip[data-sp-clone]")) tip.remove();

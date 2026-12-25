@@ -70,6 +70,60 @@ test.describe("mobile drawer", () => {
     await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("following a link closes the drawer and keeps the page where the link went", async ({ page }) => {
+    await mount(page, BASIC.replace('href="#"', 'href="#far"').replace("</main>", '<p id="far" style="margin: 3000px 0">Far down</p></main>'));
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.click("#first-item span");
+    await expect(panel(page)).not.toHaveAttribute("popover");
+    await expect(trigger(page)).toBeFocused();
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(2000);
+  });
+
+  test("a link that opens something keeps the drawer open", async ({ page }) => {
+    const group = '<a id="group" href="#">Group</a><div id="items" class="collapsible" data-sp-toggle="#group">Items</div>';
+    await mount(page, BASIC.replace('<div class="sidebar-menu">', `${group}<div class="sidebar-menu">`));
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.click("#group");
+    await expect(page.locator("#group")).toHaveAttribute("aria-expanded", "true");
+    await expect(panel(page)).toHaveClass(/shown/);
+  });
+
+  test("a link in a dialog of the drawer keeps the drawer open", async ({ page }) => {
+    await page.goto("/styled.html");
+    await mount(page, BASIC.replace('<div class="sidebar-menu">', `<button id="set">Settings</button><dialog id="dialog" class="dialog" data-sp-toggle="#set"><div class="dialog-panel"><a id="terms" href="#terms">Terms</a></div></dialog><div class="sidebar-menu">`));
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.click("#set");
+    await expect(page.locator("#dialog")).toHaveClass(/shown/);
+    await page.click("#terms");
+    await expect(panel(page)).toHaveClass(/shown/);
+    await expect(page.locator("#dialog")).toBeVisible();
+  });
+
+  test("a link closes the drawer of a sidebar inside a dialog", async ({ page }) => {
+    await mount(page, `<button id="open">Open</button><dialog id="dialog" class="dialog" data-sp-toggle="#open"><div class="dialog-panel">${BASIC}</div></dialog>`);
+    await page.click("#open");
+    await expect(page.locator("#dialog")).toHaveClass(/shown/);
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.click("#first-item");
+    await expect(panel(page)).not.toHaveClass(/shown/);
+    await expect(page.locator("#dialog")).toHaveClass(/shown/);
+  });
+
+  test("giving focus back doesn't open the tooltip of the trigger", async ({ page }) => {
+    await mount(page, BASIC.replace("</main>", '<div id="tip" class="tooltip" data-sp-toggle="#trigger">Toggle</div></main>'));
+    await trigger(page).focus();
+    await page.keyboard.press("Enter");
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.keyboard.press("Escape");
+    await expect(trigger(page)).toBeFocused();
+    await page.waitForTimeout(100);
+    await expect(page.locator("#tip")).not.toHaveClass(/show/);
+  });
+
   test("a press beside the drawer doesn't reach the page", async ({ page }) => {
     await mount(page, BASIC.replace("</main>", '<button id="delete" style="margin: 200px" onclick="this.dataset.clicked = true">Delete</button></main>'));
     const box = (await page.locator("#delete").boundingBox())!;
