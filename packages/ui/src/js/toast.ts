@@ -71,9 +71,17 @@ const byId = new Map<string, ToastEntry>();
 const closedLoading = new Map<string, ToastOptions>();
 
 // Toasts are not component instances, so they dispatch their lifecycle events
-// directly. Not cancelable: creation and dismissal are imperative calls.
+// directly. Not cancelable: creation and dismissal are imperative calls. Inside a
+// dialog they bubble from the page, or its listeners would take them for its own.
 function emit(el: HTMLElement, type: string) {
-  el.dispatchEvent(new CustomEvent(`sp-${type}`, { bubbles: true }));
+  const event = new CustomEvent(`sp-${type}`, { bubbles: true });
+  if (el.closest("dialog")) {
+    el.dispatchEvent(new CustomEvent(event.type));
+    Object.defineProperty(event, "target", { value: el });
+    document.body.dispatchEvent(event);
+  } else {
+    el.dispatchEvent(event);
+  }
 }
 
 // The topmost open modal dialog. Everything outside it is inert, so the toasts

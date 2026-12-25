@@ -425,6 +425,35 @@ test.describe("with a modal dialog", () => {
     await expect(toasts(page)).toHaveCount(0);
   });
 
+  test("a toast's events pass the dialog by and still reach the page", async ({ page }) => {
+    await page.evaluate(() => {
+      const seen = ((window as any).seen = [] as string[]);
+      const dialog = document.querySelector<HTMLElement>("#dialog")!;
+      const log = (where: string) => (e: Event) => seen.push(`${where} ${e.type} ${(e.target as HTMLElement).className.split(" ")[0]}`);
+      (window as any).inline = log("inline");
+      dialog.setAttribute("data-sp-on-hidden", "inline(event)");
+      dialog.addEventListener("sp-hidden", log("dialog"));
+      document.addEventListener("sp-hidden", log("document"));
+    });
+    await open(page);
+    await page.evaluate(() => (window as any).sp.toast("Saved", { duration: 100 }));
+    const seen = () => page.evaluate(() => (window as any).seen);
+    await expect.poll(seen).toEqual(["document sp-hidden toast"]);
+    await page.keyboard.press("Escape");
+    await expect.poll(seen).toEqual(["document sp-hidden toast", "dialog sp-hidden dialog", "inline sp-hidden dialog", "document sp-hidden dialog"]);
+  });
+
+  test("a listener on the toast itself hears its events once", async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      const { id } = (window as any).sp.toast("Saved", { duration: 100 });
+      const seen = ((window as any).seen = [] as string[]);
+      const el = document.querySelector(`[data-sp-toast-id="${id}"]`)!;
+      for (const type of ["sp-show", "sp-hide", "sp-hidden"]) el.addEventListener(type, () => seen.push(type));
+    });
+    await expect.poll(() => page.evaluate(() => (window as any).seen)).toEqual(["sp-show", "sp-hide", "sp-hidden"]);
+  });
+
   test("toasts already on screen move over the dialog, and back when it closes", async ({ page }) => {
     await add(page, "First");
     await open(page);

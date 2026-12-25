@@ -44,12 +44,11 @@ function handlerFor(expr: string): Handler {
   return fn;
 }
 
-// Walks from the target up so every ancestor carrying the attribute runs,
+// Follows the event's path so every ancestor carrying the attribute runs,
 // like real bubbling listeners would.
 function delegate(event: Event, attr: string): void {
-  let node: HTMLElement | null =
-    event.target instanceof HTMLElement ? event.target : null;
-  while (node) {
+  for (const node of event.composedPath()) {
+    if (!(node instanceof HTMLElement)) continue;
     const expr = node.getAttribute(attr);
     if (expr !== null) {
       try {
@@ -60,7 +59,6 @@ function delegate(event: Event, attr: string): void {
       // Deprecated but spec'd; the only way to read the stop-propagation flag.
       if (event.cancelBubble) return;
     }
-    node = node.parentElement;
   }
 }
 
