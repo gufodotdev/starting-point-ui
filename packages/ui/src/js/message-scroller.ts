@@ -55,7 +55,10 @@ export const MessageScroller = define({
       content.setAttribute("aria-relevant", "additions");
     }
 
+    // A copy, like a page cache snapshot, still holds the spacer of the first.
+    content.querySelector(":scope > [data-sp-clone]")?.remove();
     const spacer = document.createElement("div");
+    spacer.setAttribute("data-sp-clone", "");
     spacer.setAttribute("aria-hidden", "true");
     spacer.hidden = true;
     content.append(spacer);

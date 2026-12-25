@@ -211,6 +211,19 @@ test("placeholders replaced by messages aren't history, with a marker at the end
   expect(await scrollTop(page)).toBe(0);
 });
 
+test("a page put back from its HTML has one spacer", async ({ page }) => {
+  await mount(page, fixture({ attrs: "data-sp-auto-scroll" }));
+  await append(page, "turn", true);
+  const spacers = page.locator(".message-scroller-content > [aria-hidden]");
+  await expect.poll(() => spacers.evaluateAll((all) => all.map((el) => (el as HTMLElement).style.height))).toEqual(["56px"]);
+  for (let i = 0; i < 2; i++) {
+    await page.evaluate(() => (document.body.innerHTML = String(document.body.innerHTML)));
+    await page.waitForTimeout(100);
+    await expect(spacers).toHaveCount(1);
+    expect(await page.evaluate(() => document.querySelector(".message-scroller-content")!.lastElementChild!.matches("[aria-hidden]"))).toBe(true);
+  }
+});
+
 test("removing the first item doesn't scroll", async ({ page }) => {
   await mount(page, fixture({ items: 8 }));
   await page.evaluate(() => (document.querySelector(".message-scroller-viewport")!.scrollTop = 160));
