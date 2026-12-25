@@ -614,6 +614,13 @@ test("a date restored before the picker starts replaces the server's label", asy
   await expect(value(page)).toHaveText("October 3, 2026");
 });
 
+test("a calendar in a disabled fieldset looks disabled", async ({ page }) => {
+  await page.goto("/styled.html");
+  await mount(page, `<fieldset disabled><div class="calendar" data-sp-month="2026-09"><input type="date" name="date" /></div></fieldset>`);
+  await expect(page.locator(".calendar-next")).toHaveCSS("opacity", "0.5");
+  await expect(page.locator(".calendar-day").first()).toHaveCSS("pointer-events", "none");
+});
+
 // Frameworks own the authored inputs and remove or reorder them on their
 // original parent, so the picker must leave them where they were written.
 test.describe("framework rendering", () => {

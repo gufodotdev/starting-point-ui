@@ -39,7 +39,7 @@
 @utility calendar-previous {
   @layer l1.l2 {
     @apply inline-flex size-(--calendar-cell-size) shrink-0 cursor-default items-center justify-center rounded-md p-0 select-none;
-    @apply hover:bg-muted hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50;
+    @apply hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
     @apply focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-hidden;
     @apply [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:rotate-[calc(90deg*(1-var(--sp-dir,1)))];
   }
@@ -48,7 +48,7 @@
 @utility calendar-next {
   @layer l1.l2 {
     @apply inline-flex size-(--calendar-cell-size) shrink-0 cursor-default items-center justify-center rounded-md p-0 select-none;
-    @apply hover:bg-muted hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-50;
+    @apply hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50;
     @apply focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-hidden;
     @apply [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:rotate-[calc(90deg*(1-var(--sp-dir,1)))];
   }
@@ -159,7 +159,7 @@
 @utility calendar-day {
   @layer l1.l2 {
     @apply relative isolate z-10 flex aspect-square size-auto w-full min-w-(--calendar-cell-size) cursor-default flex-col items-center justify-center gap-1 rounded-(--calendar-cell-radius) border-0 text-sm leading-none font-normal select-none outline-hidden;
-    @apply hover:bg-muted hover:text-foreground dark:hover:text-foreground aria-disabled:pointer-events-none;
+    @apply hover:bg-muted hover:text-foreground dark:hover:text-foreground disabled:pointer-events-none aria-disabled:pointer-events-none;
     @apply focus-visible:relative focus-visible:z-10 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50;
 
     &.selected:not(.range-start):not(.range-end):not(.range-middle) {
