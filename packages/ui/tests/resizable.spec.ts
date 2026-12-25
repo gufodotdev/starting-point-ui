@@ -477,3 +477,28 @@ test("a pixel-preserving panel keeps its width when a panel is added", async ({ 
   await append(page, handle("h2") + panel("c", 'data-sp-size="100px"'));
   expect(await widths(page)).toEqual([100, 198, 100]);
 });
+
+for (const cls of ["", "resizable-vertical"]) {
+  test(`the whole handle can be grabbed over positioned content${cls && " in a vertical group"}`, async ({ page }) => {
+    await page.goto("/styled.html");
+    const content = (id: string) => `<div id="${id}" class="resizable-panel"><div style="position: relative; height: 100%">${id}</div></div>`;
+    await mount(page, `<div style="width: 400px; height: 400px"><div class="resizable ${cls}">${content("a")}${handle()}${content("b")}</div></div>`);
+    const hits = await page.locator("#h1").evaluate((el, vertical) => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return [-4, 0, 4].map((off) => {
+        const at = document.elementFromPoint(x + width / 2 + (vertical ? 0 : off), y + height / 2 + (vertical ? off : 0));
+        return (at as HTMLElement).id || at!.parentElement!.id;
+      });
+    }, !!cls);
+    expect(hits).toEqual(["h1", "h1", "h1"]);
+  });
+}
+
+test("the handle doesn't show through an overlay on the group", async ({ page }) => {
+  await page.goto("/styled.html");
+  const cover = '<div style="position: absolute; inset: 0; background: white"></div>';
+  await mount(page, `<div id="box" style="position: relative; width: 400px; height: 100px"><div class="resizable">${panel("a")}<div id="h1" class="resizable-handle" style="background: red"></div>${panel("b")}</div>${cover}</div>`);
+  const covered = await page.locator("#box").screenshot();
+  await page.evaluate(() => document.querySelector(".resizable")!.remove());
+  expect(covered.equals(await page.locator("#box").screenshot())).toBe(true);
+});
