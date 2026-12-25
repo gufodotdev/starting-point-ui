@@ -6,6 +6,7 @@ import { define } from "./define";
 import type { SpInstance } from "./define";
 
 const EPSILON = 0.5;
+const isMessage = (item: HTMLElement) => item.matches(".message-scroller-item");
 const AUTOSCROLL_CLEAR_MS = 180;
 const INTENT_KEYS = new Set([
   "ArrowDown",
@@ -64,11 +65,10 @@ export const MessageScroller = define({
     this._lastTop = 0;
     this._autoscrolling = false;
     this._spacerHeight = 0;
-    this._count = 0;
-    this._firstItem = null;
+    this._known = [];
     this._turn = null;
     this._pin = { target: 0, offset: 0 };
-    this._prependRestore = null;
+    this._prependRestore = [];
     this._pendingMessage = null;
     this._positionApplied = false;
     this._handledAnchors = new WeakSet();
@@ -438,12 +438,7 @@ export const MessageScroller = define({
         margin,
       );
       this._setSpacer(target + viewport.clientHeight - this._realHeight());
-      this._prependRestore = {
-        element,
-        viewportTop:
-          element.getBoundingClientRect().top -
-          viewport.getBoundingClientRect().top,
-      };
+      this._rememberPlaces([element]);
       this._mode = keepPreviousPeek ? "anchored" : "settling";
       this._turn = keepPreviousPeek ? element : null;
       if (viewport.clientHeight) this._positionApplied = true;
@@ -465,7 +460,7 @@ export const MessageScroller = define({
         this._positionApplied = true;
         return this._scrollToElement(element, options);
       }
-      if (this._count === 0) {
+      if (!this._known.length) {
         this._pendingMessage = { id, options };
         this._positionApplied = true;
         return true;
@@ -488,36 +483,29 @@ export const MessageScroller = define({
       return true;
     },
 
-    _firstVisibleItem(this: SpInstance): HTMLElement | null {
-      const viewport = this._viewport as HTMLElement;
-      const box = viewport.getBoundingClientRect();
-      for (const item of this._items()) {
-        const rect = item.getBoundingClientRect();
-        if (rect.bottom > box.top && rect.top < box.bottom) return item;
-      }
-      return null;
+    _rememberPlaces(this: SpInstance, elements: HTMLElement[]): void {
+      const top = (this._viewport as HTMLElement).getBoundingClientRect().top;
+      this._prependRestore = elements.map((element) => ({ element, viewportTop: element.getBoundingClientRect().top - top }));
     },
 
+    // Every message in view, as the first can be a placeholder that is replaced
+    // along with the messages it loads.
     _refreshPrependRestore(this: SpInstance): void {
-      const viewport = this._viewport as HTMLElement;
-      const first = this._firstVisibleItem();
-      this._prependRestore = first
-        ? {
-            element: first,
-            viewportTop:
-              first.getBoundingClientRect().top -
-              viewport.getBoundingClientRect().top,
-          }
-        : null;
+      const box = (this._viewport as HTMLElement).getBoundingClientRect();
+      const visible: HTMLElement[] = [];
+      for (const item of (this._items() as HTMLElement[]).filter(isMessage)) {
+        const rect = item.getBoundingClientRect();
+        if (rect.top >= box.bottom) break;
+        if (rect.bottom > box.top) visible.push(item);
+      }
+      this._rememberPlaces(visible);
     },
 
     _restoreAfterPrepend(this: SpInstance): boolean {
-      const restore = this._prependRestore as {
-        element: HTMLElement;
-        viewportTop: number;
-      } | null;
+      const places = this._prependRestore as Array<{ element: HTMLElement; viewportTop: number }>;
+      const restore = places.find(({ element }) => element.isConnected);
       const viewport = this._viewport as HTMLElement;
-      if (!restore || !restore.element.isConnected) return false;
+      if (!restore) return false;
       const delta =
         restore.element.getBoundingClientRect().top -
         viewport.getBoundingClientRect().top -
@@ -566,16 +554,14 @@ export const MessageScroller = define({
 
     _handleContentChange(this: SpInstance): void {
       const items: HTMLElement[] = this._items();
-      const previousCount = this._count as number;
-      const previousFirst = this._firstItem as HTMLElement | null;
+      const known = this._known as HTMLElement[];
       const handled = this._handledAnchors as WeakSet<HTMLElement>;
-      this._count = items.length;
-      this._firstItem = items[0] ?? null;
+      this._known = items;
       this._observeItems();
 
       const settle = (): void => {
         if (this._flushPendingMessage()) return;
-        if (previousCount === 0) {
+        if (!known.length) {
           if (this._applyInitialPosition()) return;
           if (items.length > 0 && this.config.autoScroll) {
             this.scrollToEnd();
@@ -584,8 +570,9 @@ export const MessageScroller = define({
           this._commit();
           return;
         }
-        const previousIndex = previousFirst ? items.indexOf(previousFirst) : -1;
-        if (this.config.preservePrepend && previousIndex > 0) {
+        const before = known.filter(isMessage);
+        const kept = before.findIndex((item) => item.isConnected);
+        if (this.config.preservePrepend && kept >= 0 && items.filter(isMessage).indexOf(before[kept]) > kept) {
           this._restoreAfterPrepend();
           return;
         }

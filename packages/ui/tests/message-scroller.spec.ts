@@ -156,6 +156,70 @@ test("prepending keeps the reader's position", async ({ page }) => {
   await expect.poll(() => scrollTop(page)).toBe(160);
 });
 
+for (const more of [true, false]) {
+  test(`a "load older" button in the list keeps the reader's position (${more ? "replaced" : "removed"})`, async ({ page }) => {
+    await mount(page, fixture());
+    await page.evaluate(async (again) => {
+      const content = document.querySelector(".message-scroller-content")!;
+      const row = (id: string) => `<div class="message-scroller-item" id="${id}" style="height:80px">${id}</div>`;
+      content.insertAdjacentHTML("afterbegin", row("older"));
+      await new Promise((r) => setTimeout(r, 50));
+      const viewport = document.querySelector(".message-scroller-viewport")!;
+      viewport.scrollTop = 0;
+      viewport.dispatchEvent(new Event("scroll"));
+      await new Promise((r) => setTimeout(r, 50));
+      document.getElementById("older")!.outerHTML = (again ? row("older") : "") + row("a") + row("b") + row("c");
+    }, more);
+    const top = () =>
+      page.evaluate(() => document.getElementById("m1")!.getBoundingClientRect().top - document.querySelector("#c")!.getBoundingClientRect().top);
+    await page.waitForTimeout(100);
+    expect(await top()).toBe(80);
+  });
+}
+
+for (const [name, older] of [["several messages", ["a", "b", "c"]], ["one message", ["a"]]] as const) {
+  for (const stays of [true, false]) {
+    test(`a plain button above the messages: ${name}, the button ${stays ? "stays" : "goes"}`, async ({ page }) => {
+      await mount(page, fixture().replace('<div class="message-scroller-item" id="m1"', '<button id="older" style="height:40px">Older</button>$&'));
+      const top = () =>
+        page.evaluate(() => document.getElementById("m1")!.getBoundingClientRect().top - document.querySelector("#c")!.getBoundingClientRect().top);
+      await page.evaluate(() => (document.querySelector(".message-scroller-viewport")!.scrollTop = 0));
+      await page.waitForTimeout(50);
+      expect(await top()).toBe(40);
+      await page.evaluate(([ids, keep]) => {
+        const button = document.getElementById("older")!;
+        button.insertAdjacentHTML("afterend", ids.map((id) => `<div class="message-scroller-item" id="${id}" style="height:120px">${id}</div>`).join(""));
+        if (!keep) button.remove();
+      }, [older, stays] as const);
+      await page.waitForTimeout(100);
+      expect(await top()).toBe(40);
+    });
+  }
+}
+
+test("placeholders replaced by messages aren't history, with a marker at the end", async ({ page }) => {
+  await mount(page, fixture({ attrs: 'data-sp-position="start"', items: 2 }).replace("</div></div>\n    </div>", "</div><div id=\"end\"></div></div>\n    </div>"));
+  await expect(page.locator("#end")).toHaveCount(1);
+  await page.evaluate(() => {
+    document.querySelectorAll(".message-scroller-item").forEach((el) => el.remove());
+    document.getElementById("end")!.insertAdjacentHTML(
+      "beforebegin",
+      Array.from({ length: 10 }, (_, i) => `<div class="message-scroller-item" id="n${i}" style="height:80px">${i}</div>`).join(""),
+    );
+  });
+  await page.waitForTimeout(100);
+  expect(await scrollTop(page)).toBe(0);
+});
+
+test("removing the first item doesn't scroll", async ({ page }) => {
+  await mount(page, fixture({ items: 8 }));
+  await page.evaluate(() => (document.querySelector(".message-scroller-viewport")!.scrollTop = 160));
+  await page.waitForTimeout(50);
+  await page.evaluate(() => document.getElementById("m1")!.remove());
+  await page.waitForTimeout(100);
+  expect(await scrollTop(page)).toBe(160);
+});
+
 test("an appended anchor pins to the top with the previous item peeking", async ({
   page,
 }) => {
