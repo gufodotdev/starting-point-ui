@@ -6,14 +6,17 @@ import type { SpInstance } from "./define";
 import { announceCurrent, belowBreakpoint, isDisabled } from "./utils";
 
 // Elements shown in the bar itself, rather than inside a panel or the drawer.
-function barPieces(el: Element): Element[] {
+function barPieces(el: Element, drawer = belowBreakpoint("--breakpoint-navbar")): Element[] {
   return [...el.children].flatMap((child) => {
     if (child.matches(".navbar-content")) return [];
-    if (child.matches(".navbar-collapse") && belowBreakpoint("--breakpoint-navbar")) return [];
-    if (child.matches(".navbar-collapse") || child.querySelector(".navbar-content, .navbar-collapse")) return barPieces(child);
+    if (child.matches(".navbar-collapse") && drawer) return [];
+    if (child.matches(".navbar-collapse") || child.querySelector(".navbar-content, .navbar-collapse")) return barPieces(child, drawer);
     return [child];
   });
 }
+
+// The ones made by this script. Another before the bar comes from saved HTML.
+const sentinels = new WeakSet<Element>();
 
 export const Navbar = define({
   name: "navbar",
@@ -36,10 +39,13 @@ export const Navbar = define({
     });
 
     // Moves an overlay's .dark onto its visible pieces until scrolled, so
-    // panels and the drawer keep the page theme.
-    if (this.el.matches(".navbar-overlay.dark")) {
+    // panels and the drawer keep the page theme. The attribute tells a page put
+    // back from its HTML, where the class has moved already.
+    const moved = this.el.hasAttribute("data-sp-dark");
+    if (moved || this.el.matches(".navbar-overlay.dark")) {
       this.el.classList.remove("dark");
-      this._themed = [];
+      this.el.setAttribute("data-sp-dark", "");
+      this._themed = moved ? barPieces(this.el, false) : [];
       this._theme = () => {
         for (const el of this._themed as Element[]) el.classList.remove("dark");
         this._themed = this.el.classList.contains("scrolled") ? [] : barPieces(this.el);
@@ -54,11 +60,15 @@ export const Navbar = define({
 
     // The bar never leaves the viewport, so a sentinel at its place in the flow
     // is watched instead.
+    const old = this.el.previousElementSibling;
+    if (old?.matches("span[data-sp-clone]") && !sentinels.has(old)) old.remove();
     const sentinel = document.createElement("span");
+    sentinel.setAttribute("data-sp-clone", "");
     sentinel.setAttribute("aria-hidden", "true");
     sentinel.style.cssText = "position:absolute;width:1px;height:1px;visibility:hidden;pointer-events:none";
     this.el.before(sentinel);
     this._sentinel = sentinel;
+    sentinels.add(sentinel);
     this._observer = new IntersectionObserver(([entry]) => {
       this.el.classList.toggle("scrolled", !entry.isIntersecting);
       this._theme?.();
@@ -73,6 +83,7 @@ export const Navbar = define({
     if (this._themed) {
       for (const el of this._themed as Element[]) el.classList.remove("dark");
       this.el.classList.add("dark");
+      this.el.removeAttribute("data-sp-dark");
     }
   },
 });

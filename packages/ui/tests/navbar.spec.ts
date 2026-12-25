@@ -129,6 +129,56 @@ test("an overlay authored dark hands the theme to its pieces until content scrol
   await expect(page.locator("#brand")).toHaveClass(/\bdark\b/);
 });
 
+test("a dark overlay put back from its HTML still turns solid and back", async ({ page }) => {
+  await mount(
+    page,
+    `<header id="bar" class="navbar navbar-overlay dark" style="position: fixed; top: 0">
+      <a id="brand" href="#">Acme</a>
+      <div class="navbar-collapse"><nav id="nav" class="navbar-nav"><a id="link" href="#" class="navbar-link">Home</a></nav></div>
+    </header>` + TALL,
+  );
+  const dark = () => page.locator(".dark").evaluateAll((all) => all.map((el) => el.id));
+  const scroll = (top: number) => page.evaluate((y) => window.scrollTo(0, y), top);
+  const restore = async () => {
+    await page.evaluate(() => (document.body.innerHTML = String(document.body.innerHTML)));
+    await expect(page.locator("#bar")).toBeVisible();
+  };
+  const pieces = await dark();
+  expect(pieces).toContain("brand");
+  expect(pieces).not.toContain("bar");
+
+  await restore();
+  await expect.poll(dark).toEqual(pieces);
+  await scroll(800);
+  await expect.poll(dark).toEqual([]);
+
+  // Saved while scrolled, when no piece is dark.
+  await restore();
+  await scroll(0);
+  await expect.poll(dark).toEqual(pieces);
+  await expect(page.locator("body > span")).toHaveCount(1);
+
+  // Saved on a wide screen and put back on a narrow one, where the links are in a drawer.
+  const saved = await page.evaluate(() => document.body.innerHTML);
+  await page.evaluate(() => document.body.replaceChildren());
+  await page.setViewportSize({ width: 400, height: 700 });
+  await page.evaluate((html) => (document.body.innerHTML = html), saved);
+  await expect.poll(dark).toEqual(["brand"]);
+});
+
+test("a second bar added before the first leaves it working", async ({ page }) => {
+  const bar = (id: string) => `<header id="${id}" class="navbar" style="position: fixed; top: 0">${id}</header>`;
+  await mount(page, bar("a") + TALL);
+  await page.evaluate((html) => document.getElementById("a")!.insertAdjacentHTML("beforebegin", html), bar("b"));
+  await page.evaluate(() => window.scrollTo(0, 800));
+  for (const id of ["#a", "#b"]) await expect(page.locator(id)).toHaveClass(/scrolled/);
+  await page.evaluate(() => {
+    document.getElementById("b")!.remove();
+    window.scrollTo(0, 0);
+  });
+  await expect(page.locator("#a")).not.toHaveClass(/scrolled/);
+});
+
 test("a bar authored dark without the overlay stays dark", async ({ page }) => {
   await mount(page, `<header id="bar" class="navbar dark" style="position: sticky; top: 0"><a id="brand" href="#">Acme</a></header>` + TALL);
   await page.evaluate(() => window.scrollTo(0, 800));
