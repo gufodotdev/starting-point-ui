@@ -665,6 +665,126 @@ test.describe("framework rendering", () => {
     expect(await formData(page, "dates")).toEqual(["2026-09-04"]);
   });
 
+  const expectOwnPopovers = async (page: Page) => {
+    const wired = await page.locator(".date-picker").evaluateAll((all) =>
+      all.map((el) => {
+        const button = el.querySelector(":scope > button")!;
+        const popover = el.querySelector(".date-picker-popover")!;
+        return [button.getAttribute("aria-expanded"), button.getAttribute("aria-controls") === popover.id, popover.getAttribute("data-sp-toggle") === `#${button.id}`];
+      }),
+    );
+    expect(wired).toEqual(wired.map(() => ["false", true, true]));
+  };
+
+  for (const place of ["append", "prepend"] as const) {
+    test(`a copied picker works next to the first one (${place})`, async ({ page }) => {
+      await mount(page, SINGLE.replace('id="picker" ', "").replace('id="date" ', "").replace('id="trigger" ', ""));
+      const pickers = page.locator(".date-picker");
+      await expect(pickers.locator(".calendar-months")).toHaveCount(1);
+      await page.evaluate((place) => {
+        const form = document.getElementById("form")!;
+        form[place](form.children[0].cloneNode(true));
+      }, place);
+      await expect(pickers.locator(".calendar-months")).toHaveCount(2);
+      await expectOwnPopovers(page);
+      for (const [i, date, text] of [[1, "2026-09-10", "September 10, 2026"], [0, "2026-09-21", "September 21, 2026"]] as const) {
+        const picker = pickers.nth(i);
+        await picker.locator(":scope > button").click();
+        await expect(page.locator(".calendar:visible")).toHaveCount(1);
+        await expect(picker.locator(":scope > button")).toHaveAttribute("aria-expanded", "true");
+        await picker.locator(`[data-date="${date}"]`).click();
+        await expect(page.locator(".calendar:visible")).toHaveCount(0);
+        await expect(picker.locator(".date-picker-value")).toHaveText(text);
+      }
+      expect(await formData(page, "date")).toEqual(["2026-09-21", "2026-09-10"]);
+      expect(new Set(await pickers.evaluateAll((all) => all.map((el) => el.querySelector("button")!.id))).size).toBe(2);
+    });
+  }
+
+  test("a copy cleared before it is added works", async ({ page }) => {
+    await mount(page, PRESET.replace('id="picker" ', "").replace('id="date" ', "").replace('id="trigger" ', ""));
+    await page.evaluate(async () => {
+      const form = document.getElementById("form")!;
+      const copy = form.children[0].cloneNode(true) as HTMLElement;
+      (window as any).sp.datePicker(copy).clear();
+      form.append(copy);
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    await expectOwnPopovers(page);
+    const copy = page.locator(".date-picker").nth(1);
+    await copy.locator(":scope > button").click();
+    await copy.locator('[data-date="2026-09-10"]').click();
+    expect(await formData(page, "date")).toEqual(["2026-09-12", "2026-09-10"]);
+  });
+
+  test("a copied field for several dates is still required", async ({ page }) => {
+    await mount(page, MULTIPLE.replace("multiple />", "multiple required />"));
+    await open(page);
+    await day(page, "2026-09-04").click();
+    const required = await page.evaluate(async () => {
+      const form = document.getElementById("form")!;
+      const copy = form.children[0].cloneNode(true) as HTMLElement;
+      copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      form.append(copy);
+      await new Promise((r) => setTimeout(r, 50));
+      const input = copy.querySelector<HTMLInputElement>("input[type=date]")!;
+      const picked = input.required;
+      (window as any).sp.datePicker(copy).clear();
+      return [picked, input.required];
+    });
+    expect(required).toEqual([false, true]);
+  });
+
+  test("a calendar on its own keeps several dates when copied or put back", async ({ page }) => {
+    await mount(page, `<form id="form"><div class="calendar" data-sp-month="2026-09"><input type="date" name="dates" multiple required /></div></form>`);
+    for (const date of ["2026-09-04", "2026-09-08"]) await page.click(`[data-date="${date}"]`);
+    await page.evaluate(() => {
+      const form = document.getElementById("form")!;
+      form.append(form.children[0].cloneNode(true));
+    });
+    await expect(page.locator(".calendar-months")).toHaveCount(2);
+    expect(await formData(page, "dates")).toEqual(["2026-09-04", "2026-09-08", "2026-09-04", "2026-09-08"]);
+    await page.evaluate(() => (document.body.innerHTML = String(document.body.innerHTML)));
+    await expect(page.locator(".calendar-months")).toHaveCount(2);
+    expect(await formData(page, "dates")).toEqual(["2026-09-04", "2026-09-08", "2026-09-04", "2026-09-08"]);
+    await page.locator(".calendar").nth(1).locator('[data-date="2026-09-08"]').click();
+    expect(await formData(page, "dates")).toEqual(["2026-09-04", "2026-09-08", "2026-09-04"]);
+  });
+
+  test("a copied picker for several dates keeps its name and dates", async ({ page }) => {
+    await mount(page, MULTIPLE);
+    await open(page);
+    await day(page, "2026-09-04").click();
+    await page.evaluate(() => {
+      const form = document.getElementById("form")!;
+      const copy = form.children[0].cloneNode(true) as HTMLElement;
+      copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+      copy.id = "copy";
+      form.append(copy);
+    });
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#copy > button")).toHaveAttribute("aria-expanded", "false");
+    await page.click("#copy > button");
+    await page.click('#copy [data-date="2026-09-08"]');
+    expect(await formData(page, "dates")).toEqual(["2026-09-04", "2026-09-04", "2026-09-08"]);
+    await expect(page.locator("#copy .date-picker-value")).toHaveText("2 dates");
+  });
+
+  test("a page put back from its HTML shows the date the input holds", async ({ page }) => {
+    for (const [html, text] of [[SINGLE, ""], [PRESET, "September 12, 2026"]]) {
+      await mount(page, html);
+      await open(page);
+      await day(page, "2026-09-15").click();
+      await expect(value(page)).toHaveText("September 15, 2026");
+      await page.evaluate(() => (document.body.innerHTML = String(document.body.innerHTML)));
+      await expect(value(page)).toHaveText(text);
+      await expectOwnPopovers(page);
+      await open(page);
+      await day(page, "2026-09-16").click();
+      expect(await formData(page, "date")).toEqual(["2026-09-16"]);
+    }
+  });
+
   test("an input removed with removeChild doesn't throw", async ({ page }) => {
     await mount(page, SINGLE);
     const error = await page.evaluate(() => {

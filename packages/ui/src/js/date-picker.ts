@@ -10,6 +10,8 @@ import { ensureId, isRestored, watchInput } from "./utils";
 import { Calendar, parseIso } from "./calendar";
 import { Popover } from "./popover";
 
+const built = new WeakSet<Element>();
+
 const POPOVER_OPTIONS = ["placement", "offset", "align-offset"];
 
 export const DatePicker = define({
@@ -22,8 +24,16 @@ export const DatePicker = define({
     const [trigger, ...inputs] = this._parts() as [HTMLElement | null, ...HTMLInputElement[]];
     if (!trigger || !inputs.length) return;
     this.trigger = trigger;
-    // A node that left the DOM and came back still holds the popover it built.
-    const popover = (this.el.querySelector<HTMLElement>(":scope > .date-picker-popover") ?? this._build()) as HTMLElement;
+    // A picker that left the page and came back still holds the popover it built.
+    // In a copied one, or a page put back from its HTML, it belongs to another.
+    const found = this.el.querySelector<HTMLElement>(":scope > .date-picker-popover");
+    const copied = !!found && !built.has(found);
+    if (copied) {
+      found.remove();
+      trigger.removeAttribute("aria-expanded");
+      if ([...document.querySelectorAll(`[id="${CSS.escape(trigger.id)}"]`)].some((el) => el !== trigger)) trigger.removeAttribute("id");
+    }
+    const popover: HTMLElement = copied || !found ? this._build() : found;
     popover.setAttribute("data-sp-toggle", `#${ensureId(trigger)}`);
     const calendar = popover.querySelector<HTMLElement>(".calendar") as HTMLElement;
 
@@ -79,9 +89,9 @@ export const DatePicker = define({
       else this._calendar.focus();
     });
 
-    // A label the server already rendered paints as is, unless it is blank or
-    // the browser restored another date.
-    if (!this._label()?.textContent?.trim() || inputs.some(isRestored)) this._syncLabel();
+    // A label the server already rendered paints as is, unless it is blank, a
+    // copy, or the browser restored another date.
+    if (copied || !this._label()?.textContent?.trim() || inputs.some(isRestored)) this._syncLabel();
   },
 
   methods: {
@@ -106,6 +116,7 @@ export const DatePicker = define({
       }
       popover.appendChild(calendar);
       this.el.appendChild(popover);
+      built.add(popover);
       return popover;
     },
 

@@ -93,7 +93,7 @@ export const Calendar = define({
     const host: HTMLElement = this._host();
     this._inputs = this._parts();
     // A copy of a drawn calendar, like a page cache snapshot, still holds its grid.
-    for (const el of this.el.querySelectorAll(":scope > [data-sp-clone]")) el.remove();
+    for (const el of this.el.querySelectorAll(":scope > .calendar-months")) el.remove();
     const first = this._inputs[0] as HTMLInputElement | undefined;
     this._mode = (
       first?.multiple ? "multiple" : this._inputs.length >= 2 ? "range" : "single"
@@ -101,9 +101,11 @@ export const Calendar = define({
     if (this._mode === "multiple" && first) {
       // The template never submits and only validates while nothing is picked;
       // each picked date is its own hidden input under the template's name.
-      this._name = first.name;
-      this._required = first.required;
+      this._name = first.name || (first.dataset.spName ?? "");
+      this._required = first.required || first.hasAttribute("data-sp-required");
       first.removeAttribute("name");
+      first.dataset.spName = this._name;
+      first.toggleAttribute("data-sp-required", this._required);
       // Authored prefills stay put as the reset value and stop submitting; the
       // picked dates are generated inputs, kept when the calendar starts over.
       const authored = [...host.querySelectorAll<HTMLInputElement>(`input[type="hidden"][name="${CSS.escape(this._name as string)}"]:not([data-sp-clone])`)];
@@ -192,6 +194,8 @@ export const Calendar = define({
     if (this._mode === "multiple" && first) {
       first.name = this._name as string;
       first.required = this._required as boolean;
+      first.removeAttribute("data-sp-name");
+      first.removeAttribute("data-sp-required");
     }
   },
 
