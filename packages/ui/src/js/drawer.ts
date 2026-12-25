@@ -247,8 +247,10 @@ export const Drawer = define({
       const touch = e.pointerType === "touch";
       this._scrolls = false;
       for (let el: HTMLElement | null = target; el && el !== this._panel; el = el.parentElement) {
-        // Overlays and custom controls handle their own gestures.
+        // Overlays and custom controls handle their own gestures, and so does a
+        // slider that runs along the drag.
         if (el.matches("[popover], dialog, [data-sp-no-drag]")) return;
+        if (el.matches('input[type="range"]') && el.offsetWidth > el.offsetHeight === (axis === "x")) return;
         const { overflowX, overflowY } = getComputedStyle(el);
         if (axis === "x") {
           // drawer-content itself only pans vertically.

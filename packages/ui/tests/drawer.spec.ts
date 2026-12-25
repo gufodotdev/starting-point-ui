@@ -388,6 +388,29 @@ test.describe("touch on drawer-content", () => {
     await expect(drawer(page)).toHaveClass("drawer shown");
   });
 
+  test("a slider keeps its swipes in a side drawer", async ({ page }) => {
+    const slider = '<input id="slider" type="range" value="50" style="width: 300px; height: 240px" />';
+    await page.setViewportSize({ width: 844, height: 600 });
+    await mount(page, content(2).replace('class="drawer"', 'class="drawer drawer-end"').replace("Rows", slider));
+    await page.tap("#trigger");
+    await expect(drawer(page)).toHaveClass(/shown/);
+    await swipe(page, 0, "#slider", 150);
+    await expect.poll(async () => Number(await page.locator("#slider").inputValue())).toBeGreaterThan(60);
+    await expect(drawer(page)).toHaveClass("drawer drawer-end shown");
+  });
+
+  test("a swipe down on a slider closes a bottom drawer, unless the slider is vertical", async ({ page }) => {
+    const slider = '<input id="slider" type="range" value="50" style="display: block; width: 150px; height: 240px" />';
+    await mount(page, content(2).replace("Rows", slider));
+    await page.tap("#trigger");
+    await expect(drawer(page)).toHaveClass("drawer shown");
+    await swipe(page, 150, "#slider");
+    await expect(drawer(page)).toHaveClass("drawer shown");
+    await page.locator("#slider").evaluate((el) => (el.style.width = "300px"));
+    await swipe(page, 150, "#slider");
+    await expect(drawer(page)).not.toHaveClass(/shown/);
+  });
+
   test("content that scrolls sideways keeps its swipes in a side drawer", async ({ page }) => {
     const wide = '<div id="wide" style="overflow-x: auto"><div style="width: 1500px; height: 200px">Wide</div></div>';
     await page.setViewportSize({ width: 844, height: 600 });
