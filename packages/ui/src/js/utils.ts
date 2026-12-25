@@ -177,11 +177,62 @@ export function isDisabled(el: HTMLElement): boolean {
   );
 }
 
+type Watched = "value" | "checked";
+
+const watchers = new WeakMap<HTMLInputElement, Map<string, SpInstance>>();
+const changed = new Set<SpInstance>();
+// The browser's own properties, once the ones on the prototype are wrapped.
+const natives = new Map<Watched, PropertyDescriptor>();
+
 // Sets a value for an input event to report. React puts its own value property on
 // inputs and ignores events for a value that was written through it.
 export function setInputValue(input: HTMLInputElement, value: string): void {
-  const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+  const { set } = natives.get("value") ?? Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
   set!.call(input, value);
+}
+
+function reportChanged(): void {
+  const instances = [...changed];
+  changed.clear();
+  for (const instance of instances) {
+    if (!instance.el.isConnected) continue;
+    try {
+      instance._assigned();
+    } catch (error) {
+      reportError(error);
+    }
+  }
+}
+
+function wrap(owner: HTMLInputElement, property: Watched): PropertyDescriptor {
+  const descriptor = Object.getOwnPropertyDescriptor(owner, property) as Required<PropertyDescriptor>;
+  Object.defineProperty(owner, property, {
+    ...descriptor,
+    set(this: HTMLInputElement, value) {
+      const watching = watchers.get(this);
+      const before = watching && this[property];
+      descriptor.set.call(this, value);
+      if (!watching || this[property] === before) return;
+      if (!changed.size) queueMicrotask(reportChanged);
+      for (const instance of watching.values()) changed.add(instance);
+    },
+  });
+  return descriptor;
+}
+
+// Calls _assigned once a script has set the input's value or checked state, as
+// frameworks do to fill a form, since that fires no event. The property is
+// wrapped on the prototype, as React skips an input that has one of its own. One
+// that React already put there is wrapped itself, since it writes past the prototype.
+export function watchInput(self: SpInstance, input: HTMLInputElement, property: Watched): void {
+  const watching = watchers.get(input);
+  if (watching) {
+    watching.set(self.name, self);
+    return;
+  }
+  watchers.set(input, new Map([[self.name, self]]));
+  if (Object.getOwnPropertyDescriptor(input, property)) wrap(input, property);
+  else if (!natives.has(property)) natives.set(property, wrap(HTMLInputElement.prototype, property));
 }
 
 // Whether the browser put back an earlier value, as on the Back button. It does

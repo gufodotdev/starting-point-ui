@@ -7,7 +7,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { announceEmpty, ensureId, findNextEnabled, isComposing, isDisabled, resolveTrigger } from "./utils";
+import { announceEmpty, ensureId, findNextEnabled, isComposing, isDisabled, resolveTrigger, watchInput } from "./utils";
 import { Togglable } from "./mixins/togglable";
 import { ClickOutsideHide } from "./mixins/click-outside-hide";
 import { FocusOutsideHide } from "./mixins/focus-outside-hide";
@@ -175,11 +175,13 @@ export const Combobox = define({
 
     const form = anchorInput?.form ?? this.el.closest("form");
     if (form) this.on(form, "reset", () => setTimeout(settle));
-    // The Back button restores the options without an event.
-    this.on(window, "pageshow", () => {
+    this._assigned = () => {
       if (this._isMounted()) this._sync();
       else settle();
-    });
+    };
+    this.on(this.el, "change", () => this._assigned());
+    // The Back button restores the options without an event.
+    this.on(window, "pageshow", () => this._assigned());
   },
 
   destroy(this: SpInstance) {
@@ -202,6 +204,7 @@ export const Combobox = define({
         const input = item.querySelector<HTMLInputElement>("input");
         if (input) {
           input.tabIndex = -1;
+          watchInput(this, input, "checked");
           // aria-selected follows the input's checked state; authors only set checked.
           item.setAttribute("aria-selected", String(input.checked));
         }

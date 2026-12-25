@@ -5,7 +5,7 @@
 
 import type { ComponentFactory, Mixin, SpInstance } from "../define";
 import { getInstance } from "../observer";
-import { anchoredPanels, ensureId, hoverFocus, isDisabled, resolveTrigger } from "../utils";
+import { anchoredPanels, ensureId, hoverFocus, isDisabled, resolveTrigger, watchInput } from "../utils";
 
 // Where the pointer last was, on any part of the page. Content scrolling under a
 // still pointer emits a pointermove as well, which must not move the highlight.
@@ -39,6 +39,7 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
       });
       this._itemObserver.observe(this.el, { childList: true, subtree: true });
       this.on(this.el, "change", () => this._syncChecked());
+      this._assigned = () => this._syncChecked();
       // The Back button restores the inputs without an event.
       this.on(window, "pageshow", () => this._syncChecked());
 
@@ -162,7 +163,10 @@ export function Menu(prefix: string, self: () => ComponentFactory): Mixin {
               item.setAttribute("role", radio ? "menuitemradio" : "menuitemcheckbox");
             }
             const input = item.querySelector<HTMLInputElement>("input");
-            if (input) input.tabIndex = -1;
+            if (input) {
+              input.tabIndex = -1;
+              watchInput(this, input, "checked");
+            }
             item.setAttribute("aria-checked", String(input?.checked ?? false));
           });
         this.el.querySelectorAll<HTMLElement>(this.config.item as string).forEach((item) => {

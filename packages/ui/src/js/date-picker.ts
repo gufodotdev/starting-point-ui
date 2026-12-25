@@ -6,7 +6,7 @@
 import { define } from "./define";
 import type { SpInstance } from "./define";
 import { getInstance } from "./observer";
-import { ensureId, isRestored } from "./utils";
+import { ensureId, isRestored, watchInput } from "./utils";
 import { Calendar, parseIso } from "./calendar";
 import { Popover } from "./popover";
 
@@ -39,7 +39,8 @@ export const DatePicker = define({
       this._syncLabel();
       if (this._calendar._mode === "single") this._popover.hide();
     });
-    // Script edits and form resets reach the inputs directly.
+    this._assigned = () => this._syncLabel();
+    for (const input of inputs) watchInput(this, input, "value");
     this.on(this.el, "change", (e) => {
       if ((e.target as HTMLElement).matches("input")) this._syncLabel();
     });

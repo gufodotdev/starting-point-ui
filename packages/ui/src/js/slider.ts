@@ -3,7 +3,7 @@
 import { define } from "./define";
 import type { SpInstance } from "./define";
 import { getInstance } from "./observer";
-import { setInputValue } from "./utils";
+import { setInputValue, watchInput } from "./utils";
 
 export const Slider = define({
   name: "slider",
@@ -12,13 +12,15 @@ export const Slider = define({
   init(this: SpInstance) {
     this.update();
     this.on(this.el, "input", () => this.update());
+    this._assigned = () => this.update();
+    watchInput(this, this.el as HTMLInputElement, "value");
     const form = (this.el as HTMLInputElement).form;
     if (form) this.on(form, "reset", () => setTimeout(() => this.update()));
     this.on(window, "pageshow", () => this.update());
   },
 
   methods: {
-    // Also the public refresh for programmatic value/min/max changes.
+    // Also the public refresh after a script has set min or max.
     update(this: SpInstance): void {
       const el = this.el as HTMLInputElement;
       // Unset min/max read as ""; the native range defaults are 0 and 100.
@@ -47,7 +49,9 @@ export const SliderRange = define({
     this._inputs = [...this.el.querySelectorAll<HTMLInputElement>('input[type="range"]')];
     this._pushed = new Set<HTMLInputElement>();
     this.update();
+    this._assigned = () => this.update();
     for (const input of this._inputs) {
+      watchInput(this, input, "value");
       this.on(input, "pointerdown", () => this._grab(input));
       this.on(input, "keydown", () => (this._grabbed = null));
     }
@@ -83,7 +87,7 @@ export const SliderRange = define({
       this._write(values);
     },
 
-    // Values set in code fire no input event, so each slider repaints here.
+    // Writes past the property that watches the input, so each slider repaints here.
     _write(this: SpInstance, values: number[]): void {
       (this._inputs as HTMLInputElement[]).forEach((el, i) => {
         if (Number(el.value) === values[i]) return;
@@ -151,7 +155,7 @@ export const SliderRange = define({
       });
     },
 
-    // Also the public refresh for programmatic value changes.
+    // Also the public refresh after a script has set min or max.
     update(this: SpInstance): void {
       const inputs = this._inputs as HTMLInputElement[];
       if (!inputs.length) return;

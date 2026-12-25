@@ -5,7 +5,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { isDisabled, isRestored, setInputValue } from "./utils";
+import { isDisabled, isRestored, setInputValue, watchInput } from "./utils";
 
 const DAY = 86_400_000;
 
@@ -165,6 +165,8 @@ export const Calendar = define({
       if (iso) this.goTo(iso.slice(0, 7));
       this._render();
     };
+    this._assigned = refresh;
+    for (const input of this._inputs) watchInput(this, input, "value");
     this.on(host, "change", (e) => {
       if (!this._writing && (e.target as HTMLElement).matches?.("input")) refresh();
     });
