@@ -30,13 +30,15 @@ export const Tabs = define({
     this._observer = new MutationObserver((records) => {
       // A panel is only put right when its class was rewritten, as another list
       // can show the same panels.
-      const matters = ({ target, oldValue }: MutationRecord) =>
+      const matters = ({ type, target, oldValue }: MutationRecord) =>
         this.el.contains(target) ||
-        otherClasses(oldValue ?? "", "active") !== otherClasses((target as Element).className, "active");
-      if (records.some(matters)) this._wire(records);
+        (type === "attributes" && otherClasses(oldValue ?? "", "active") !== otherClasses((target as Element).className, "active"));
+      const own = records.some(matters);
+      if (own || this._panelsChanged()) this._wire(records, own);
     });
+    this._observer.observe(document.documentElement, { childList: true, subtree: true });
     this._observer.observe(this.el, { childList: true, subtree: true, ...CLASS });
-    this._wire([]);
+    this._wire([], true);
 
     this.on(this.el, "click", (e) => {
       const tab = (e.target as HTMLElement).closest<HTMLElement>(TAB);
@@ -49,15 +51,16 @@ export const Tabs = define({
   },
 
   methods: {
-    _wire(this: SpInstance, records: MutationRecord[]): void {
+    _wire(this: SpInstance, records: MutationRecord[], own: boolean): void {
       const tabs: HTMLElement[] = this._tabs();
       const values = oldClasses(records);
+      this._panels = tabs.map((tab) => this._panel(tab));
       let picked: HTMLElement | undefined;
-      tabs.forEach((tab) => {
+      tabs.forEach((tab, i) => {
         rememberState(tab, "active");
         if (wantedState(tab, appWrites(tab, values.get(tab) ?? []), "active") && tab !== this._selected) picked ??= tab;
         if (!tab.hasAttribute("role")) tab.setAttribute("role", "tab");
-        const panel = this._panel(tab);
+        const panel: HTMLElement | null = this._panels[i];
         if (!panel) return;
         if (!panel.hasAttribute("role")) panel.setAttribute("role", "tabpanel");
         this._observer.observe(panel, CLASS);
@@ -73,7 +76,13 @@ export const Tabs = define({
         tabs.find((tab) => tab === this._selected) ??
         tabs.find((tab) => tab.classList.contains("active")) ??
         tabs.find((tab) => !isDisabled(tab));
-      if (selected) this._sync(selected);
+      // With shared panels, new ones are left to the list that showed the last one.
+      if (selected && (own || !this._shown || this._shown.classList.contains("active"))) this._sync(selected);
+    },
+
+    // A panel can load after its tab, or be rendered again.
+    _panelsChanged(this: SpInstance): boolean {
+      return this._tabs().some((tab: HTMLElement, i: number) => this._panel(tab) !== this._panels[i]);
     },
 
     // Nested tab-lists own their own tabs.
@@ -101,6 +110,7 @@ export const Tabs = define({
     _sync(this: SpInstance, selected: HTMLElement): void {
       this._selected = selected;
       const shown = this._panel(selected);
+      this._shown = shown;
       const tabs: HTMLElement[] = this._tabs();
       tabs.forEach((tab) => {
         const active = tab === selected;

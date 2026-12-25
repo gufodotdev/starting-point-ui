@@ -153,6 +153,40 @@ test("a tab added after mount is wired and selectable", async ({ page }) => {
   await expect(page.locator("#p2")).not.toHaveClass(/active/);
 });
 
+test("a panel that arrives after its tab was chosen is shown", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.evaluate(() => document.getElementById("p2")!.remove());
+  await page.click("#t2");
+  await page.evaluate(() => document.body.insertAdjacentHTML("beforeend", '<section><div id="p2" class="tab-content">Late</div></section>'));
+  await expect(page.locator("#p2")).toHaveClass("tab-content active");
+  await expect(page.locator("#p2")).toHaveAttribute("role", "tabpanel");
+  await expect(page.locator("#p2")).toHaveAttribute("aria-labelledby", "t2");
+  await expect(page.locator("#t2")).toHaveAttribute("aria-controls", "p2");
+  await expect(page.locator("#p1")).not.toHaveClass(/active/);
+});
+
+test("a panel that is rendered again keeps showing", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.click("#t2");
+  await page.evaluate(() => {
+    for (const id of ["p1", "p2"]) document.getElementById(id)!.outerHTML = `<div id="${id}" class="tab-content">New</div>`;
+  });
+  await expect(page.locator("#p2")).toHaveClass("tab-content active");
+  await expect(page.locator("#p1")).toHaveClass("tab-content");
+});
+
+for (const ids of [["p1"], ["p2"], ["p3"], ["p1", "p2", "p3"]]) {
+  test(`replacing ${ids.join(", ")} keeps the panel that one of two lists chose`, async ({ page }) => {
+    await mount(page, `${BASIC}<div id="other" class="tab-list">${[1, 2, 3].map((n) => `<button class="tab" data-sp-toggle="#p${n}">${n}</button>`).join("")}</div>`);
+    await page.click("#t2");
+    await page.evaluate(async (ids) => {
+      for (const id of ids) document.getElementById(id)!.outerHTML = `<div id="${id}" class="tab-content">New</div>`;
+      await new Promise((r) => setTimeout(r, 50));
+    }, ids);
+    expect(await page.locator(".tab-content.active").evaluateAll((panels) => panels.map((panel) => panel.id))).toEqual(["p2"]);
+  });
+}
+
 test("sp.tabs(el) returns the instance with the public API", async ({ page }) => {
   await mount(page, BASIC);
   const api = await page.evaluate(() => {
