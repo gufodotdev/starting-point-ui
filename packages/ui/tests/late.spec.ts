@@ -161,7 +161,7 @@ test("a combobox keeps the typed text when a search replaces its list", async ({
   await expect(page.locator("#field")).toHaveValue("Rostock");
 });
 
-test("a combobox keeps its picks when its whole list is replaced", async ({ page }) => {
+test("a combobox keeps its picks when its whole open list is replaced", async ({ page }) => {
   const list = (type: string, ...cities: string[]) =>
     `<div class="combobox-list">${cities.map((city) => `<div class="combobox-item"><input type="${type}" name="city" value="${city}">${city}</div>`).join("")}</div>`;
   const replace = (html: string) =>
@@ -176,7 +176,7 @@ test("a combobox keeps its picks when its whole list is replaced", async ({ page
     await mount(page, `${field}<div class="combobox" data-sp-toggle="#root">${list(type, "Oslo", "Rome")}</div>`);
     await page.click(type === "radio" ? "#root" : "#field");
     await page.click(`.combobox-item:has-text("Oslo")`);
-    if (type === "radio") await expect(page.locator(".combobox")).not.toHaveClass(/shown|hide/);
+    if (type === "radio") await page.click("#root");
     await replace(list(type, "Rome", "Bergen"));
     if (type === "radio") await expect(page.locator("#root")).toHaveValue("Oslo");
     else await expect(page.locator(".combobox-chip")).toHaveText(["Oslo"]);

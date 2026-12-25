@@ -704,6 +704,35 @@ test.describe("server search", () => {
     await expect(page.locator(".combobox-item")).toHaveCount(1);
   });
 
+  for (const type of ["checkbox", "radio"]) {
+    test(`a pick goes with its option when the app changes a closed list (${type})`, async ({ page }) => {
+      await setup(page, type);
+      await page.click("#q");
+      await item(page, "Oslo").click();
+      if (type === "checkbox") await page.keyboard.press("Escape");
+      await expect(panel(page)).toHaveClass("combobox");
+      expect(await sent(page)).toEqual(["Oslo"]);
+      await respond(page, options(type, "Rome", "Paris"));
+      expect(await sent(page)).toEqual([]);
+      await expect(page.locator(".combobox-chip")).toHaveCount(0);
+      await expect(page.locator("#q")).toHaveValue("");
+    });
+
+    test(`clear() right after new options empties the field (${type})`, async ({ page }) => {
+      await setup(page, type, 'data-sp-filter="false"');
+      await page.click("#q");
+      await item(page, "Oslo").click();
+      await page.evaluate((html) => {
+        document.querySelector(".combobox-list")!.innerHTML = html;
+        (window as any).sp.combobox(document.getElementById("cb")).clear();
+        return new Promise((r) => setTimeout(r));
+      }, options(type, "Rome", "Paris"));
+      expect(await sent(page)).toEqual([]);
+      await expect(page.locator(".combobox-chip")).toHaveCount(0);
+      await expect(page.locator("#q")).toHaveValue("");
+    });
+  }
+
   test("a pick stays until another one replaces it", async ({ page }) => {
     await setup(page, "radio");
     await page.click("#q");

@@ -253,7 +253,8 @@ export const Combobox = define({
     },
 
     // A search can replace the options. The picked ones it leaves out stay in the
-    // panel as hidden copies, so the form still sends them.
+    // panel as hidden copies, so the form still sends them. A list that the app
+    // changes while closed isn't a search, and has its own picks.
     _keepPicked(this: SpInstance): void {
       const inputOf = (item: HTMLElement) => item.querySelector("input");
       const listed = [...this.el.querySelectorAll<HTMLElement>(LISTED)];
@@ -264,10 +265,8 @@ export const Combobox = define({
         const copied = this.el.contains(item);
         const same = inputs.find((other) => other?.name === input.name && other.value === input.value);
         const replaced = input.type === "radio" && inputs.some((other) => other?.checked);
-        if (!input.checked || same || replaced) {
-          // A search may not know the picks, but a full list that loads while
-          // closed has its own.
-          const search = copied || this._isMounted() || !this.config.filter;
+        const search = copied || this._isMounted() || !this.config.filter;
+        if (!input.checked || same || replaced || !search) {
           if (input.checked && same && !replaced && search) same.checked = true;
           if (copied) item.remove();
         } else if (!copied) {
@@ -347,6 +346,7 @@ export const Combobox = define({
 
     // Unchecks every option and empties the field.
     clear(this: SpInstance): void {
+      this._picked = this._checkedItems();
       this.el.querySelectorAll<HTMLInputElement>(`${ITEM} input:checked`).forEach((input) => {
         // click() unchecks a checkbox natively; radios can't un-click, so
         // they fall back to assignment plus a dispatched change.
