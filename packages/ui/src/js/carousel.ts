@@ -179,6 +179,14 @@ export const Carousel = define({
       return this._vertical ? rect.top : rect.left;
     },
 
+    // How far the track must scroll to bring the slide to its start.
+    _distance(this: SpInstance, slide: HTMLElement): number {
+      return (
+        this._rectStart(slide.getBoundingClientRect()) -
+        this._rectStart((this._content as HTMLElement).getBoundingClientRect())
+      );
+    },
+
     _scrollPos(this: SpInstance): number {
       const content = this._content as HTMLElement;
       return this._vertical ? content.scrollTop : content.scrollLeft;
@@ -236,10 +244,7 @@ export const Carousel = define({
         const index = items.length - 1 - i;
         content.prepend(clone(items[index], index));
       }
-      this._jump(
-        this._rectStart(items[0].getBoundingClientRect()) -
-          this._rectStart(content.getBoundingClientRect()),
-      );
+      this._jump(this._distance(items[0]));
     },
 
     _removeClones(this: SpInstance): void {
@@ -250,7 +255,6 @@ export const Carousel = define({
     // The copies of the edges go stale when slides are added or removed. The
     // slide in view stays in view.
     _recloneEdges(this: SpInstance): void {
-      const content = this._content as HTMLElement;
       const items = this._items() as HTMLElement[];
       this._staleClones = false;
       this._removeClones();
@@ -258,10 +262,7 @@ export const Carousel = define({
       const slide = items.includes(this._slide)
         ? (this._slide as HTMLElement)
         : items[Math.min(this._index as number, items.length - 1)];
-      this._jump(
-        this._rectStart(slide.getBoundingClientRect()) -
-          this._rectStart(content.getBoundingClientRect()),
-      );
+      this._jump(this._distance(slide));
     },
 
     count(this: SpInstance): number {
@@ -307,11 +308,8 @@ export const Carousel = define({
         target = items[destination];
       }
       if (!target) return;
-      const delta =
-        this._rectStart(target.getBoundingClientRect()) -
-        this._rectStart(content.getBoundingClientRect());
-      if (wrapped || reducedMotion()) this._jump(delta);
-      else this._glide(delta);
+      if (wrapped || reducedMotion()) this._jump(this._distance(target));
+      else this._glide(target);
     },
 
     // Steps base on the in-flight destination, not the passing index, so
@@ -427,17 +425,14 @@ export const Carousel = define({
         const twin = target.getAttribute("data-sp-clone");
         this._pendingIndex =
           twin === null ? this._items().indexOf(target) : Number(twin);
-        const settleDelta =
-          this._rectStart(target.getBoundingClientRect()) -
-          this._rectStart(box);
         if (reducedMotion()) {
-          this._jump(settleDelta);
+          this._jump(this._distance(target));
           content.style.scrollSnapType = "";
           this._sync();
         } else {
           // The release feeds the throw velocity into the glide, so a flick
           // carries its momentum through the settle.
-          this._glide(settleDelta, -velocity * GLIDE_STEP_MS);
+          this._glide(target, -velocity * GLIDE_STEP_MS);
         }
       };
       content.addEventListener("pointermove", move);
@@ -449,35 +444,38 @@ export const Carousel = define({
     // Native smooth scrolling is quick and cannot be tuned, so programmatic
     // glides run attraction-and-friction physics on a fixed timestep;
     // retargeting keeps the velocity so rapid clicks stay fluid.
-    _glide(this: SpInstance, delta: number, velocity = 0): void {
+    _glide(this: SpInstance, slide: HTMLElement, velocity = 0): void {
       const content = this._content as HTMLElement;
-      this._glideTarget = this._scrollPos() + delta;
+      this._glideSlide = slide;
       if (this._glideActive) return;
       this._glideActive = true;
       this._glideVelocity = velocity;
       let location = this._scrollPos();
+      let target = location;
       let last = performance.now();
       let lag = 0;
       content.style.scrollSnapType = "none";
       const step = (now: number) => {
+        // The slide moves when the width changes or slides come and go.
+        if (this._glideSlide.isConnected) target = this._scrollPos() + this._distance(this._glideSlide);
         // The cap swallows a background tab's pause instead of replaying it.
         lag = Math.min(lag + now - last, GLIDE_STEP_MS * 4);
         last = now;
         while (lag >= GLIDE_STEP_MS) {
           lag -= GLIDE_STEP_MS;
-          const displacement = (this._glideTarget as number) - location;
+          const displacement = target - location;
           this._glideVelocity =
             ((this._glideVelocity as number) + displacement / GLIDE_DURATION) *
             GLIDE_FRICTION;
           location += this._glideVelocity as number;
         }
-        const displacement = (this._glideTarget as number) - location;
+        const displacement = target - location;
         if (
           Math.abs(displacement) < 0.5 &&
           Math.abs(this._glideVelocity as number) < 0.5
         ) {
           this._glideActive = false;
-          this._setScroll(this._glideTarget as number);
+          this._setScroll(target);
           content.style.scrollSnapType = "";
           this._sync();
           return;

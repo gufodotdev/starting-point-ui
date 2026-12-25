@@ -200,6 +200,35 @@ test("loop clones the edges and wraps with a glide", async ({ page }) => {
   await expect.poll(() => scrollLeft(page)).toBe(400);
 });
 
+for (const attrs of ["", "data-sp-loop"]) {
+  test(`a glide lands on its slide when the width changes on the way${attrs && " in a loop"}`, async ({ page }) => {
+    const slides = Array.from({ length: 6 }, (_, i) => `<div class="carousel-item" id="s${i + 1}" style="flex: 0 0 100%; height: 40px">${i + 1}</div>`);
+    await mount(page, `<div class="carousel" id="c" style="width: 400px" ${attrs}><div class="carousel-content" style="display: flex; overflow-x: auto">${slides.join("")}</div></div>`);
+    await page.evaluate(async () => {
+      const el = document.getElementById("c")!;
+      window.sp.carousel(el)!.to(2);
+      await new Promise((r) => setTimeout(r, 250));
+      el.style.width = "150px";
+    });
+    await page.waitForFunction(() => document.querySelector<HTMLElement>(".carousel-content")!.style.scrollSnapType === "");
+    expect(await page.evaluate(() => document.getElementById("s3")!.getBoundingClientRect().x - document.getElementById("c")!.getBoundingClientRect().x)).toBeCloseTo(0, 0);
+    expect(await page.evaluate(() => window.sp.carousel(document.getElementById("c")!)!.index())).toBe(2);
+  });
+}
+
+test("a glide lands on its slide when one is added before it on the way", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.evaluate(async () => {
+    window.sp.carousel(document.getElementById("c")!)!.to(2);
+    await new Promise((r) => setTimeout(r, 200));
+    const slide = document.getElementById("s1")!.cloneNode(true) as HTMLElement;
+    slide.id = "s0";
+    document.getElementById("s1")!.before(slide);
+  });
+  await page.waitForFunction(() => document.querySelector<HTMLElement>(".carousel-content")!.style.scrollSnapType === "");
+  expect(await page.evaluate(() => document.getElementById("s3")!.getBoundingClientRect().x - document.querySelector(".carousel-content")!.getBoundingClientRect().x)).toBeCloseTo(0, 0);
+});
+
 test("autoplay advances and wraps back to the start", async ({ page }) => {
   await mount(
     page,
