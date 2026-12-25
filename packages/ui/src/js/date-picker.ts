@@ -12,6 +12,13 @@ import { Popover } from "./popover";
 
 const built = new WeakSet<Element>();
 
+// Whether the browser put back other dates than the server rendered. On a first
+// visit, or without a rendered date, the app set them and wrote its own label.
+const datesRestored = (inputs: HTMLInputElement[]) =>
+  (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type !== "navigate" &&
+  inputs.some((input) => input.defaultValue) &&
+  inputs.some(isRestored);
+
 const POPOVER_OPTIONS = ["placement", "offset", "align-offset"];
 
 export const DatePicker = define({
@@ -48,16 +55,19 @@ export const DatePicker = define({
       this._syncLabel();
       if (this._calendar._mode === "single") this._popover.hide();
     });
-    this._assigned = () => this._syncLabel();
+    // A label that the app wrote along with the date stays.
+    this._assigned = () => {
+      if (this._text() !== this._date && this._label()?.textContent === this._written) this._syncLabel();
+      else this._remember();
+    };
     for (const input of inputs) watchInput(this, input, "value");
     this.on(this.el, "change", (e) => {
       if ((e.target as HTMLElement).matches("input")) this._syncLabel();
     });
     const form = inputs[0].form;
     if (form) this.on(form, "reset", () => setTimeout(() => this._syncLabel()));
-    this.on(window, "pageshow", () => {
-      if (inputs.some(isRestored)) this._syncLabel();
-    });
+    // The Back button can restore the dates after the start, without an event.
+    this.on(window, "pageshow", () => this._assigned());
     // A closed popover is display:none, so the browser can't focus a required
     // input inside it and silently blocks the submit. Open first, and let the
     // trigger carry the invalid state the hidden input can't show.
@@ -91,7 +101,8 @@ export const DatePicker = define({
 
     // A label the server already rendered paints as is, unless it is blank, a
     // copy, or the browser restored another date.
-    if (copied || !this._label()?.textContent?.trim() || inputs.some(isRestored)) this._syncLabel();
+    if (copied || !this._label()?.textContent?.trim() || datesRestored(inputs)) this._syncLabel();
+    else this._remember();
   },
 
   methods: {
@@ -122,6 +133,16 @@ export const DatePicker = define({
 
     _syncLabel(this: SpInstance): void {
       const label = this._label();
+      if (label) label.textContent = this._text();
+      this._remember();
+    },
+
+    _remember(this: SpInstance): void {
+      this._date = this._text();
+      this._written = this._label()?.textContent;
+    },
+
+    _text(this: SpInstance): string {
       const mode = this._calendar._mode as string;
       const value = this._calendar.value();
       let text = "";
@@ -138,7 +159,7 @@ export const DatePicker = define({
         const values = value as string[];
         text = values.length === 1 ? fmt(values[0], { dateStyle: "long" }) : values.length ? `${values.length} dates` : "";
       }
-      if (label) label.textContent = text;
+      return text;
     },
 
     value(this: SpInstance): unknown {

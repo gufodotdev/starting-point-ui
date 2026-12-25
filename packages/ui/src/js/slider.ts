@@ -12,17 +12,21 @@ export const Slider = define({
   init(this: SpInstance) {
     this.update();
     this.on(this.el, "input", () => this.update());
-    this._assigned = () => this.update();
+    // A value that is already shown can have a label in the app's own words.
+    this._assigned = () => {
+      if ((this.el as HTMLInputElement).value !== this._shown) this.update();
+    };
     watchInput(this, this.el as HTMLInputElement, "value");
     const form = (this.el as HTMLInputElement).form;
     if (form) this.on(form, "reset", () => setTimeout(() => this.update()));
-    this.on(window, "pageshow", () => this.update());
+    this.on(window, "pageshow", () => this._assigned());
   },
 
   methods: {
     // Also the public refresh after a script has set min or max.
     update(this: SpInstance): void {
       const el = this.el as HTMLInputElement;
+      this._shown = el.value;
       // Unset min/max read as ""; the native range defaults are 0 and 100.
       const min = el.min === "" ? 0 : Number(el.min);
       const max = el.max === "" ? 100 : Number(el.max);

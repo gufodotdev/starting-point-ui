@@ -50,6 +50,29 @@ test("mirrors the value into data-sp-slider-value targets", async ({ page }) => 
   await expect(page.locator("#out")).toHaveText("80");
 });
 
+test("a value label in the app's own words stays until the value changes", async ({ page }) => {
+  await mount(
+    page,
+    `<input type="range" class="slider" id="vol" min="0" max="100" value="40" />
+     <span id="out" data-sp-slider-value="vol"></span>`,
+  );
+  await page.evaluate(() => {
+    document.querySelector("#out")!.textContent = "$40";
+    window.dispatchEvent(new Event("pageshow"));
+  });
+  await expect(page.locator("#out")).toHaveText("$40");
+  await page.evaluate(() => {
+    const slider = document.querySelector<HTMLInputElement>("#vol")!;
+    slider.value = "70";
+    window.sp.slider(slider)!.update();
+    document.querySelector("#out")!.textContent = "$70";
+    return new Promise((r) => setTimeout(r));
+  });
+  await expect(page.locator("#out")).toHaveText("$70");
+  await page.locator("#vol").fill("80");
+  await expect(page.locator("#out")).toHaveText("80");
+});
+
 test("a form submits the slider value", async ({ page }) => {
   await mount(
     page,

@@ -594,6 +594,21 @@ test("a form reset returns the picker to its authored state", async ({ page }) =
   await expect(value(page)).toHaveText("September 12, 2026");
 });
 
+test("a picked date shows again after the Back button", async ({ page }) => {
+  await page.route("/saved.html", async (route) => {
+    const response = await route.fetch({ url: route.request().url().replace("saved.html", "index.html") });
+    await route.fulfill({ contentType: "text/html", body: (await response.text()) + SINGLE });
+  });
+  await page.goto("/saved.html");
+  await open(page);
+  await day(page, "2026-09-20").click();
+  await expect(value(page)).toHaveText("September 20, 2026");
+  await page.goto("/index.html");
+  await page.goBack();
+  await expect(page.locator("#date")).toHaveValue("2026-09-20");
+  await expect(value(page)).toHaveText("September 20, 2026");
+});
+
 test("a date the Back button restored shows in the label and calendar", async ({ page }) => {
   await mount(page, PRESET);
   await expect(value(page)).toHaveText("September 12, 2026");
@@ -607,12 +622,42 @@ test("a date the Back button restored shows in the label and calendar", async ({
 });
 
 test("a date restored before the picker starts replaces the server's label", async ({ page }) => {
+  // What the browser says on the Back button or a reload.
+  await page.evaluate(() => (performance.getEntriesByType = () => [{ type: "back_forward" }] as any));
   await page.evaluate((html) => {
     document.body.innerHTML = html;
     document.querySelector<HTMLInputElement>("#date")!.value = "2026-10-03";
   }, PRESET.replace('data-sp-placeholder="Pick a date"></span>', 'data-sp-placeholder="Pick a date">September 12, 2026</span>'));
   await expect(value(page)).toHaveText("October 3, 2026");
 });
+
+test("a label in the app's own format stays when the app sets the date", async ({ page }) => {
+  await page.evaluate((html) => {
+    document.body.innerHTML = html;
+    document.querySelector<HTMLInputElement>("#date")!.value = "2026-10-03";
+    document.querySelector(".date-picker-value")!.textContent = "03/10/2026";
+  }, SINGLE);
+  await expect(page.locator("#picker .date-picker-popover")).toBeAttached();
+  await page.evaluate(() => window.dispatchEvent(new Event("pageshow")));
+  await expect(value(page)).toHaveText("03/10/2026");
+  await page.evaluate(() => {
+    document.querySelector(".date-picker-value")!.textContent = "20/10/2026";
+    document.querySelector<HTMLInputElement>("#date")!.value = "2026-10-20";
+  });
+  await expect(value(page)).toHaveText("20/10/2026");
+  await open(page);
+  await day(page, "2026-10-21").click();
+  await expect(value(page)).toHaveText("October 21, 2026");
+});
+
+for (const label of ["September 12, 2026", "12/09/2026"]) {
+  test(`a label from the server follows a date that a script sets alone (${label})`, async ({ page }) => {
+    await mount(page, PRESET.replace('data-sp-placeholder="Pick a date"></span>', `data-sp-placeholder="Pick a date">${label}</span>`));
+    await expect(value(page)).toHaveText(label);
+    await page.evaluate(() => (document.querySelector<HTMLInputElement>("#date")!.value = "2026-10-03"));
+    await expect(value(page)).toHaveText("October 3, 2026");
+  });
+}
 
 test("a calendar in a disabled fieldset looks disabled", async ({ page }) => {
   await page.goto("/styled.html");
