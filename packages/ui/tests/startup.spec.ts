@@ -105,3 +105,23 @@ test("tabs and accordions accept ids that are not valid selectors", async ({ pag
   await expect(page.locator("#panel")).toHaveAttribute("aria-labelledby", "3a");
   expect(errors).toEqual([]);
 });
+
+test("a page saved with its made-up ids gets no id twice", async ({ page }) => {
+  const saved = Array.from({ length: 4 }, (_, i) => `<p id="sp-${i + 1}"></p>`).join("");
+  await page.route("/page.html", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html>
+        <button id="one">One</button><div class="popover" data-sp-toggle="#one">First</div>
+        <button id="two">Two</button><div class="popover" data-sp-toggle="#two">Second</div>
+        ${saved}
+        <script type="module" src="/index.js"></script>`,
+    }),
+  );
+  await page.goto("/page.html");
+  await page.locator("#two").click();
+  await expect(page.locator(".popover:popover-open")).toHaveText("Second");
+  const ids = await page.locator("[id]").evaluateAll((all) => all.map((el) => el.id));
+  expect(ids).toHaveLength(8);
+  expect(new Set(ids).size).toBe(8);
+});

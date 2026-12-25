@@ -35,7 +35,10 @@ let idCounter = 0;
 
 // The element's id, generating a fresh one only if it has none.
 export function ensureId(el: HTMLElement, prefix = "sp"): string {
-  if (!el.id) el.id = `${prefix}-${++idCounter}`;
+  while (!el.id) {
+    const id = `${prefix}-${++idCounter}`;
+    if (!document.getElementById(id)) el.id = id;
+  }
   return el.id;
 }
 
