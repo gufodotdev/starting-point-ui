@@ -115,6 +115,83 @@ test("filters typed characters through a pattern", async ({ page }) => {
   expect(await page.inputValue("#code")).toBe("12");
 });
 
+const paste = (page: Page, data: string, cancelable = true) =>
+  page.locator("#code").evaluate(
+    (input, init) => {
+      input.focus();
+      return input.dispatchEvent(new InputEvent("beforeinput", { ...init, inputType: "insertFromPaste", bubbles: true }));
+    },
+    { data, cancelable },
+  );
+
+for (const text of ["12 34", "12-34", "Code: 1234", "1234\n", "1 2 3 4 5"]) {
+  test(`keeps the characters that fit of a pasted ${JSON.stringify(text)}`, async ({ page }) => {
+    await mount(page, otp("", 'pattern="[0-9]{4}"'));
+    await page.evaluate(() => {
+      (window as any).log = [];
+      for (const name of ["sp-complete", "input", "change"])
+        document.getElementById("otp")!.addEventListener(name, () => (window as any).log.push(name));
+    });
+    await paste(page, text);
+    await expect(page.locator("#code")).toHaveValue("1234");
+    await page.locator("#code").blur();
+    expect(await page.evaluate(() => (window as any).log)).toEqual(["sp-complete", "input", "change"]);
+  });
+}
+
+test("reads a pattern without a length", async ({ page }) => {
+  await mount(page, otp("", 'pattern="[0-9]*"'));
+  await paste(page, "12-34");
+  await expect(page.locator("#code")).toHaveValue("1234");
+});
+
+test("drops the spaces of a pasted code without a pattern", async ({ page }) => {
+  await mount(page, otp());
+  await paste(page, "a1 b2");
+  await expect(page.locator("#code")).toHaveValue("a1b2");
+});
+
+test("replaces the selected characters with a pasted code", async ({ page }) => {
+  await mount(page, otp("9999", 'pattern="[0-9]{4}"'));
+  await page.evaluate(() => {
+    const input = document.getElementById("code") as HTMLInputElement;
+    input.focus();
+    input.select();
+    input.dispatchEvent(new InputEvent("beforeinput", { data: "1 2", inputType: "insertText", bubbles: true, cancelable: true }));
+  });
+  await expect(page.locator("#code")).toHaveValue("12");
+});
+
+test("leaves the code alone when nothing pasted fits", async ({ page }) => {
+  await mount(page, otp("12", 'pattern="[0-9]{4}"'));
+  expect(await paste(page, "ab-cd")).toBe(false);
+  await expect(page.locator("#code")).toHaveValue("12");
+});
+
+test("leaves composed text alone, which can't be canceled", async ({ page }) => {
+  await mount(page, otp("", 'pattern="[0-9]{4}"'));
+  await paste(page, "1 2", false);
+  await expect(page.locator("#code")).toHaveValue("");
+});
+
+test("leaves a paste to a pattern it can't read", async ({ page }) => {
+  await mount(page, otp("", 'pattern="[0-9]{2} [0-9]"'));
+  expect(await paste(page, "12 3")).toBe(true);
+});
+
+test("leaves a paste to the page that handles it", async ({ page }) => {
+  await mount(page, otp("", 'pattern="[0-9]{4}"'));
+  await page.evaluate(() =>
+    document.addEventListener("beforeinput", (e) => {
+      e.preventDefault();
+      (e.target as HTMLInputElement).value = "42";
+    }, true),
+  );
+  await paste(page, "1 2 3 4");
+  await settle(page);
+  await expect(page.locator("#code")).toHaveValue("42");
+});
+
 test("emits sp-complete once the last box is filled", async ({ page }) => {
   await mount(page, otp());
   await page.evaluate(() => {

@@ -5,9 +5,10 @@ function deactivate(el: HTMLElement) {
   el.querySelectorAll(":scope > span").forEach((box) => box.classList.remove("active", "caret"));
 }
 
-// [0-9]{6} or \d{6} becomes [0-9] or \d, to test single typed characters.
+// [0-9]{6}, [0-9]* or \d{6} becomes [0-9] or \d, to test single characters.
 function characterPattern(pattern: string): RegExp | null {
-  const match = /^(\[[^\]]+\]|\\[dw])\{\d+(,\d*)?\}$/.exec(pattern);
+  if (!pattern) return /\S/;
+  const match = /^(\[[^\]]+\]|\\[dw])(\{\d+(,\d*)?\}|[*+])$/.exec(pattern);
   return match ? new RegExp(`^${match[1]}$`) : null;
 }
 
@@ -80,9 +81,14 @@ export const InputOtp = define({
     });
     this.on(document, "selectionchange", sync);
     this.on(input, "beforeinput", (e) => {
+      const { data, cancelable, defaultPrevented } = e as InputEvent;
       const allowed = characterPattern(input.pattern);
-      const data = (e as InputEvent).data;
-      if (allowed && data && ![...data].every((char) => allowed.test(char))) e.preventDefault();
+      if (!allowed || !data || !cancelable || defaultPrevented) return;
+      const fitting = [...data].filter((char) => allowed.test(char)).join("");
+      if (fitting === data) return;
+      e.preventDefault();
+      // Unlike setting the value, this keeps undo, maxlength and the change event.
+      if (fitting) document.execCommand("insertText", false, fitting);
     });
     this.on(input, "input", () => {
       sync();
