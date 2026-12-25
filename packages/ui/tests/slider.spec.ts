@@ -212,6 +212,17 @@ test.describe("slider range", () => {
     expect(await values(page)).toEqual(["20", "100"]);
   });
 
+  test("an app can keep a gap between the thumbs, also at the ends", async ({ page }) => {
+    await mount(page, MET.replace('value="50"', 'value="20"'));
+    await page.evaluate(() => {
+      const [lo, hi] = [...document.querySelectorAll<HTMLInputElement>("#range input")];
+      lo.addEventListener("input", () => (lo.value = String(Math.min(Number(lo.value), Number(hi.value) - 10))));
+      hi.addEventListener("input", () => (hi.value = String(Math.max(Number(hi.value), Number(lo.value) + 10))));
+    });
+    await drag(page, "#lo", 20, [120]);
+    expect(await values(page)).toEqual(["90", "100"]);
+  });
+
   test("a drag that moves another thumb fires change on it", async ({ page }) => {
     await mount(page, AT_MAX);
     await page.evaluate(() => {
@@ -268,6 +279,13 @@ test.describe("slider range", () => {
     expect(await values(page)).toEqual(["20", "80"]);
     await expect(page.locator("#range")).toHaveCSS("--val-min", "20%");
     await expect(page.locator("#range")).toHaveCSS("--val-max", "80%");
+  });
+
+  test("a controlled range follows two thumbs that a drag pushes", async ({ page }) => {
+    await mount(page, MET.replace('step="10" value="50"', 'step="10" value="20"').replace("</div>", '<input id="top" type="range" class="slider" step="10" value="60" /></div>'));
+    await control(page);
+    await drag(page, "#lo", 20, [80]);
+    expect(await state(page)).toEqual(["80", "80", "80"]);
   });
 
   test("a controlled range follows thumbs stacked at the max", async ({ page }) => {

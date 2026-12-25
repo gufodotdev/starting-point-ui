@@ -136,14 +136,14 @@ export const SliderRange = define({
 
     // The browser fires input only on the grabbed input, so the thumbs it pushed
     // fire their own, once that event is done. An app that rendered in response
-    // to it has put their old values back.
+    // to it has put their old values back, and may have corrected the others.
     _report(this: SpInstance): void {
       const pushed = [...(this._pushed as Set<HTMLInputElement>)];
       if (!pushed.length) return;
       this._pushed.clear();
-      for (const el of pushed) {
-        this._write(this._values);
-        el.dispatchEvent(new Event("input", { bubbles: true }));
+      while (pushed.length) {
+        this._write(this._inputs.map((input: HTMLInputElement, i: number) => (pushed.includes(input) ? this._values[i] : Number(input.value))));
+        pushed.shift()!.dispatchEvent(new Event("input", { bubbles: true }));
       }
       this.update();
     },
