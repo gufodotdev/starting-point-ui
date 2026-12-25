@@ -106,7 +106,6 @@ export const Carousel = define({
     this._resizeObserver = new ResizeObserver(() => {
       cancelAnimationFrame(this._resizeFrame as number);
       this._resizeFrame = requestAnimationFrame(() => {
-        this._cloneEdges();
         this._sync();
       });
     });
@@ -213,11 +212,26 @@ export const Carousel = define({
       const content = this._content as HTMLElement;
       const items = this._items();
       const viewport = this._vertical ? content.clientHeight : content.clientWidth;
-      if (!this.config.loop || items.length < 2 || !viewport || content.querySelector(":scope > [data-sp-clone]")) return;
-      const size = (el: HTMLElement) => {
-        const rect = el.getBoundingClientRect();
-        return this._vertical ? rect.height : rect.width;
+      if (!this.config.loop || items.length < 2 || !viewport) return;
+      // How many of the slides fill the viewport. To the fraction, as a copy
+      // that can't quite reach the start snaps back in Safari.
+      const fill = (slides: HTMLElement[]) => {
+        let filled = 0;
+        let count = 0;
+        while (filled < viewport && count < slides.length) {
+          const { width, height } = getComputedStyle(slides[count]);
+          filled += parseFloat(this._vertical ? height : width) || 0;
+          count += 1;
+        }
+        return count;
       };
+      const head = fill(items);
+      const tail = fill([...items].reverse());
+      const copies = content.querySelectorAll(":scope > [data-sp-clone]").length;
+      if (copies) {
+        this._staleClones ||= copies !== head + tail;
+        return;
+      }
       const clone = (item: HTMLElement, index: number) => {
         const copy = item.cloneNode(true) as HTMLElement;
         copy.setAttribute("data-sp-clone", String(index));
@@ -227,19 +241,7 @@ export const Carousel = define({
         copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
         return copy;
       };
-      let filled = 0;
-      let head = 0;
-      while (filled < viewport && head < items.length) {
-        filled += size(items[head]);
-        head += 1;
-      }
       for (let i = 0; i < head; i += 1) content.append(clone(items[i], i));
-      filled = 0;
-      let tail = 0;
-      while (filled < viewport && tail < items.length) {
-        filled += size(items[items.length - 1 - tail]);
-        tail += 1;
-      }
       for (let i = 0; i < tail; i += 1) {
         const index = items.length - 1 - i;
         content.prepend(clone(items[index], index));
@@ -252,8 +254,8 @@ export const Carousel = define({
       for (const el of content?.querySelectorAll(":scope > [data-sp-clone]") ?? []) el.remove();
     },
 
-    // The copies of the edges go stale when slides are added or removed. The
-    // slide in view stays in view.
+    // The copies of the edges go stale when slides are added or removed, or
+    // when another number of them fits. The slide in view stays in view.
     _recloneEdges(this: SpInstance): void {
       const items = this._items() as HTMLElement[];
       this._staleClones = false;
@@ -288,7 +290,7 @@ export const Carousel = define({
       }
       const content = this._content as HTMLElement;
       if (!content) return;
-      this._cloneEdges();
+      this._sync();
       let target: HTMLElement | undefined;
       if (loop && (index === count || index === -1)) {
         const twin = index === count ? 0 : count - 1;
@@ -477,6 +479,9 @@ export const Carousel = define({
           this._glideActive = false;
           this._setScroll(target);
           content.style.scrollSnapType = "";
+          // Stale copies are rebuilt around the slide it was sent to.
+          const twin = this._glideSlide.getAttribute("data-sp-clone");
+          this._slide = twin === null ? this._glideSlide : this._items()[Number(twin)];
           this._sync();
           return;
         }
@@ -561,6 +566,7 @@ export const Carousel = define({
       const size = this._vertical ? content.clientHeight : content.clientWidth;
       const total = this._vertical ? content.scrollHeight : content.scrollWidth;
       if (!total) return;
+      this._cloneEdges();
       if (this._staleClones && content.style.scrollSnapType !== "none") this._recloneEdges();
 
       const contentStart = this._rectStart(content.getBoundingClientRect());
@@ -569,9 +575,7 @@ export const Carousel = define({
       // identical so the jump is invisible. Never while a drag holds the
       // track (snap is released then).
       if (this.config.loop && content.style.scrollSnapType !== "none") {
-        for (const copy of content.querySelectorAll<HTMLElement>(
-          "[data-sp-clone]",
-        )) {
+        for (const copy of content.querySelectorAll<HTMLElement>(":scope > [data-sp-clone]")) {
           const distance =
             this._rectStart(copy.getBoundingClientRect()) - contentStart;
           if (Math.abs(distance) < 4) {

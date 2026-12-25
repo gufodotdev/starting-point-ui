@@ -594,6 +594,134 @@ test("a hidden loop clones its edges once it shows", async ({ page }) => {
   await expect.poll(() => scrollLeft(page)).toBe(600);
 });
 
+const LOOP = (vertical = false, attrs = "") => {
+  const slides = Array.from({ length: 5 }, (_, i) => `<div class="carousel-item" id="s${i + 1}" style="flex: 0 0 100px; height: 100px">${i + 1}</div>`).join("");
+  return `<div class="carousel ${vertical ? "carousel-vertical" : ""}" id="c" data-sp-loop ${attrs}>
+    <div class="carousel-content" style="display: flex; ${vertical ? "flex-direction: column; height: 100px; overflow-y: auto" : "width: 100px; overflow-x: auto"}">${slides}</div>
+    <button class="carousel-next" id="next">Next</button>
+  </div>`;
+};
+
+const resizeLoop = (page: Page, size: number, vertical = false) =>
+  page.evaluate(([v, s]) => (document.querySelector<HTMLElement>(".carousel-content")!.style[v ? "height" : "width"] = `${s}px`), [vertical, size] as const);
+
+const firstInView = (page: Page, vertical = false) =>
+  page.evaluate((v) => {
+    const start = (el: Element) => el.getBoundingClientRect()[v ? "top" : "left"];
+    const view = document.querySelector(".carousel-content")!;
+    return [...view.querySelectorAll(":scope > .carousel-item:not([data-sp-clone])")].find((el) => Math.abs(start(el) - start(view)) < 1)?.id;
+  }, vertical);
+
+for (const vertical of [false, true]) {
+  test(`a loop keeps going round when more slides fit after a resize (${vertical ? "vertical" : "horizontal"})`, async ({ page }) => {
+    await mount(page, LOOP(vertical));
+    const copies = page.locator("[data-sp-clone]");
+    const first = () => firstInView(page, vertical);
+    await expect(copies).toHaveCount(2);
+    await page.click("#next");
+    await expect.poll(first).toBe("s2");
+    await resizeLoop(page, 300, vertical);
+    await expect(copies).toHaveCount(6);
+    expect(await first()).toBe("s2");
+    for (const id of ["s3", "s4", "s5", "s1", "s2"]) {
+      await page.click("#next");
+      await expect.poll(first).toBe(id);
+    }
+    await resizeLoop(page, 100, vertical);
+    await expect(copies).toHaveCount(2);
+    expect(await first()).toBe("s2");
+  });
+
+  test(`a loop on its last slide stays there through a resize (${vertical ? "vertical" : "horizontal"})`, async ({ page }) => {
+    await mount(page, LOOP(vertical));
+    await page.evaluate(() => window.sp.carousel(document.getElementById("c")!)!.to(4));
+    await expect.poll(() => firstInView(page, vertical)).toBe("s5");
+    await page.waitForFunction(() => document.querySelector<HTMLElement>(".carousel-content")!.style.scrollSnapType === "");
+    await trackChanges(page);
+    for (const [size, copies] of [[300, 6], [100, 2]]) {
+      await resizeLoop(page, size, vertical);
+      await expect(page.locator("[data-sp-clone]")).toHaveCount(copies);
+      await page.waitForTimeout(100);
+      expect(await firstInView(page, vertical)).toBe("s5");
+    }
+    expect(await changes(page)).toEqual([]);
+  });
+}
+
+test("a loop of thirds goes round by a native scroll and stays there", async ({ page }) => {
+  await mount(page, LOOP().replace("width: 100px", "width: 844px").replaceAll("0 0 100px", "0 0 33.3333%"));
+  await page.addStyleTag({ content: ".carousel-content { scroll-snap-type: x mandatory } .carousel-item { scroll-snap-align: start }" });
+  await page.evaluate(() => window.sp.carousel(document.getElementById("c")!)!.to(4));
+  await expect.poll(() => firstInView(page)).toBe("s5");
+  await page.waitForFunction(() => document.querySelector<HTMLElement>(".carousel-content")!.style.scrollSnapType === "");
+  await page.evaluate(() => {
+    const content = document.querySelector(".carousel-content")!;
+    const copy = [...content.querySelectorAll('[data-sp-clone="0"]')].at(-1)!;
+    content.scrollBy({ left: copy.getBoundingClientRect().left - content.getBoundingClientRect().left, behavior: "smooth" });
+  });
+  await expect.poll(() => firstInView(page)).toBe("s1");
+  await page.waitForTimeout(300);
+  expect(await firstInView(page)).toBe("s1");
+});
+
+test("a loop with a smaller slide in view counts every press", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await mount(page, LOOP());
+  await page.addStyleTag({ content: ".carousel-item { transform: scale(0.9); transform-origin: left } .carousel-item.big { transform: none }" });
+  await page.evaluate(() => {
+    const c = document.getElementById("c")!;
+    const mark = () => document.querySelectorAll(".carousel-item:not([data-sp-clone])").forEach((el, i) => el.classList.toggle("big", i === window.sp.carousel(c)!.index()));
+    c.addEventListener("sp-change", mark);
+    mark();
+  });
+  for (const id of ["s2", "s3", "s4", "s5", "s1"]) {
+    await page.click("#next");
+    await expect.poll(() => firstInView(page)).toBe(id);
+    await page.waitForTimeout(60);
+    expect(await firstInView(page)).toBe(id);
+  }
+});
+
+test("a loop that is resized on its way round lands on the first slide", async ({ page }) => {
+  await mount(page, LOOP());
+  await page.evaluate(async () => {
+    const carousel = window.sp.carousel(document.getElementById("c")!)!;
+    const content = document.querySelector<HTMLElement>(".carousel-content")!;
+    carousel.to(4);
+    while (content.style.scrollSnapType) await new Promise((r) => requestAnimationFrame(r));
+    carousel.next();
+    await new Promise((r) => setTimeout(r, 120));
+    content.style.width = "300px";
+  });
+  await expect(page.locator("[data-sp-clone]")).toHaveCount(6);
+  expect(await firstInView(page)).toBe("s1");
+  expect(await page.evaluate(() => window.sp.carousel(document.getElementById("c")!)!.index())).toBe(0);
+});
+
+test("every press counts in a loop whose slides change size, with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await mount(page, LOOP().replace("width: 100px", "width: 300px"));
+  await expect(page.locator("[data-sp-clone]")).toHaveCount(6);
+  await page.evaluate(() => document.querySelectorAll<HTMLElement>(".carousel-item").forEach((el) => (el.style.flexBasis = "150px")));
+  await page.click("#next");
+  await expect.poll(() => firstInView(page)).toBe("s2");
+  await page.waitForTimeout(100);
+  expect(await firstInView(page)).toBe("s2");
+  await page.click("#next");
+  await expect.poll(() => firstInView(page)).toBe("s3");
+});
+
+test("what other components add inside a slide doesn't hold a loop back", async ({ page }) => {
+  await mount(page, LOOP().replaceAll(/(<div class="carousel-item"[^>]*>)/g, '$1<div data-sp-clone="" hidden></div>'));
+  await page.evaluate(() => (document.body.style.margin = "0"));
+  for (const id of ["s2", "s3"]) {
+    await page.click("#next");
+    await expect.poll(() => firstInView(page)).toBe(id);
+    await page.waitForFunction(() => document.querySelector<HTMLElement>(".carousel-content")!.style.scrollSnapType === "");
+    expect(await firstInView(page)).toBe(id);
+  }
+});
+
 test("a loop sent to a slide as it shows lands on that slide", async ({ page }) => {
   await mount(page, `<div id="wrap" style="display:none">${BASIC.replace('class="carousel"', 'class="carousel" data-sp-loop')}</div>`);
   await trackChanges(page);
