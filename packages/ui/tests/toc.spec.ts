@@ -84,6 +84,21 @@ test("moves to the last heading scrolled past and fires sp-change", async ({ pag
   ]);
 });
 
+test("passes over a heading that isn't displayed", async ({ page }) => {
+  await mount(page, TOC + SECTIONS.replace('<h2 id="b" style="', '<h2 id="b" style="display: none; '));
+  await expect(page.locator("#link-a")).toHaveClass(/active/);
+  await scrollTo(page, 500);
+  await expect(page.locator(".toc-link.active")).toHaveId("link-a");
+  await scrollTo(page, 2100);
+  await expect(page.locator(".toc-link.active")).toHaveId("link-c");
+});
+
+test("takes over links that a router marked as current", async ({ page }) => {
+  await mount(page, TOC.replaceAll('href="', 'aria-current="page" href="') + SECTIONS);
+  await expect(page.locator(".toc-link[aria-current]")).toHaveCount(1);
+  await expect(page.locator("#link-a")).toHaveAttribute("aria-current", "true");
+});
+
 test("switches where scroll-margin-top lands a heading", async ({ page }) => {
   await mount(page, TOC + SECTIONS);
   await page.evaluate(() => {

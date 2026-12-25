@@ -119,7 +119,8 @@ export const Toc = define({
         const hash = link.hash;
         if (!hash || link.pathname !== location.pathname) continue;
         const target = hashTarget(hash);
-        if (target) entries.push({ link, target });
+        // A heading that isn't displayed, as in a closed tab, has no position.
+        if (target?.getClientRects().length) entries.push({ link, target });
       }
       return entries;
     },
@@ -169,7 +170,7 @@ export const Toc = define({
       for (const other of this.el.querySelectorAll<HTMLElement>(".toc-link")) {
         if (other === link) continue;
         other.classList.remove("active");
-        if (other.getAttribute("aria-current") === "true") other.removeAttribute("aria-current");
+        other.removeAttribute("aria-current");
       }
       link.classList.add("active");
       link.setAttribute("aria-current", "true");
