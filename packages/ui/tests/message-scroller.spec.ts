@@ -156,6 +156,20 @@ test("prepending keeps the reader's position", async ({ page }) => {
   await expect.poll(() => scrollTop(page)).toBe(160);
 });
 
+for (const [name, open, close] of [
+  ["plain rows", '<div style="height:80px"', "</div>"],
+  ["groups of messages", '<div class="message-group" style="height:80px"><div class="message-scroller-item"', "</div></div>"],
+]) {
+  test(`prepending keeps the reader's position with ${name}`, async ({ page }) => {
+    const rows = (ids: string[]) => ids.map((id) => `${open} id="${id}">${id}${close}`).join("");
+    await mount(page, fixture({ items: 0 }).replace("gap:0px\">", `$&${rows(["a", "b", "c", "d", "e"])}`));
+    await page.evaluate(() => (document.querySelector(".message-scroller-viewport")!.scrollTop = 0));
+    await page.waitForTimeout(50);
+    await page.evaluate((html) => document.querySelector(".message-scroller-content")!.insertAdjacentHTML("afterbegin", html), rows(["y", "z"]));
+    await expect.poll(() => scrollTop(page)).toBe(160);
+  });
+}
+
 for (const more of [true, false]) {
   test(`a "load older" button in the list keeps the reader's position (${more ? "replaced" : "removed"})`, async ({ page }) => {
     await mount(page, fixture());

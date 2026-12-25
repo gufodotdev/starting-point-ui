@@ -6,7 +6,11 @@ import { define } from "./define";
 import type { SpInstance } from "./define";
 
 const EPSILON = 0.5;
-const isMessage = (item: HTMLElement) => item.matches(".message-scroller-item");
+// Rows that are or hold a message, or every row when none is marked as one.
+const messages = (rows: HTMLElement[]) => {
+  const marked = rows.filter((row) => row.matches(".message-scroller-item") || row.querySelector(".message-scroller-item"));
+  return marked.length ? marked : rows;
+};
 const AUTOSCROLL_CLEAR_MS = 180;
 const INTENT_KEYS = new Set([
   "ArrowDown",
@@ -496,7 +500,7 @@ export const MessageScroller = define({
     _refreshPrependRestore(this: SpInstance): void {
       const box = (this._viewport as HTMLElement).getBoundingClientRect();
       const visible: HTMLElement[] = [];
-      for (const item of (this._items() as HTMLElement[]).filter(isMessage)) {
+      for (const item of messages(this._items())) {
         const rect = item.getBoundingClientRect();
         if (rect.top >= box.bottom) break;
         if (rect.bottom > box.top) visible.push(item);
@@ -573,9 +577,9 @@ export const MessageScroller = define({
           this._commit();
           return;
         }
-        const before = known.filter(isMessage);
+        const before = messages(known);
         const kept = before.findIndex((item) => item.isConnected);
-        if (this.config.preservePrepend && kept >= 0 && items.filter(isMessage).indexOf(before[kept]) > kept) {
+        if (this.config.preservePrepend && kept >= 0 && messages(items).indexOf(before[kept]) > kept) {
           this._restoreAfterPrepend();
           return;
         }
