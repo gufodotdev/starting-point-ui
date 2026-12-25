@@ -208,6 +208,41 @@ test.describe("element reuse (class swap)", () => {
   });
 });
 
+test.describe("a panel replaced by a new copy", () => {
+  for (const [name, html, attributes] of [
+    ["dropdown", `<div id="panel" class="dropdown" data-sp-toggle="#trigger"><button class="dropdown-item">One</button></div>`, ["aria-expanded", "aria-controls", "aria-haspopup"]],
+    ["popover", `<div id="panel" class="popover" data-sp-toggle="#trigger">Body</div>`, ["aria-expanded", "aria-controls", "aria-haspopup"]],
+    ["collapsible", `<div id="panel" class="collapsible" data-sp-toggle="#trigger">Body</div>`, ["aria-expanded", "aria-controls"]],
+    ["tooltip", `<div id="panel" class="tooltip" data-sp-toggle="#trigger">Tip</div>`, ["aria-describedby"]],
+  ] as const) {
+    test(`${name}: the trigger stays described`, async ({ page }) => {
+      const read = () => page.evaluate((names) => names.map((n) => document.getElementById("trigger")!.getAttribute(n)), attributes);
+      await page.evaluate(async (markup) => {
+        document.body.innerHTML = `<button id="trigger" class="btn">Open</button>${markup}`;
+        await new Promise((r) => requestAnimationFrame(r));
+      }, html);
+      const before = await read();
+      expect(before).not.toContain(null);
+      for (const order of ["replace", "add first", "remove later"]) {
+        await page.evaluate(
+          async ([markup, how]) => {
+            const old = document.getElementById("panel")!;
+            if (how === "replace") old.outerHTML = markup;
+            else {
+              old.insertAdjacentHTML("afterend", markup);
+              if (how === "remove later") await new Promise((r) => setTimeout(r, 50));
+              old.remove();
+            }
+            await new Promise((r) => requestAnimationFrame(r));
+          },
+          [html, order],
+        );
+        expect(await read()).toEqual(before);
+      }
+    });
+  }
+});
+
 test.describe("a trigger that changes", () => {
   const TRIGGER = `<button id="trigger" class="btn">New</button>`;
   const replace = (page: Page) =>

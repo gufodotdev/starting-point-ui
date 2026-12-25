@@ -51,6 +51,9 @@ export const Tooltip = define({
 
   destroy(this: SpInstance) {
     if (!this.trigger || !this.el.id) return;
+    // The tooltip that replaces this one can have started already.
+    const tooltip = document.getElementById(this.el.id);
+    if (tooltip && tooltip !== this.el) return;
     const ids = (this.trigger.getAttribute("aria-describedby") ?? "")
       .split(/\s+/)
       .filter((id: string) => id && id !== this.el.id);

@@ -58,6 +58,9 @@ export const ClickToShow: Mixin = {
   },
 
   destroy(this: SpInstance) {
+    // The panel that replaces this one can have started already.
+    const panel = document.getElementById(this.trigger?.getAttribute("aria-controls") ?? "");
+    if (panel && panel !== this.el) return;
     this.trigger?.removeAttribute("aria-expanded");
     this.trigger?.removeAttribute("aria-controls");
   },

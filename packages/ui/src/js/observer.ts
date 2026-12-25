@@ -40,6 +40,8 @@ function tryEnsure(el: HTMLElement, factory: ComponentFactory): void {
 }
 
 function initEl(el: HTMLElement): void {
+  // Taken out again in the same batch, by the app or a component around it.
+  if (!el.isConnected) return;
   for (const create of components) {
     if (el.matches?.(create.selector)) tryEnsure(el, create);
   }
@@ -151,6 +153,15 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
     oldClasses(records).forEach((values, el) => {
       if (components.some((create) => el.matches(create.selector))) rewritten.set(el, appWrites(el, values));
     });
+    // First, as the panel that replaces another sets up the same trigger.
+    for (const { removedNodes } of records) {
+      removedNodes.forEach((node) =>
+        eachMatch(node, (el) => {
+          if (el.isConnected) moved.add(el);
+          else disposeEl(el);
+        }),
+      );
+    }
     for (const rec of records) {
       if (rec.attributeName === "data-sp-toggle") retargeted.add(rec.target);
       if (rec.type === "attributes") {
@@ -162,12 +173,6 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
       changed = true;
       touched.add(rec.target);
       rec.addedNodes.forEach((node) => eachMatch(node, initEl));
-      rec.removedNodes.forEach((node) =>
-        eachMatch(node, (el) => {
-          if (el.isConnected) moved.add(el);
-          else disposeEl(el);
-        }),
-      );
     }
     if (moved.size) remount(moved, focused);
     rewritten.forEach((writes, el) => {

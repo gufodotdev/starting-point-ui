@@ -42,6 +42,19 @@ async function setBody(page: Page, html: string) {
   }, html);
 }
 
+test("a panel added and removed at once leaves nothing behind", async ({ page }) => {
+  await setBody(page, `<button id="t">x</button>`);
+  await instrument(page);
+  await page.evaluate(async () => {
+    document.body.insertAdjacentHTML("beforeend", `<div id="p" class="popover" data-sp-toggle="#t"></div>`);
+    document.getElementById("p")!.remove();
+    await new Promise((r) => setTimeout(r, 30));
+  });
+  const { adds, removes } = await counts(page);
+  expect(adds).toBe(removes);
+  await expect(page.locator("#t")).not.toHaveAttribute("aria-controls");
+});
+
 test("popover removes its document listeners when detached", async ({ page }) => {
   await instrument(page);
 
