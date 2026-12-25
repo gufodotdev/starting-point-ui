@@ -45,14 +45,14 @@ export const ClickToShow: Mixin = {
 
     // Called once the opening can't be cancelled, but before focus moves: a
     // panel around the trigger closes unless this one is known to be open.
-    this._markExpanded = () => trigger.setAttribute("aria-expanded", "true");
+    this._markExpanded = (open = true) => trigger.setAttribute("aria-expanded", String(open));
 
     // Guard against nested collapsibles: their lifecycle events bubble through
     // this panel, so only react to our own. Both lifecycle dialects are wired
     // (overlays show/hide, disclosure expands/collapses).
     for (const type of ["sp-hide", "sp-collapse"]) {
       this.on(this.el, type, (e) => {
-        if (e.target === this.el) trigger.setAttribute("aria-expanded", "false");
+        if (e.target === this.el) this._markExpanded(false);
       });
     }
   },

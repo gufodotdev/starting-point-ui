@@ -125,7 +125,7 @@ export const Sidebar = define({
 
     _setCollapsed(this: SpInstance, collapsed: boolean, byApp = false): void {
       if (this._collapsed === collapsed) return setClasses(this.el, { collapsed });
-      if (!this.emit(collapsed ? "beforecollapse" : "beforeexpand") && !byApp) return;
+      if (!byApp && !this.emit(collapsed ? "beforecollapse" : "beforeexpand")) return;
       this._collapsed = collapsed;
 
       // Transition is armed only on the transient class, so a user toggle
@@ -133,10 +133,10 @@ export const Sidebar = define({
       const transient = collapsed ? "collapsing" : "expanding";
       setClasses(this.el, { collapsing: false, expanding: false, [transient]: true, collapsed });
       this._syncAria();
-      this.emit(collapsed ? "collapse" : "expand");
+      if (!byApp) this.emit(collapsed ? "collapse" : "expand");
       this._afterTransition(() => {
         setClasses(this.el, { [transient]: false });
-        this.emit(collapsed ? "collapsed" : "expanded");
+        if (!byApp) this.emit(collapsed ? "collapsed" : "expanded");
       });
     },
 

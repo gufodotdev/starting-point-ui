@@ -81,7 +81,8 @@ test.describe("collapsible and an app", () => {
     await expectOpen(page, true);
     await write(page, { "#panel": "collapsible done" });
     await expectOpen(page, false);
-    await expect.poll(() => page.evaluate(() => (window as any).log)).toEqual(["expand", "expanded", "collapse", "collapsed"]);
+    await expect(panel(page)).toHaveClass("collapsible done");
+    expect(await page.evaluate(() => (window as any).log)).toEqual(["expand", "expanded"]);
   });
 
   test("that refuses the click and sets the class itself", async ({ page }) => {
@@ -148,8 +149,11 @@ test.describe("a collapsible", () => {
 
   test("can be closed as it opens without an animation", async ({ page }) => {
     await mount(page, html("collapsible"));
-    await panel(page).evaluate((el) => el.addEventListener("sp-expand", () => (window as any).sp.collapsible(el).collapse()));
-    await write(page, { "#panel": "collapsible expanded" });
+    await panel(page).evaluate((el) => {
+      const { expand, collapse } = (window as any).sp.collapsible(el);
+      el.addEventListener("sp-expand", () => collapse());
+      expand({ animate: false });
+    });
     await expect(panel(page)).toHaveClass("collapsible");
     await expect(panel(page)).not.toHaveAttribute("data-sp-open");
   });
@@ -224,7 +228,7 @@ test("a dialog can be closed as it opens without an animation", async ({ page })
   await expect(dialog).not.toHaveAttribute("open");
 });
 
-test("an accordion panel that the app opens closes the others", async ({ page }) => {
+test("an accordion leaves the panels that the app opens to the app, until the next click", async ({ page }) => {
   await mount(
     page,
     `<div class="accordion">
@@ -233,6 +237,10 @@ test("an accordion panel that the app opens closes the others", async ({ page })
     </div>`,
   );
   await write(page, { "#two": "accordion-panel expanded" });
+  await expect(page.locator("#two-trigger")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#one-trigger")).toHaveAttribute("aria-expanded", "true");
+  await page.click("#two-trigger");
+  await page.click("#two-trigger");
   await expect(page.locator("#two-trigger")).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("#one-trigger")).toHaveAttribute("aria-expanded", "false");
 });
@@ -498,6 +506,58 @@ test.describe("a method called after the app's own write in the same task", () =
     );
     await expect(page.locator(".tab[aria-selected=true]")).toHaveId("t3");
     await expect(page.locator(".tab.active")).toHaveId("t3");
+  });
+});
+
+test.describe("an app that asks a server before it sets the class", () => {
+  for (const [name, html, base, on, off, state] of [
+    ["collapsible", `<button class="t">More</button><div class="collapsible" data-sp-toggle=".t">Text</div>`, "collapsible", "expand", "collapse", "expanded"],
+    ["sidebar", `<button class="t">Menu</button><aside class="sidebar" data-sp-toggle=".t"></aside>`, "sidebar", "collapse", "expand", "collapsed"],
+  ]) {
+    test(`isn't asked again by its own answers (${name})`, async ({ page }) => {
+      await mount(page, html);
+      await page.evaluate(async ([base, on, off, state]) => {
+        const el = document.querySelector<HTMLElement>(`.${base}`)!;
+        const answer = (value: string) => () => {
+          (window as any).asked = ((window as any).asked ?? 0) + 1;
+          if ((window as any).asked < 20) setTimeout(() => (el.className = value), 100);
+        };
+        el.addEventListener(`sp-${on}`, answer(`${base} ${state}`));
+        el.addEventListener(`sp-${off}`, answer(base));
+        const trigger = document.querySelector<HTMLElement>(".t")!;
+        trigger.click();
+        await new Promise((r) => setTimeout(r, 50));
+        trigger.click();
+        await new Promise((r) => setTimeout(r, 600));
+      }, [base, on, off, state]);
+      expect(await page.evaluate(() => (window as any).asked)).toBe(2);
+      await expect(page.locator(".t")).toHaveAttribute("aria-expanded", String(name === "sidebar"));
+      await expect(page.locator(`.${base}`)).toHaveClass(base);
+    });
+  }
+
+  test("isn't asked again by its own answers (accordion)", async ({ page }) => {
+    await mount(page, `<div class="accordion">${["one", "two"].map((id) => `<button id="${id}-trigger">Open</button><div id="${id}" class="accordion-panel" data-sp-toggle="#${id}-trigger">Text</div>`).join("")}</div>`);
+    await page.evaluate(async () => {
+      let open = "";
+      let asked = 0;
+      const ask = (id: string) => {
+        open = id;
+        Object.assign(window, { asked: ++asked });
+        if (asked > 20) return;
+        setTimeout(() => document.querySelectorAll(".accordion-panel").forEach((el) => (el.className = `accordion-panel${el.id === id ? " expanded" : ""}`)), 100);
+      };
+      document.addEventListener("sp-expand", (e) => ask((e.target as HTMLElement).id));
+      document.addEventListener("sp-collapse", (e) => (e.target as HTMLElement).id === open && ask(""));
+      for (const id of ["one", "two"]) {
+        document.getElementById(`${id}-trigger`)!.click();
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      await new Promise((r) => setTimeout(r, 600));
+    });
+    expect(await page.evaluate(() => (window as any).asked)).toBe(3);
+    await expect(page.locator("#one-trigger")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#two-trigger")).toHaveAttribute("aria-expanded", "true");
   });
 });
 

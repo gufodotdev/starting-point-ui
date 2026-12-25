@@ -42,17 +42,20 @@ export const Expandable: Mixin = {
       if (!this.el.classList.contains("expanding")) setClasses(this.el, { expanded: this._expanded });
     },
 
-    // A state set by the app itself is announced, but not up for refusal.
+    // The app isn't told of a state that it set itself. One that asks a server
+    // first would answer each event with the next change.
     expand(this: SpInstance, { animate = true, trigger = null }: OpenOptions = {}, byApp = false): void {
       if (this._expanded) return this._keepClass();
-      if (!this.emit("beforeexpand") && !byApp) return;
+      if (!byApp && !this.emit("beforeexpand")) return;
 
       this._expanded = true;
       if (trigger) this.trigger = trigger;
       this._markExpanded?.();
+      this._measure();
       this._mount();
       setClasses(this.el, { collapsing: false, expanding: animate, expanded: !animate });
       this._token = null;
+      if (byApp) return;
       this.emit("expand");
 
       if (!animate) {
@@ -72,16 +75,18 @@ export const Expandable: Mixin = {
 
     _collapse(this: SpInstance, byApp = false): void {
       if (!this._expanded) return this._keepClass();
-      if (!this.emit("beforecollapse") && !byApp) return;
+      if (!byApp && !this.emit("beforecollapse")) return;
 
       this._expanded = false;
+      this._measure();
       setClasses(this.el, { expanded: false, expanding: false, collapsing: true });
-      this.emit("collapse");
+      if (byApp) this._markExpanded?.(false);
+      else this.emit("collapse");
 
       this._afterTransition(() => {
         setClasses(this.el, { collapsing: false });
         this._unmount();
-        this.emit("collapsed");
+        if (!byApp) this.emit("collapsed");
       });
     },
 

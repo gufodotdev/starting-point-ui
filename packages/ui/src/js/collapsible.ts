@@ -10,13 +10,8 @@ export const Collapsible = define({
   selector: ".collapsible, .accordion-panel",
   mixins: [Expandable, ClickToShow],
 
-  init(this: SpInstance) {
-    // The down/up keyframes animate to/from the measured content height.
-    this.on(this.el, "sp-beforeexpand", () => this._measure());
-    this.on(this.el, "sp-beforecollapse", () => this._measure());
-  },
-
   methods: {
+    // The down/up keyframes animate to/from the measured content height.
     _measure(this: SpInstance): void {
       this.el.style.setProperty("--sp-collapse-height", `${this.el.scrollHeight}px`);
     },
