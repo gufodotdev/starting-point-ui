@@ -166,6 +166,87 @@ test("space a limit frees goes to the panels with room, in proportion", async ({
   expect(await layout(page)).toEqual([20, 26.67, 53.33]);
 });
 
+test("collapsing and expanding ends at the same split, next to panels with a limit", async ({ page }) => {
+  await mount(
+    page,
+    group(
+      `${panel("a", 'data-sp-size="20" data-sp-min="10" data-sp-collapsible')}${handle("h1")}${panel("b", 'data-sp-size="60" data-sp-max="60"')}${handle("h2")}${panel("c", 'data-sp-size="20" data-sp-min="10" data-sp-collapsible')}`,
+    ),
+  );
+  const toggle = (method: "collapse" | "expand", index: number) =>
+    page.evaluate(([m, i]) => window.sp.resizable(document.getElementById("group")!)![m](i), [method, index] as const);
+  for (let i = 0; i < 3; i++) {
+    await toggle("collapse", 0);
+    expect(await layout(page)).toEqual([0, 60, 40]);
+    await toggle("collapse", 2);
+    expect(await layout(page)).toEqual([0, 60, 0]);
+    await toggle("expand", 2);
+    await toggle("expand", 0);
+    expect(await layout(page)).toEqual([20, 60, 20]);
+  }
+});
+
+const LIMITED = (a = "") => group(
+  `${panel("a", `data-sp-size="20" data-sp-collapsible ${a}`)}${handle("h1")}${panel("b", 'data-sp-size="60" data-sp-max="60"')}${handle("h2")}${panel("c", 'data-sp-size="20"')}`,
+);
+const call = (page: Page, method: string, ...args: unknown[]) =>
+  page.evaluate(([m, a]) => (window.sp.resizable(document.getElementById("group")!) as any)[m as string](...(a as unknown[])), [method, args]);
+const style = async (page: Page, css: string) => {
+  await page.evaluate((css) => (document.getElementById("group")!.style.cssText = css), css);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+};
+
+for (const size of ["0", "20px"]) {
+  test(`a panel collapsed to ${size} stays collapsed and expands to the same split after the group changed size`, async ({ page }) => {
+    await mount(page, LIMITED(`data-sp-collapsed-size="${size}"`));
+    await call(page, "collapse", 0);
+    for (const width of [500, 900, 300]) {
+      await style(page, `width: ${width}px`);
+      expect((await widths(page))[0]).toBe(parseInt(size));
+      expect(await call(page, "isCollapsed", 0)).toBe(true);
+    }
+    await style(page, "");
+    await call(page, "expand", 0);
+    expect(await layout(page)).toEqual([20, 60, 20]);
+  });
+}
+
+test("a split comes back when the group is wide enough for its limits again", async ({ page }) => {
+  await mount(page, group(`${panel("a", 'data-sp-size="20"')}${handle("h1")}${panel("b", 'data-sp-size="60" data-sp-min="200px"')}${handle("h2")}${panel("c", 'data-sp-size="20"')}`));
+  await style(page, "width: 250px");
+  expect((await widths(page))[1]).toBe(200);
+  await style(page, "");
+  expect(await layout(page)).toEqual([20, 60, 20]);
+});
+
+test("resize() gives the size it was asked for next to a panel at its limit", async ({ page }) => {
+  await mount(page, LIMITED());
+  await call(page, "collapse", 0);
+  await call(page, "resize", 0, 10);
+  expect((await layout(page))[0]).toBe(10);
+});
+
+test("after a panel is removed, collapsing moves only the panel next to it", async ({ page }) => {
+  await mount(page, group(["a", "b", "c", "d"].map((id, i) => `${i ? handle(`h${i}`) : ""}${panel(id, `data-sp-size="${id === "d" ? 40 : 20}" data-sp-collapsible`)}`).join("")));
+  await page.evaluate(() => {
+    document.getElementById("d")!.remove();
+    document.getElementById("h3")!.remove();
+  });
+  await expect.poll(() => layout(page)).toEqual([33.33, 33.33, 33.33]);
+  await call(page, "collapse", 0);
+  expect(await layout(page)).toEqual([0, 66.67, 33.33]);
+  await call(page, "expand", 0);
+  expect(await layout(page)).toEqual([33.33, 33.33, 33.33]);
+});
+
+test("sizes set while the group is hidden follow its limits once it is shown", async ({ page }) => {
+  await mount(page, group(`${panel("a", 'data-sp-min="100px"')}${handle()}${panel("b")}`));
+  await style(page, "display: none");
+  await call(page, "setLayout", [5, 95]);
+  await style(page, "");
+  expect((await widths(page))[0]).toBe(100);
+});
+
 test("a collapsible panel snaps shut past half its minimum and Enter toggles it", async ({
   page,
 }) => {
@@ -476,6 +557,33 @@ test("a pixel-preserving panel keeps its width when a panel is added", async ({ 
   await mount(page, group(`${panel("a", 'data-sp-size="100px" data-sp-preserve-pixels')}${handle()}${panel("b")}`));
   await append(page, handle("h2") + panel("c", 'data-sp-size="100px"'));
   expect(await widths(page)).toEqual([100, 198, 100]);
+});
+
+for (const [name, attrs, width] of [
+  ["a collapsed", 'data-sp-size="30" data-sp-collapsible data-sp-collapsed-size="20px"', 20],
+  ["a pixel-preserving", 'data-sp-size="100px" data-sp-preserve-pixels', 100],
+] as const) {
+  test(`${name} panel keeps its width when the one next to it is replaced`, async ({ page }) => {
+    await mount(page, group(`${panel("a", attrs)}${handle()}${panel("b")}`));
+    if (width === 20) await call(page, "collapse", 0);
+    await page.evaluate((html) => (document.getElementById("b")!.outerHTML = html), panel("new"));
+    expect(await widths(page)).toEqual([width, 399 - width]);
+  });
+}
+
+test("a panel that replaces another takes its space", async ({ page }) => {
+  await mount(page, THREE);
+  await call(page, "setLayout", [20, 30, 50]);
+  await page.evaluate((html) => (document.getElementById("b")!.outerHTML = html), panel("new"));
+  expect(await layout(page)).toEqual([20, 30, 50]);
+});
+
+test("sp-resize stays quiet when the split is the same", async ({ page }) => {
+  await mount(page, group(`${panel("a", 'data-sp-size="30" data-sp-collapsible')}${handle("h1")}${panel("b", 'data-sp-size="20"')}${handle("h2")}${panel("c", 'data-sp-size="20"')}`));
+  await call(page, "collapse", 0);
+  await page.evaluate(() => document.addEventListener("sp-resize", () => ((window as any).resized = true)));
+  for (const width of [500, 333, 617, 401]) await style(page, `width: ${width}px`);
+  expect(await page.evaluate(() => (window as any).resized)).toBeUndefined();
 });
 
 for (const cls of ["", "resizable-vertical"]) {

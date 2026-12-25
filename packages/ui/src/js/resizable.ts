@@ -9,6 +9,8 @@ import { ensureId } from "./utils";
 type Panel = {
   el: HTMLElement;
   size: number;
+  // Before the limits of the others changed it.
+  wanted: number;
   saved: number;
   collapsed: boolean;
   fresh: boolean;
@@ -92,7 +94,7 @@ export const Resizable = define({
         ...this.el.querySelectorAll<HTMLElement>(":scope > .resizable-panel"),
       ].map(
         (el): Panel =>
-          known.find((p) => p.el === el) ?? { el, size: 0, saved: 0, collapsed: false, fresh: true },
+          known.find((p) => p.el === el) ?? { el, size: 0, wanted: 0, saved: 0, collapsed: false, fresh: true },
       );
       this._handles = [
         ...this.el.querySelectorAll<HTMLElement>(":scope > .resizable-handle"),
@@ -129,7 +131,7 @@ export const Resizable = define({
       this._lastAxis = axis;
       const sizes = panels.every((p) => p.fresh)
         ? this._initialLayout(axis)
-        : this._admit(this._preserve(this._sizes(), prev, axis), axis);
+        : this._admit(this._preserve(this._wanted(), prev, axis), axis);
       for (const panel of panels) panel.fresh = false;
       this._layout(sizes);
     },
@@ -141,17 +143,23 @@ export const Resizable = define({
       if (!panels.some((p) => p.fresh)) return sizes;
       const stored = this._stored();
       if (stored) return stored;
-      const next = panels.map((p, i) =>
-        p.fresh ? this._pct(p, "size", 100 / panels.length, axis) : sizes[i]);
-      const sum = (pick: (p: Panel) => boolean) =>
-        panels.reduce((total, p, i) => total + (pick(p) ? next[i] : 0), 0);
-      const fixed = (p: Panel) => p.el.hasAttribute("data-sp-preserve-pixels");
-      const flexible = panels.some((p) => !p.fresh && !fixed(p))
-        ? (p: Panel) => !p.fresh && !fixed(p)
-        : (p: Panel) => !p.fresh;
-      const room = Math.max(0, 100 - sum((p) => !flexible(p)));
-      const total = sum(flexible) || 1;
-      return next.map((size, i) => (flexible(panels[i]) ? (size / total) * room : size));
+      // A panel that replaces another takes its space.
+      const left = 100 - panels.reduce((sum, p, i) => sum + (p.fresh ? 0 : sizes[i]), 0);
+      const share = left > 0.001 ? left / panels.filter((p) => p.fresh).length : 100 / panels.length;
+      const next = panels.map((p, i) => (p.fresh ? this._pct(p, "size", share, axis) : sizes[i]));
+      return this._share(next);
+    },
+
+    // Fills the group in proportion, with the panels that have no size to keep.
+    _share(this: SpInstance, sizes: number[]): number[] {
+      const panels = this._panels as Panel[];
+      const open = panels.filter((p) => !p.fresh && !p.collapsed);
+      const flexible = open.filter((p) => !p.el.hasAttribute("data-sp-preserve-pixels"));
+      const takes = panels.map((p) => (flexible.length ? flexible : open).includes(p));
+      const sum = (taking: boolean) => sizes.reduce((total, size, i) => total + (takes[i] === taking ? size : 0), 0);
+      const room = Math.max(0, 100 - sum(false));
+      const total = sum(true) || 1;
+      return sizes.map((size, i) => (takes[i] ? (size / total) * room : size));
     },
 
     // The space the panels share, along the group's direction.
@@ -166,6 +174,9 @@ export const Resizable = define({
 
     _sizes(this: SpInstance): number[] {
       return (this._panels as Panel[]).map((p) => p.size);
+    },
+    _wanted(this: SpInstance): number[] {
+      return (this._panels as Panel[]).map((p) => p.wanted);
     },
 
     _pct(panel: Panel, name: string, fallback: number, axis: number): number {
@@ -259,8 +270,9 @@ export const Resizable = define({
       }
     },
 
-    // After the group changed size, panels marked to keep their pixel size
-    // take it back and the others absorb the difference in proportion.
+    // After the group changed size, collapsed panels and those marked to keep
+    // their pixel size take it back and the others absorb the difference in
+    // proportion.
     _preserve(
       this: SpInstance,
       sizes: number[],
@@ -268,18 +280,11 @@ export const Resizable = define({
       axis: number,
     ): number[] {
       if (prev === axis) return sizes;
-      const fixed = (this._panels as Panel[]).map((p) =>
-        p.el.hasAttribute("data-sp-preserve-pixels"));
-      if (!fixed.some(Boolean) || fixed.every(Boolean)) return sizes;
-      const next = sizes.map((s, i) => (fixed[i] ? (s * prev) / axis : s));
-      const fixedTotal = next.reduce(
-        (sum, s, i) => sum + (fixed[i] ? s : 0),
-        0,
-      );
-      const flexTotal =
-        next.reduce((sum, s, i) => sum + (fixed[i] ? 0 : s), 0) || 1;
-      return next.map((s, i) =>
-        fixed[i] ? s : (s / flexTotal) * Math.max(0, 100 - fixedTotal));
+      const panels = this._panels as Panel[];
+      const fixed = panels.map((p) => p.collapsed || p.el.hasAttribute("data-sp-preserve-pixels"));
+      if (!fixed.some(Boolean)) return sizes;
+      return this._share(sizes.map((s, i) =>
+        panels[i].collapsed ? this._collapsedSize(panels[i], axis) : fixed[i] ? (s * prev) / axis : s));
     },
 
     _collapses(this: SpInstance, panel: Panel, size: number, axis: number): boolean {
@@ -311,12 +316,15 @@ export const Resizable = define({
       const panels = this._panels as Panel[];
       const axis = this._axis();
       const sizes: number[] = this._fit(wanted, axis);
+      // Not after a panel left, when the others share its space.
+      const full = Math.abs(100 - wanted.reduce((a, b) => a + b, 0)) < 0.001;
       let changed = false;
       panels.forEach((panel, i) => {
         const collapsedSize = this._collapsedSize(panel, axis);
         const collapsed = this._collapses(panel, wanted[i], axis);
         const size = sizes[i];
-        if (!collapsed && size > collapsedSize) panel.saved = size;
+        panel.wanted = full ? wanted[i] : size;
+        if (!collapsed && size > collapsedSize) panel.saved = panel.wanted;
         if (collapsed !== panel.collapsed) {
           panel.collapsed = collapsed;
           panel.el.classList.toggle("collapsed", collapsed);
@@ -325,7 +333,7 @@ export const Resizable = define({
             index: i,
           });
         }
-        if (size !== panel.size) changed = true;
+        if (round(size) !== round(panel.size)) changed = true;
         panel.size = size;
         panel.el.style.flex = `${size} 1 0px`;
       });
@@ -521,34 +529,35 @@ export const Resizable = define({
       panel: number | HTMLElement,
       size: number | string,
     ): void {
-      const panels = this._panels as Panel[];
       const target = this._panel(panel);
-      if (!target) return;
-      const i = panels.indexOf(target);
-      const j = i + 1 < panels.length ? i + 1 : i - 1;
-      const wanted = toPercent(String(size), this._axis(), target.el);
-      if (wanted === undefined || j < 0) return;
-      const sizes = this._sizes();
-      const total = sizes[i] + sizes[j];
-      sizes[i] = Math.min(total, Math.max(0, wanted));
+      const wanted = target && toPercent(String(size), this._axis(), target.el);
+      if (wanted !== undefined) this._give(target, wanted, this._sizes());
+    },
+
+    _give(this: SpInstance, target: Panel, size: number, from: number[]): void {
+      const i = (this._panels as Panel[]).indexOf(target);
+      const j = i + 1 < from.length ? i + 1 : i - 1;
+      if (j < 0) return;
+      const sizes = [...from];
+      const total = from[i] + from[j];
+      sizes[i] = Math.min(total, Math.max(0, size));
       sizes[j] = total - sizes[i];
       this._layout(sizes);
       this._settled();
     },
 
+    // Both start from the wanted sizes, so that expanding undoes the collapse
+    // when a limit moved space to another panel.
     collapse(this: SpInstance, panel: number | HTMLElement): void {
       const target = this._panel(panel);
       if (!target || !this._collapsible(target) || target.collapsed) return;
-      this.resize(target.el, this._collapsedSize(target, this._axis()));
+      this._give(target, this._collapsedSize(target, this._axis()), this._wanted());
     },
 
     expand(this: SpInstance, panel: number | HTMLElement): void {
       const target = this._panel(panel);
       if (!target || !target.collapsed) return;
-      this.resize(
-        target.el,
-        Math.max(target.saved, this._min(target, this._axis())),
-      );
+      this._give(target, Math.max(target.saved, this._min(target, this._axis())), this._wanted());
     },
 
     isCollapsed(this: SpInstance, panel: number | HTMLElement): boolean {
