@@ -341,6 +341,21 @@ test("scrolling down at the end keeps following", async ({ page }) => {
   await expect.poll(() => scrollTop(page)).toBe(360);
 });
 
+test("scrolling down at the end after scrollToMessage follows again", async ({ page }) => {
+  await mount(page, fixture({ attrs: "data-sp-auto-scroll" }));
+  await page.evaluate(() => {
+    const scroller = (window as any).sp.messageScroller(document.getElementById("c"));
+    scroller.scrollToStart();
+    scroller.scrollToMessage("m5");
+  });
+  await expect.poll(() => scrollTop(page)).toBe(320);
+  await page.locator(".message-scroller-viewport").hover();
+  await page.mouse.wheel(0, 100);
+  await page.waitForTimeout(250);
+  await append(page, "m6");
+  await expect.poll(() => scrollTop(page)).toBe(280);
+});
+
 test("scrolling down keeps following when the last message just grew", async ({ page }) => {
   await mount(page, fixture({ attrs: "data-sp-auto-scroll" }));
   await expect.poll(() => scrollTop(page)).toBe(200);

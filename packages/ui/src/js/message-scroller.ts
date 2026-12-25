@@ -311,10 +311,10 @@ export const MessageScroller = define({
       this._commitFrame = requestAnimationFrame(() => this._commit());
     },
 
-    // The reader takes over, unless they scroll down while following or with
-    // nothing below: no scroll event may come after it to resume the following.
+    // The reader takes over, unless they scroll down while following, or on a pinned
+    // turn with nothing below: no scroll event may come after it to resume the following.
     _intent(this: SpInstance, down: boolean): void {
-      if (down && (this._mode === "following" || !this._scrollable().end)) return;
+      if (down && (this._mode === "following" || (this._mode === "anchored" && !this._scrollable().end))) return;
       if (
         this._mode === "following" ||
         this._mode === "anchored" ||
