@@ -192,7 +192,10 @@ export const Combobox = define({
       if (!(e.target as HTMLElement).closest(`${ITEM}[data-sp-clone]`)) settle();
     });
     // The Back button restores the options without an event.
-    this.on(window, "pageshow", settle);
+    this.on(window, "pageshow", () => {
+      const inputs = [...this.el.querySelectorAll<HTMLInputElement>(`${ITEM} input`)];
+      if (inputs.some((input) => String(input.checked) !== input.closest(ITEM)!.getAttribute("aria-selected"))) settle();
+    });
   },
 
   // Text typed before the script loaded opens the list like any other typing.

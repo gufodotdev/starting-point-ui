@@ -328,6 +328,15 @@ test.describe("input-anchored", () => {
     await expect(page.locator("#fw")).toHaveValue("Nuxt.js");
   });
 
+  test("text the app puts in the field stays when the page has loaded", async ({ page }) => {
+    await mount(page, INPUT_ANCHORED);
+    await page.evaluate(() => {
+      document.querySelector<HTMLInputElement>("#fw")!.value = "Saved choice";
+      window.dispatchEvent(new Event("pageshow"));
+    });
+    await expect(page.locator("#fw")).toHaveValue("Saved choice");
+  });
+
   test("text typed before the script loads opens the list", async ({ page }) => {
     await mount(page, INPUT_ANCHORED.replace('class="combobox"', 'class="late"'));
     await page.focus("#fw");
