@@ -7,7 +7,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { announceEmpty, ensureId, findNextEnabled, isComposing, isDisabled, resolveTrigger, watchInput } from "./utils";
+import { announceEmpty, ensureId, findNextEnabled, findToggle, isComposing, isDisabled, resolveTrigger, watchInput } from "./utils";
 import { Togglable } from "./mixins/togglable";
 import { ClickOutsideHide } from "./mixins/click-outside-hide";
 import { FocusOutsideHide } from "./mixins/focus-outside-hide";
@@ -42,23 +42,17 @@ export const Combobox = define({
   init(this: SpInstance) {
     const trigger = resolveTrigger(this);
     const chips = trigger?.classList.contains("combobox-chips") ? trigger : null;
-    const anchorInput = trigger?.matches("input")
-      ? (trigger as HTMLInputElement)
-      : (trigger?.querySelector<HTMLInputElement>("input:not([type='hidden'])") ?? null);
-    const list = this.el.querySelector<HTMLElement>(".combobox-list");
+    const [anchorInput] = this._parts();
     this._chips = chips;
     this._anchorInput = anchorInput;
     this._required = !!chips && !!anchorInput?.required;
-    this._clearBtn = trigger?.querySelector<HTMLButtonElement>(".combobox-clear") ?? null;
 
     // WAI-ARIA combobox semantics on the field input.
-    if (list && !list.hasAttribute("role")) list.setAttribute("role", "listbox");
     if (anchorInput) {
       anchorInput.setAttribute("role", "combobox");
       anchorInput.setAttribute("aria-autocomplete", "list");
       anchorInput.setAttribute("autocomplete", "off");
       anchorInput.setAttribute("aria-expanded", String(this._isMounted()));
-      if (list) anchorInput.setAttribute("aria-controls", ensureId(list));
       this._markExpanded = () => anchorInput.setAttribute("aria-expanded", "true");
       this.on(this.el, "sp-hide", (e) => {
         if (e.target === this.el) anchorInput.setAttribute("aria-expanded", "false");
@@ -72,7 +66,7 @@ export const Combobox = define({
       this._revealAdded();
       this._adoptAdded();
     });
-    this._observer.observe(list ?? this.el, { childList: true, subtree: true });
+    this._observer.observe(this.el, { childList: true, subtree: true });
 
     // Pressing an item must not blur the input: on mobile the blur dismisses
     // the keyboard and the resulting layout shift moves the item away before
@@ -114,9 +108,10 @@ export const Combobox = define({
       this.on(trigger, "click", (e) => {
         if (anchorInput.matches(":disabled")) return;
         const target = e.target as HTMLElement;
-        if (target.closest(".combobox-clear, .combobox-chip-remove")) return;
+        if (target.closest(".combobox-chip-remove")) return;
         anchorInput.focus();
-        this.show({ trigger });
+        if (target.closest(".combobox-clear")) this.clear();
+        else this.show({ trigger });
       });
 
       // Typing opens and filters; show() also revives a panel that is still
@@ -127,15 +122,6 @@ export const Combobox = define({
       });
 
       this.on(anchorInput, "keydown", (e) => this._anchorKeydown(e as KeyboardEvent));
-
-      if (this._clearBtn) {
-        this.on(this._clearBtn, "click", (e) => {
-          e.stopPropagation();
-          if (anchorInput.matches(":disabled")) return;
-          this.clear();
-          anchorInput.focus();
-        });
-      }
 
       // The chip remove buttons are re-rendered on every change, so the
       // listener delegates from the container.
@@ -162,10 +148,11 @@ export const Combobox = define({
       if (anchorInput) anchorInput.value = chips ? "" : this._selectedLabel();
     });
 
-    // The field text and chips follow the checked options.
+    // The field text and chips follow the checked options, but an open list
+    // leaves the text to the user.
     const settle = () => {
       this._sync();
-      if (anchorInput && !chips) anchorInput.value = this._selectedLabel();
+      if (anchorInput && !chips && !this._isMounted()) anchorInput.value = this._selectedLabel();
     };
     settle();
     if (chips) {
@@ -175,13 +162,10 @@ export const Combobox = define({
 
     const form = anchorInput?.form ?? this.el.closest("form");
     if (form) this.on(form, "reset", () => setTimeout(settle));
-    this._assigned = () => {
-      if (this._isMounted()) this._sync();
-      else settle();
-    };
-    this.on(this.el, "change", () => this._assigned());
+    this._assigned = settle;
+    this.on(this.el, "change", settle);
     // The Back button restores the options without an event.
-    this.on(window, "pageshow", () => this._assigned());
+    this.on(window, "pageshow", settle);
   },
 
   destroy(this: SpInstance) {
@@ -195,7 +179,17 @@ export const Combobox = define({
   },
 
   methods: {
+    _parts(this: SpInstance): [HTMLInputElement | null] {
+      const field = findToggle((this.config.toggle as string) ?? "");
+      return [field?.matches("input") ? (field as HTMLInputElement) : (field?.querySelector<HTMLInputElement>("input:not([type='hidden'])") ?? null)];
+    },
+
     _wireItems(this: SpInstance): void {
+      const list = this.el.querySelector<HTMLElement>(".combobox-list");
+      if (list) {
+        if (!list.hasAttribute("role")) list.setAttribute("role", "listbox");
+        (this._anchorInput as HTMLElement | null)?.setAttribute("aria-controls", ensureId(list));
+      }
       this.el.querySelectorAll<HTMLElement>(ITEM).forEach((item) => {
         if (!item.hasAttribute("role")) item.setAttribute("role", "option");
         // Options are highlighted via aria-activedescendant, never focused; the
@@ -437,7 +431,7 @@ export const Combobox = define({
     },
 
     _syncClear(this: SpInstance): void {
-      const clear = this._clearBtn as HTMLElement | null;
+      const clear = findToggle((this.config.toggle as string) ?? "")?.querySelector<HTMLElement>(".combobox-clear");
       if (clear) clear.hidden = this._checkedItems().length === 0;
     },
 

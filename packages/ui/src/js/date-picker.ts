@@ -19,18 +19,17 @@ export const DatePicker = define({
   props: { locale: String },
 
   init(this: SpInstance) {
-    const trigger = this.el.querySelector<HTMLElement>(":scope > button");
-    if (!trigger) return;
+    const [trigger, ...inputs] = this._parts() as [HTMLElement | null, ...HTMLInputElement[]];
+    if (!trigger || !inputs.length) return;
     this.trigger = trigger;
     // A node that left the DOM and came back still holds the popover it built.
-    const popover = (this.el.querySelector<HTMLElement>(":scope > .date-picker-popover") ?? this._build(trigger)) as HTMLElement;
+    const popover = (this.el.querySelector<HTMLElement>(":scope > .date-picker-popover") ?? this._build()) as HTMLElement;
+    popover.setAttribute("data-sp-toggle", `#${ensureId(trigger)}`);
     const calendar = popover.querySelector<HTMLElement>(".calendar") as HTMLElement;
-    const inputs = [...this.el.querySelectorAll<HTMLInputElement>(':scope > input[type="date"]')];
-    if (!inputs.length) return;
 
     this._popover = getInstance(popover, Popover);
     this._calendar = getInstance(calendar, Calendar);
-    this._label = trigger.querySelector<HTMLElement>(".date-picker-value");
+    if (this._restarting) this._calendar._restart();
     this._locale = (this.config.locale as string) || document.documentElement.lang || undefined;
 
     this.on(calendar, "sp-change", (e) => {
@@ -82,14 +81,21 @@ export const DatePicker = define({
 
     // A label the server already rendered paints as is, unless it is blank or
     // the browser restored another date.
-    if (!this._label?.textContent?.trim() || inputs.some(isRestored)) this._syncLabel();
+    if (!this._label()?.textContent?.trim() || inputs.some(isRestored)) this._syncLabel();
   },
 
   methods: {
-    _build(this: SpInstance, trigger: HTMLElement): HTMLElement {
+    _parts(this: SpInstance): Array<HTMLElement | null> {
+      return [this.el.querySelector<HTMLElement>(":scope > button"), ...this.el.querySelectorAll<HTMLElement>(':scope > input[type="date"]')];
+    },
+
+    _label(this: SpInstance): HTMLElement | null {
+      return this.el.querySelector<HTMLElement>(":scope > button .date-picker-value");
+    },
+
+    _build(this: SpInstance): HTMLElement {
       const popover = document.createElement("div");
       popover.className = "popover date-picker-popover";
-      popover.setAttribute("data-sp-toggle", `#${ensureId(trigger)}`);
       if (!this.el.hasAttribute("data-sp-placement")) popover.setAttribute("data-sp-placement", "bottom-start");
       const calendar = document.createElement("div");
       calendar.className = "calendar";
@@ -104,7 +110,7 @@ export const DatePicker = define({
     },
 
     _syncLabel(this: SpInstance): void {
-      const label = this._label as HTMLElement | null;
+      const label = this._label();
       const mode = this._calendar._mode as string;
       const value = this._calendar.value();
       let text = "";

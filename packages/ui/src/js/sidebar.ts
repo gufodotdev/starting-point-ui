@@ -42,7 +42,9 @@ export const Sidebar = define({
       this._syncAria();
     });
 
-    if (this.el.getAttribute("data-sp-collapse") === "icon") this._buildTooltips();
+    for (const tip of this.el.querySelectorAll(":scope > .tooltip[data-sp-clone]")) tip.remove();
+    this._tooltips = new Map<HTMLElement, HTMLElement>();
+    this._contentChanged();
 
     if (this.el.contains(this.trigger ?? null)) this.trigger?.setAttribute("data-sp-sidebar-trigger", "");
 
@@ -128,16 +130,23 @@ export const Sidebar = define({
       });
     },
 
-    // A tooltip per nav button (header/footer brand rows excluded), showing the
-    // button's label only while that label is hidden: while the rail is
-    // collapsed, or always for icon-only buttons with an sr-only label.
-    _buildTooltips(this: SpInstance): void {
-      for (const tip of this.el.querySelectorAll(":scope > .tooltip[data-sp-clone]")) tip.remove();
-      const buttons = this.el.querySelectorAll<HTMLElement>(".sidebar-menu .sidebar-menu-button");
-      for (const button of buttons) {
-        const span = button.querySelector<HTMLElement>(":scope > span");
-        const label = span?.textContent?.trim();
-        if (!span || !label) continue;
+    // A tooltip per nav button (header/footer brand rows excluded), also for
+    // buttons that arrive later. It shows the button's label only while that
+    // label is hidden: while the rail is collapsed, or always for icon-only
+    // buttons with an sr-only label.
+    _contentChanged(this: SpInstance): void {
+      if (this.el.getAttribute("data-sp-collapse") !== "icon") return;
+      const tooltips: Map<HTMLElement, HTMLElement> = this._tooltips;
+      tooltips.forEach((tip, button) => {
+        if (this.el.contains(button)) return;
+        tip.remove();
+        tooltips.delete(button);
+      });
+      for (const button of this.el.querySelectorAll<HTMLElement>(".sidebar-menu .sidebar-menu-button")) {
+        if (tooltips.get(button)?.isConnected) continue;
+        const span = () => button.querySelector<HTMLElement>(":scope > span");
+        const label = span()?.textContent?.trim();
+        if (!label) continue;
 
         const tip = document.createElement("div");
         tip.className = "tooltip";
@@ -148,12 +157,14 @@ export const Sidebar = define({
         tip.setAttribute("data-sp-toggle", `#${ensureId(button)}`);
         tip.setAttribute("data-sp-placement", "inline-end");
         this.el.appendChild(tip);
+        tooltips.set(button, tip);
 
         getInstance(tip, Tooltip);
-        this.on(tip, "sp-beforeshow", (e) => {
-          const labelHidden =
-            this.el.classList.contains("collapsed") || span.offsetWidth <= 1;
+        tip.addEventListener("sp-beforeshow", (e) => {
+          const now = span();
+          const labelHidden = this.el.classList.contains("collapsed") || !now || now.offsetWidth <= 1;
           if (this._isMobile() || !labelHidden) e.preventDefault();
+          else if (now) tip.firstChild!.textContent = now.textContent!.trim();
         });
       }
     },

@@ -2,7 +2,6 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
-import { reinit } from "./observer";
 import { INTERVALS, arcPath, intervalMs, linePath, linearTicks, roundedRect, tickFormat, timeTicks, toTime } from "./chart-math";
 import type { Point } from "./chart-math";
 
@@ -681,6 +680,10 @@ export const Chart = define({
   selector: ".chart",
 
   methods: {
+    _parts(this: SpInstance): [SVGSVGElement | null] {
+      return [this.el.querySelector<SVGSVGElement>(".chart-svg")];
+    },
+
     setValue(this: SpInstance, value: unknown) {
       this._rows = rowsOf(value);
       render(this);
@@ -762,7 +765,7 @@ export const Chart = define({
       el.style.removeProperty("display");
     }
 
-    const svg = this.el.querySelector<SVGSVGElement>(".chart-svg");
+    const [svg] = this._parts();
     this._svg = svg;
     this._rows = rowsOf(json(this.el.getAttribute("data-sp-value"), []));
     this._active = undefined;
@@ -855,7 +858,7 @@ export const Chart = define({
     const part = '[class^="chart-"], [class*=" chart-"]';
     const declared = (node: Node) => node instanceof Element && !node.hasAttribute("data-sp-clone") && (node.matches(part) || !!node.querySelector(part));
     const structure = new MutationObserver((records) => {
-      if (records.some((r) => !(r.target as Element).closest("[data-sp-clone]") && [...r.addedNodes, ...r.removedNodes].some(declared))) reinit(this.el, Chart);
+      if (records.some((r) => !(r.target as Element).closest("[data-sp-clone]") && [...r.addedNodes, ...r.removedNodes].some(declared))) this._restart();
     });
     structure.observe(svg, { childList: true, subtree: true });
     this._observers.push(structure);

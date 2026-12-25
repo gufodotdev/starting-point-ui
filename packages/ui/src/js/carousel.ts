@@ -28,7 +28,7 @@ export const Carousel = define({
   },
 
   init(this: SpInstance) {
-    const content = this.el.querySelector<HTMLElement>(".carousel-content");
+    const [content] = this._parts();
     if (!content) return;
     this._content = content;
     // A copy of a looping carousel, like a page cache snapshot, still holds its clones.
@@ -124,6 +124,10 @@ export const Carousel = define({
   },
 
   methods: {
+    _parts(this: SpInstance): [HTMLElement | null] {
+      return [this.el.querySelector<HTMLElement>(".carousel-content")];
+    },
+
     _items(this: SpInstance): HTMLElement[] {
       const content = this._content as HTMLElement | undefined;
       return content ? [...content.querySelectorAll<HTMLElement>(ITEM)] : [];

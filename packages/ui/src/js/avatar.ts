@@ -10,7 +10,7 @@ export const Avatar = define({
   selector: ".avatar",
 
   init(this: SpInstance) {
-    const img = this.el.querySelector<HTMLImageElement>(".avatar-image");
+    const [img] = this._parts();
     if (!img) return;
     if (img.complete && img.naturalWidth === 0) img.hidden = true;
     this.on(img, "error", () => {
@@ -19,5 +19,11 @@ export const Avatar = define({
     this.on(img, "load", () => {
       img.hidden = false;
     });
+  },
+
+  methods: {
+    _parts(this: SpInstance): [HTMLImageElement | null] {
+      return [this.el.querySelector<HTMLImageElement>(".avatar-image")];
+    },
   },
 });

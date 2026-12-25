@@ -102,12 +102,12 @@ export function announceEmpty(self: SpInstance, field: HTMLElement | null, selec
   if (field === document.activeElement) start();
 }
 
-// Point `attr` at the first element matching `selector` (by id), unless the
-// author already set it. Used to wire aria-labelledby/describedby to a title.
+// Point `attr` at the first element matching `selector` (by id), unless it
+// already names one on the page. Used to wire aria-labelledby/describedby to a title.
 export function linkAria(host: HTMLElement, selector: string, attr: string): void {
-  if (host.hasAttribute(attr)) return;
+  if (host.getAttribute(attr)?.split(/\s+/).some((id) => document.getElementById(id))) return;
   const target = host.querySelector<HTMLElement>(selector);
-  if (target) host.setAttribute(attr, ensureId(target));
+  if (target?.closest("dialog") === host) host.setAttribute(attr, ensureId(target));
 }
 
 // The element a data-sp-toggle points at. Ids are looked up as ids first, since

@@ -39,12 +39,7 @@ export const MessageScroller = define({
   },
 
   init(this: SpInstance) {
-    const viewport = this.el.querySelector<HTMLElement>(
-      ".message-scroller-viewport",
-    );
-    const content = this.el.querySelector<HTMLElement>(
-      ".message-scroller-content",
-    );
+    const [viewport, content] = this._parts();
     if (!viewport || !content) return;
     this._viewport = viewport;
     this._content = content;
@@ -80,16 +75,11 @@ export const MessageScroller = define({
     this._visible = new Set();
     this._snapshot = "";
 
-    const buttons: HTMLElement[] = [
-      ...this.el.querySelectorAll<HTMLElement>(".message-scroller-button"),
-    ].filter((b) => b.closest(".message-scroller") === this.el);
-    this._buttons = buttons;
-    buttons.forEach((button) => {
-      const start = button.classList.contains("message-scroller-button-start");
-      this.on(button, "click", () => {
-        if (start) this.scrollToStart({ behavior: "smooth" });
-        else this.scrollToEnd({ behavior: "smooth" });
-      });
+    this.on(this.el, "click", (e) => {
+      const button = (this._buttons() as HTMLElement[]).find((b) => e.composedPath().includes(b));
+      if (!button) return;
+      if (button.classList.contains("message-scroller-button-start")) this.scrollToStart({ behavior: "smooth" });
+      else this.scrollToEnd({ behavior: "smooth" });
     });
 
     this.on(viewport, "scroll", () => this._syncAfterScroll());
@@ -155,6 +145,27 @@ export const MessageScroller = define({
   },
 
   methods: {
+    _parts(this: SpInstance): Array<HTMLElement | null> {
+      return [
+        this.el.querySelector<HTMLElement>(".message-scroller-viewport"),
+        this.el.querySelector<HTMLElement>(".message-scroller-content"),
+      ];
+    },
+
+    _buttons(this: SpInstance): HTMLElement[] {
+      return [...this.el.querySelectorAll<HTMLElement>(".message-scroller-button")].filter(
+        (button) => button.closest(".message-scroller") === this.el,
+      );
+    },
+
+    // A button can arrive later than the messages.
+    _contentChanged(this: SpInstance): void {
+      const edges = this.el.getAttribute("data-sp-scrollable") ?? "";
+      for (const button of this._buttons() as HTMLElement[]) {
+        button.classList.toggle("active", edges.includes(button.classList.contains("message-scroller-button-start") ? "start" : "end"));
+      }
+    },
+
     _items(this: SpInstance): HTMLElement[] {
       const content = this._content as HTMLElement | undefined;
       if (!content) return [];
@@ -266,13 +277,7 @@ export const MessageScroller = define({
           this._autoscrolling as boolean,
         );
       }
-      (this._buttons as HTMLElement[]).forEach((button) => {
-        const start = button.classList.contains("message-scroller-button-start");
-        button.classList.toggle(
-          "active",
-          start ? committed.start : committed.end,
-        );
-      });
+      this._contentChanged();
       const currentAnchorId = this._currentAnchorId();
       const visible = this._visible as Set<string>;
       const allItems: HTMLElement[] = this._items();

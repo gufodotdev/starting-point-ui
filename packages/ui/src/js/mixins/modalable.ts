@@ -4,7 +4,7 @@
 
 import type { Mixin, SpInstance } from "../define";
 import { hostToasts } from "../toast";
-import { returnFocus } from "../utils";
+import { linkAria, returnFocus } from "../utils";
 
 // Open modals, last opened last.
 const modals = new Set<HTMLElement>();
@@ -19,6 +19,8 @@ export const Modalable: Mixin = {
   props: { static: Boolean },
 
   init(this: SpInstance) {
+    this._contentChanged();
+
     // Route the native cancel (Escape) through hide() so the exit animates. A
     // file input inside fires one too when its picker is dismissed.
     this.on(this.el, "cancel", (e) => {
@@ -57,6 +59,12 @@ export const Modalable: Mixin = {
   },
 
   methods: {
+    // Also for a title that loads later or is rendered again.
+    _contentChanged(this: SpInstance): void {
+      linkAria(this.el, `.${this.name}-title`, "aria-labelledby");
+      linkAria(this.el, `.${this.name}-description`, "aria-describedby");
+    },
+
     _isModal(): boolean {
       return true;
     },

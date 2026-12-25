@@ -73,16 +73,39 @@ function rematch(el: HTMLElement): void {
   }
 }
 
+// Whether elements that a component looks up when it starts have come or gone.
+function isOutdated({ _parts, _found }: SpInstance): boolean {
+  if (!_parts) return false;
+  const parts: Array<Element | null> = _parts();
+  return parts.length !== _found.length || parts.some((part, i) => part !== _found[i]);
+}
+
+// Content often loads after the element it belongs in, or is rendered again.
+function updateParents(touched: Set<Node>): void {
+  for (const node of touched) {
+    if (node.parentElement) touched.add(node.parentElement);
+    instances.get(node as HTMLElement)?.forEach((instance) => {
+      try {
+        if (!instance._toggle && isOutdated(instance)) instance._restart();
+        else instance._contentChanged?.();
+      } catch (error) {
+        reportError(error);
+      }
+    });
+  }
+}
+
 // Frameworks and server responses replace a trigger with a new element, insert
 // it after its panel, or set data-sp-toggle late. The panel starts over with it.
 function relink(retargeted: Set<Node>): void {
   waiting = false;
   for (const instance of linked) {
     const { el } = instance;
-    if (instance._toggle?.isConnected && !retargeted.has(el)) continue;
+    const outdated = isOutdated(instance);
+    if (instance._toggle?.isConnected && !retargeted.has(el) && !outdated) continue;
     const selector = el.getAttribute("data-sp-toggle");
     const trigger = selector && findToggle(selector);
-    if (!trigger || trigger === instance._toggle) continue;
+    if (!trigger || (trigger === instance._toggle && !outdated)) continue;
     instance._toggle = null;
     // An open modal keeps its trigger out of reach, and an open context menu
     // stays where it was opened, so both can wait for the class change on close.
@@ -121,6 +144,7 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
   new MutationObserver((records) => {
     const retargeted = new Set<Node>();
     const moved = new Set<HTMLElement>();
+    const touched = new Set<Node>();
     const rewritten = new Map<HTMLElement, Array<[string, string]>>();
     let changed = false;
     // Only for components, as the writes can be read once and tabs read their own.
@@ -136,6 +160,7 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
         continue;
       }
       changed = true;
+      touched.add(rec.target);
       rec.addedNodes.forEach((node) => eachMatch(node, initEl));
       rec.removedNodes.forEach((node) =>
         eachMatch(node, (el) => {
@@ -148,17 +173,9 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
     rewritten.forEach((writes, el) => {
       if (writes.length) instances.get(el)?.forEach((instance) => instance._classChanged?.(writes));
     });
+    updateParents(touched);
     if (changed || waiting || retargeted.size) relink(retargeted);
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter });
-}
-
-export function reinit(el: HTMLElement, factory: ComponentFactory): void {
-  const map = instances.get(el);
-  const instance = map?.get(factory);
-  if (!instance) return;
-  dispose(instance);
-  map!.delete(factory);
-  if (el.isConnected && el.matches(factory.selector)) ensure(el, factory);
 }
 
 // Init-on-demand: if the element matches but the observer hasn't reached it yet

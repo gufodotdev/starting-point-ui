@@ -115,6 +115,7 @@ export function define(def: Definition): ComponentFactory {
     // init across all parts, then ready (ready can rely on every init having run)
     const begin = () => {
       instance.config = readConfig(el, props);
+      instance._found = instance._parts?.();
       for (const fn of hooks.init) fn.call(instance);
       for (const fn of hooks.ready) fn.call(instance);
     };

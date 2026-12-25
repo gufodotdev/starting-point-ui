@@ -23,23 +23,14 @@ export const Command = define({
   },
 
   init(this: SpInstance) {
-    const input = this.el.querySelector<HTMLInputElement>("input");
-    const list = this.el.querySelector<HTMLElement>(".command-list");
+    const [input] = this._parts();
     this._input = input;
 
-    if (list) {
-      if (!list.hasAttribute("role")) list.setAttribute("role", "listbox");
-      // The listbox role requires an accessible name.
-      if (!list.hasAttribute("aria-label") && !list.hasAttribute("aria-labelledby")) {
-        list.setAttribute("aria-label", "Suggestions");
-      }
-    }
     if (input) {
       input.setAttribute("role", "combobox");
       input.setAttribute("aria-autocomplete", "list");
       input.setAttribute("autocomplete", "off");
       input.setAttribute("aria-expanded", "true");
-      if (list) input.setAttribute("aria-controls", ensureId(list));
     }
 
     // Pressing an item must not blur the input: on mobile the blur dismisses
@@ -96,7 +87,7 @@ export const Command = define({
       else if (item?.isConnected && !active.length) item.classList.add("active");
       if (records.some((record) => record.type === "childList")) this._sync();
     });
-    this._observer.observe(list ?? this.el, { childList: true, subtree: true, attributeFilter: ["class"] });
+    this._observer.observe(this.el, { childList: true, subtree: true, attributeFilter: ["class"] });
 
     // Highlight the first item so Enter works before the user arrows down.
     this._sync();
@@ -109,6 +100,10 @@ export const Command = define({
   },
 
   methods: {
+    _parts(this: SpInstance): [HTMLInputElement | null] {
+      return [this.el.querySelector("input")];
+    },
+
     filter(this: SpInstance, query: string): void {
       const normalized = query.trim().toLowerCase();
 
@@ -131,6 +126,16 @@ export const Command = define({
     // Runs automatically when the list mutates, so apps driving items from an
     // external search only need data-sp-filter="false".
     refresh(this: SpInstance): void {
+      const list = this.el.querySelector<HTMLElement>(".command-list");
+      if (list) {
+        if (!list.hasAttribute("role")) list.setAttribute("role", "listbox");
+        // The listbox role requires an accessible name.
+        if (!list.hasAttribute("aria-label") && !list.hasAttribute("aria-labelledby")) {
+          list.setAttribute("aria-label", "Suggestions");
+        }
+        (this._input as HTMLElement | null)?.setAttribute("aria-controls", ensureId(list));
+      }
+
       this.el.querySelectorAll<HTMLElement>(ITEM).forEach((item) => {
         if (!item.hasAttribute("role")) item.setAttribute("role", "option");
         item.tabIndex = -1;

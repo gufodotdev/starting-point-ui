@@ -5,7 +5,7 @@
 import { define } from "./define";
 import type { SpInstance } from "./define";
 import { getInstance } from "./observer";
-import { linkAria, belowBreakpoint } from "./utils";
+import { belowBreakpoint } from "./utils";
 import { Togglable } from "./mixins/togglable";
 import { ClickToShow } from "./mixins/click-to-show";
 import { Modalable } from "./mixins/modalable";
@@ -30,9 +30,6 @@ export const Drawer = define({
   },
 
   init(this: SpInstance) {
-    linkAria(this.el, ".drawer-title", "aria-labelledby");
-    linkAria(this.el, ".drawer-description", "aria-describedby");
-
     const panel = this.el.querySelector<HTMLElement>(".drawer-panel");
     if (!panel) return;
     this._panel = panel;

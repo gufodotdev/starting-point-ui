@@ -46,7 +46,7 @@ export const SliderRange = define({
   selector: ".slider-range",
 
   init(this: SpInstance) {
-    this._inputs = [...this.el.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+    this._inputs = this._parts();
     this._pushed = new Set<HTMLInputElement>();
     this.update();
     this._assigned = () => this.update();
@@ -77,6 +77,10 @@ export const SliderRange = define({
   },
 
   methods: {
+    _parts(this: SpInstance): HTMLInputElement[] {
+      return [...this.el.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+    },
+
     // Outside a drag, a thumb stops at its neighbors.
     _clamp(this: SpInstance, moved: HTMLInputElement): void {
       const inputs = this._inputs as HTMLInputElement[];

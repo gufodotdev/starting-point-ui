@@ -16,7 +16,7 @@ export const InputOtp = define({
   selector: ".input-otp",
 
   init(this: SpInstance) {
-    const input = this.el.querySelector<HTMLInputElement>(":scope > input");
+    const [input] = this._parts();
     if (!input) return;
     let previous: [number, number] = [input.selectionStart ?? 0, input.selectionEnd ?? 0];
     let length = input.value.length;
@@ -107,5 +107,11 @@ export const InputOtp = define({
   destroy(this: SpInstance) {
     cancelAnimationFrame(this._frame);
     deactivate(this.el);
+  },
+
+  methods: {
+    _parts(this: SpInstance): [HTMLInputElement | null] {
+      return [this.el.querySelector<HTMLInputElement>(":scope > input")];
+    },
   },
 });

@@ -90,12 +90,10 @@ export const Calendar = define({
   },
 
   init(this: SpInstance) {
-    // A date picker keeps its inputs in its root, around the popover that holds the calendar.
-    const host = this.el.closest(".date-picker-popover")?.closest<HTMLElement>(".date-picker") ?? this.el;
-    this._host = host;
+    const host: HTMLElement = this._host();
+    this._inputs = this._parts();
     // A copy of a drawn calendar, like a page cache snapshot, still holds its grid.
     for (const el of this.el.querySelectorAll(":scope > [data-sp-clone]")) el.remove();
-    this._inputs = [...host.querySelectorAll<HTMLInputElement>(':scope > input[type="date"]')];
     const first = this._inputs[0] as HTMLInputElement | undefined;
     this._mode = (
       first?.multiple ? "multiple" : this._inputs.length >= 2 ? "range" : "single"
@@ -184,9 +182,11 @@ export const Calendar = define({
     }
 
     this._render();
+    if (this._hadFocus) this.focus();
   },
 
   destroy(this: SpInstance) {
+    this._hadFocus = this._restarting && !!this._body?.contains(document.activeElement);
     (this._body as HTMLElement | undefined)?.remove();
     const first = (this._inputs as HTMLInputElement[])[0];
     if (this._mode === "multiple" && first) {
@@ -196,6 +196,15 @@ export const Calendar = define({
   },
 
   methods: {
+    // A date picker keeps its inputs in its root, around the popover that holds the calendar.
+    _host(this: SpInstance): HTMLElement {
+      return this.el.closest(".date-picker-popover")?.closest<HTMLElement>(".date-picker") ?? this.el;
+    },
+
+    _parts(this: SpInstance): HTMLInputElement[] {
+      return [...this._host().querySelectorAll(':scope > input[type="date"]')];
+    },
+
     // The date the view should open on: the selection, or its start.
     _anchorDate(this: SpInstance): string | null {
       const values = this._values() as string[];
@@ -204,7 +213,8 @@ export const Calendar = define({
 
     _clones(this: SpInstance): HTMLInputElement[] {
       const name = CSS.escape((this._name as string) ?? "");
-      return [...(this._host as HTMLElement).querySelectorAll<HTMLInputElement>(`:scope > input[type="hidden"][name="${name}"][data-sp-clone]`)];
+      const host: HTMLElement = this._host();
+      return [...host.querySelectorAll<HTMLInputElement>(`:scope > input[type="hidden"][name="${name}"][data-sp-clone]`)];
     },
 
     _setClones(this: SpInstance, values: string[]): void {
