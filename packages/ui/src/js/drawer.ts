@@ -74,9 +74,12 @@ export const Drawer = define({
     });
 
     this.on(panel, "pointerdown", (e) => this._dragStart(e as PointerEvent));
-    this.on(panel, "pointermove", (e) => this._dragMove(e as PointerEvent));
-    this.on(panel, "pointerup", (e) => this._dragEnd(e as PointerEvent));
-    this.on(panel, "pointercancel", () => this._dragCancel());
+    // A quick pull can leave the panel before the drag starts.
+    this.on(document, "pointermove", (e) => this._dragMove(e as PointerEvent));
+    this.on(document, "pointerup", (e) => this._dragEnd(e as PointerEvent));
+    this.on(document, "pointercancel", (e) => {
+      if ((e as PointerEvent).pointerId === this._pointerId) this._dragCancel();
+    });
     this.on(panel, "touchmove", (e) => this._holdTouch(e as TouchEvent));
   },
 
@@ -234,7 +237,7 @@ export const Drawer = define({
     },
 
     _dragStart(this: SpInstance, e: PointerEvent): void {
-      if (!this._isShown() || this.el.classList.contains("dragged")) return;
+      if (!this._isShown() || this._dragging || this.el.classList.contains("dragged")) return;
       const target = e.target as HTMLElement;
       // On touch, movement decides tap vs drag; a mouse press on an
       // interactive element never drags.
@@ -299,7 +302,10 @@ export const Drawer = define({
     },
 
     _dragMove(this: SpInstance, e: PointerEvent): void {
-      if (this._pending && e.pointerId === this._pointerId) {
+      if (e.pointerId !== this._pointerId) return;
+      // Let go where the page can't see it, or held with another button.
+      if (e.pointerType === "mouse" && !(e.buttons & 1)) return this._dragCancel();
+      if (this._pending) {
         const dx = e.clientX - (this._startX as number);
         const dy = e.clientY - (this._startY as number);
         const { axis, sign } = this._direction();
@@ -324,7 +330,7 @@ export const Drawer = define({
         }
         this._commitDrag(e);
       }
-      if (!this._dragging || e.pointerId !== this._pointerId) return;
+      if (!this._dragging) return;
       const { axis, sign } = this._direction();
       const pos = axis === "y" ? e.clientY : e.clientX;
       const delta = (pos - (this._dragOrigin as number)) * sign;
@@ -453,11 +459,11 @@ export const Drawer = define({
       this._applyFade(this._size());
     },
 
-    // A zero --drawer-duration never fires transitionend; run the callback
-    // straight away so the settle can't strand the drawer.
+    // Without a transition, as with a zero --drawer-duration or a panel already in
+    // place, transitionend never fires.
     _afterSettle(this: SpInstance, fn: () => void): void {
       const panel = this._panel as HTMLElement;
-      if (!parseFloat(getComputedStyle(panel).transitionDuration)) {
+      if (!panel.getAnimations().some((animation) => animation instanceof CSSTransition)) {
         fn();
         return;
       }

@@ -144,6 +144,15 @@ test("a drawer opened again while a drag slides it out comes back", async ({ pag
   await expect(page.locator(".drawer-panel")).toHaveCSS("transform", "none");
 });
 
+test("a drag that ends where it began settles", async ({ page }) => {
+  await mount(page, BASIC);
+  await page.click("#trigger");
+  await expect(drawer(page)).toHaveClass(/shown/);
+  await drag(page, [100, 90]);
+  await expect(drawer(page)).toHaveClass("drawer shown");
+  expect(await page.locator(".drawer-panel").getAttribute("style")).toBe("");
+});
+
 test("a long downward drag dismisses the drawer", async ({ page }) => {
   await mount(page, BASIC);
   await page.click("#trigger");
@@ -153,6 +162,88 @@ test("a long downward drag dismisses the drawer", async ({ page }) => {
   expect(await drawer(page).evaluate((el: HTMLDialogElement) => el.open)).toBe(
     false,
   );
+});
+
+test.describe("with a mouse", () => {
+  const HTML = BASIC.replace('class="drawer"', 'class="drawer" style="--drawer-duration: 50ms"').replace('class="drawer-panel"', 'class="drawer-panel" style="height: 300px"');
+  const top = (page: Page) => page.locator(".drawer-panel").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+
+  async function open(page: Page) {
+    await page.goto("/styled.html");
+    await mount(page, HTML);
+    await page.click("#trigger");
+    await expect(drawer(page)).toHaveClass("drawer shown");
+    const box = (await page.locator(".drawer-panel").boundingBox())!;
+    await page.mouse.move(box.x + 300, box.y + 6);
+    return box;
+  }
+
+  test("a quick pull out of the panel doesn't stick to the pointer", async ({ page }) => {
+    const { x, y } = await open(page);
+    await page.mouse.down();
+    await page.mouse.move(x + 300, y - 100);
+    await page.mouse.up();
+    await page.mouse.move(x + 300, y + 60);
+    await page.mouse.move(x + 300, y + 120);
+    await expect.poll(() => top(page)).toBe(y);
+    await expect(drawer(page)).toHaveClass("drawer shown");
+  });
+
+  test("a pull that leaves the panel at once still drags", async ({ page }) => {
+    const { x, y } = await open(page);
+    await page.mouse.down();
+    await page.mouse.move(x + 300, y - 100);
+    await expect(drawer(page)).toHaveClass(/dragging/);
+    await page.mouse.move(x + 300, y + 60, { steps: 3 });
+    expect(await top(page)).toBeGreaterThan(y + 100);
+    await page.mouse.up();
+    await expect(drawer(page)).toHaveClass("drawer");
+  });
+
+  test("the right button doesn't drag", async ({ page }) => {
+    const { x, y } = await open(page);
+    await page.mouse.down({ button: "right" });
+    await page.mouse.move(x + 300, y + 100, { steps: 5 });
+    expect(await top(page)).toBe(y);
+    await page.mouse.up({ button: "right" });
+    await expect(drawer(page)).toHaveClass("drawer shown");
+  });
+});
+
+test("another pointer leaves a drag alone", async ({ page }) => {
+  await mount(page, BASIC.replace('class="drawer-panel"', 'class="drawer-panel" style="height: 300px"'));
+  await page.click("#trigger");
+  await expect(drawer(page)).toHaveClass(/shown/);
+  await page.evaluate(() => {
+    const fire = (type: string, clientY: number, init: PointerEventInit) =>
+      document.querySelector(".drawer-panel")!.dispatchEvent(new PointerEvent(type, { clientY, bubbles: true, ...init }));
+    const finger = { pointerId: 1, pointerType: "touch" };
+    fire("pointerdown", 100, finger);
+    fire("pointermove", 110, finger);
+    fire("pointermove", 250, finger);
+    fire("pointermove", 10, { pointerId: 2, pointerType: "mouse" });
+    fire("pointercancel", 10, { pointerId: 2, pointerType: "mouse" });
+    fire("pointerup", 250, finger);
+  });
+  await expect(drawer(page)).toHaveClass("drawer");
+});
+
+test("a second finger doesn't take over a drag", async ({ page }) => {
+  await mount(page, BASIC.replace('class="drawer-panel"', 'class="drawer-panel" style="height: 300px"'));
+  await page.click("#trigger");
+  await expect(drawer(page)).toHaveClass(/shown/);
+  await page.evaluate(() => {
+    const fire = (type: string, clientY: number, pointerId: number) =>
+      document.querySelector(".drawer-panel")!.dispatchEvent(new PointerEvent(type, { clientY, pointerId, pointerType: "touch", bubbles: true }));
+    fire("pointerdown", 100, 1);
+    fire("pointermove", 110, 1);
+    fire("pointermove", 130, 1);
+    fire("pointerdown", 200, 2);
+    fire("pointerup", 200, 2);
+    fire("pointerup", 130, 1);
+  });
+  await expect(drawer(page)).toHaveClass("drawer shown");
+  await expect(page.locator(".drawer-panel")).toHaveCSS("transform", "none");
 });
 
 test("a short drag springs back and stays open", async ({ page }) => {
