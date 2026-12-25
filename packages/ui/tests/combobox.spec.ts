@@ -328,6 +328,67 @@ test.describe("input-anchored", () => {
     await expect(page.locator("#fw")).toHaveValue("Nuxt.js");
   });
 
+  test("text typed before the script loads opens the list", async ({ page }) => {
+    await mount(page, INPUT_ANCHORED.replace('class="combobox"', 'class="late"'));
+    await page.focus("#fw");
+    await page.keyboard.type("nex");
+    await page.evaluate(() => (document.getElementById("cb")!.className = "combobox"));
+    await expect(panel(page)).toHaveClass(/shown/);
+    await expect(page.locator("#fw")).toHaveValue("nex");
+    await expect(page.locator(".combobox-item:not([hidden])")).toHaveText("Next.js");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#fw")).toHaveValue("Next.js");
+  });
+
+  test("text typed before the script loads goes when nothing is picked", async ({ page }) => {
+    await mount(page, INPUT_ANCHORED.replace('class="combobox"', 'class="late"'));
+    await page.focus("#fw");
+    await page.keyboard.type("nex");
+    await page.evaluate(() => (document.getElementById("cb")!.className = "combobox"));
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.focus("#outside");
+    await expect(panel(page)).not.toHaveClass(/shown|hide/);
+    await expect(page.locator("#fw")).toHaveValue("");
+  });
+
+  test("a focused field without typed text stays closed when the script loads", async ({ page }) => {
+    const restored = PRESELECTED.replace('value="Astro"', "");
+    for (const [html, text] of [[INPUT_ANCHORED, ""], [PRESELECTED, "Astro"], [restored, "Astro"]]) {
+      await mount(page, html.replace('class="combobox"', 'class="late"'));
+      await page.focus("#fw");
+      await page.evaluate((value) => {
+        (document.getElementById("fw") as HTMLInputElement).value = value;
+        document.getElementById("cb")!.className = "combobox";
+      }, text);
+      await expect(page.locator("#fw")).toHaveAttribute("role", "combobox");
+      await expect(panel(page)).toHaveClass("combobox");
+      await expect(page.locator("#fw")).toHaveValue(text);
+    }
+  });
+
+  test("a field emptied before the script loads stays empty", async ({ page }) => {
+    await mount(page, PRESELECTED.replace('class="combobox"', 'class="late"'));
+    await page.fill("#fw", "");
+    await page.evaluate(() => (document.getElementById("cb")!.className = "combobox"));
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.keyboard.type("nu");
+    await expect(page.locator("#fw")).toHaveValue("nu");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#fw")).toHaveValue("Astro");
+  });
+
+  test("an open list keeps its highlight when it starts over", async ({ page }) => {
+    await mount(page, `<div id="other">${INPUT_ANCHORED}</div>`);
+    await page.focus("#fw");
+    await page.keyboard.type("n");
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.keyboard.press("ArrowDown");
+    await panel(page).evaluate((el) => el.setAttribute("data-sp-toggle", "#other"));
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#fw")).toHaveValue("Next.js");
+  });
+
   test("typing highlights nothing unless auto highlight is on", async ({ page }) => {
     await mount(page, INPUT_ANCHORED);
     await page.fill("#fw", "as");
@@ -396,6 +457,16 @@ test.describe("chips multi-select", () => {
     await page.click("#chips .combobox-chip:visible .combobox-chip-remove");
     await expect(page.locator("#chips .combobox-chip:visible")).toHaveCount(0);
     await expect(page.locator("#i1 input")).not.toBeChecked();
+  });
+
+  test("text typed before the script loads filters the list", async ({ page }) => {
+    await mount(page, CHIPS.replace('class="combobox"', 'class="late"'));
+    await page.focus("#chin");
+    await page.keyboard.type("ast");
+    await page.evaluate(() => (document.getElementById("cb")!.className = "combobox"));
+    await expect(panel(page)).toHaveClass(/shown/);
+    await expect(page.locator("#chin")).toHaveValue("ast");
+    await expect(page.locator(".combobox-item:not([hidden])")).toHaveText("Astro");
   });
 
   test("selecting adds a chip, keeps the panel open, and clears the query", async ({ page }) => {

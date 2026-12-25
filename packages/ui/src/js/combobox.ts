@@ -175,7 +175,10 @@ export const Combobox = define({
       this._sync();
       if (anchorInput && !chips && !this._isMounted()) anchorInput.value = this._selectedLabel();
     };
-    settle();
+    const typing = !!anchorInput && document.activeElement === anchorInput && !this._isShown();
+    this._typed = typing && ![anchorInput.defaultValue, this._selectedLabel()].includes(anchorInput.value);
+    if (this._typed) this._sync();
+    else settle();
     if (chips) {
       this._chipObserver = new MutationObserver(() => this._hideAuthoredChips());
       this._chipObserver.observe(chips, { childList: true });
@@ -190,6 +193,13 @@ export const Combobox = define({
     });
     // The Back button restores the options without an event.
     this.on(window, "pageshow", settle);
+  },
+
+  // Text typed before the script loaded opens the list like any other typing.
+  ready(this: SpInstance) {
+    if (!this._typed) return;
+    this.show({ trigger: this.trigger });
+    this._search(this._anchorInput.value);
   },
 
   destroy(this: SpInstance) {
