@@ -12,6 +12,9 @@ import { ClickOutsideHide } from "./mixins/click-outside-hide";
 import { Escapable } from "./mixins/escapable";
 import { InertOutside } from "./mixins/inert-outside";
 
+// Links that leave the reader where they are.
+const STAYS = '[aria-expanded], [role="button"], [role="tab"], [target="_blank"], [download], [href="#"], [href^="javascript:"]';
+
 export const Sidebar = define({
   name: "sidebar",
   selector: ".sidebar",
@@ -44,7 +47,7 @@ export const Sidebar = define({
     });
 
     this.on(this.el, "click", (e) => {
-      const link = (e.target as Element).closest("a[href]:not([aria-expanded])");
+      const link = (e.target as Element).closest(`a[href]:not(${STAYS})`);
       // An open dialog in here would lose its place on the page.
       if (link && !this.el.querySelector("dialog[open]")) this.hide();
     });

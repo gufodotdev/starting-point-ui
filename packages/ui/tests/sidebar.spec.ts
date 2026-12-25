@@ -80,8 +80,21 @@ test.describe("mobile drawer", () => {
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(2000);
   });
 
+  test("a link that goes nowhere keeps the drawer open", async ({ page }) => {
+    const links = ['href="#"', 'href="#x" role="button"', 'href="#x" role="tab"', 'href="#x" target="_blank"', 'href="data:,x" download', 'href="javascript:void 0"'];
+    await mount(page, BASIC.replace('<div class="sidebar-menu">', `<div id="links">${links.map((attrs) => `<a ${attrs}>Link</a>`).join("")}</div>$&`));
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await page.evaluate(() => {
+      document.querySelector("#links")!.addEventListener("click", (e) => e.preventDefault());
+      for (const link of document.querySelectorAll<HTMLElement>("#links a")) link.click();
+    });
+    await page.waitForTimeout(100);
+    await expect(panel(page)).toHaveClass(/shown/);
+  });
+
   test("a link that opens something keeps the drawer open", async ({ page }) => {
-    const group = '<a id="group" href="#">Group</a><div id="items" class="collapsible" data-sp-toggle="#group">Items</div>';
+    const group = '<a id="group" href="#items">Group</a><div id="items" class="collapsible" data-sp-toggle="#group">Items</div>';
     await mount(page, BASIC.replace('<div class="sidebar-menu">', `${group}<div class="sidebar-menu">`));
     await trigger(page).click();
     await expect(panel(page)).toHaveClass(/shown/);
@@ -103,7 +116,7 @@ test.describe("mobile drawer", () => {
   });
 
   test("a link closes the drawer of a sidebar inside a dialog", async ({ page }) => {
-    await mount(page, `<button id="open">Open</button><dialog id="dialog" class="dialog" data-sp-toggle="#open"><div class="dialog-panel">${BASIC}</div></dialog>`);
+    await mount(page, `<button id="open">Open</button><dialog id="dialog" class="dialog" data-sp-toggle="#open"><div class="dialog-panel">${BASIC.replace('href="#"', 'href="#x"')}</div></dialog>`);
     await page.click("#open");
     await expect(page.locator("#dialog")).toHaveClass(/shown/);
     await trigger(page).click();
