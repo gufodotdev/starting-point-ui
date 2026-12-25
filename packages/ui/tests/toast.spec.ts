@@ -235,6 +235,54 @@ test("loading toasts are sticky and dismissible", async ({ page }) => {
   expect(await page.locator(".toast-close").count()).toBe(1);
 });
 
+for (const [name, start] of [
+  ["promise", "sp.toast.promise(new Promise((_, no) => (window.fail = no)), { loading: 'Saving...', success: 'Saved', error: 'Failed' })"],
+  ["update", "{ const t = sp.toast.loading('Saving...', { position: 'top-left' }); window.fail = () => t.update({ title: 'Failed', type: 'error' }) }"],
+]) {
+  test(`the result still shows when the user closed the loading toast (${name})`, async ({ page }) => {
+    await page.evaluate(start);
+    await page.locator(".toast-close").click();
+    await expect(toasts(page)).toHaveCount(0);
+    await page.evaluate("window.fail()");
+    await expect(toasts(page)).toHaveClass(/toast-error/);
+    await expect(toasts(page)).toHaveText("Failed");
+    await expect(page.locator(".toaster")).toHaveClass(name === "update" ? /top-left/ : /bottom-right/);
+    await page.locator(".toast-close").click();
+    await expect(toasts(page)).toHaveCount(0);
+  });
+}
+
+test("a closed loading toast stays away for progress, and one that a script dismissed for good", async ({ page }) => {
+  await page.evaluate(() => {
+    const { toast } = (window as any).sp;
+    (window as any).first = toast.loading("10%");
+    (window as any).second = toast.loading("Saving...", { position: "top-left" });
+    (window as any).second.dismiss();
+  });
+  await page.locator(".toaster-bottom-right .toast-close").click();
+  await expect(toasts(page)).toHaveCount(0);
+  await page.evaluate(() => {
+    (window as any).first.update({ title: "50%", type: "loading" });
+    (window as any).second.update({ title: "Saved", type: "success" });
+  });
+  await expect(toasts(page)).toHaveCount(0);
+});
+
+for (const all of [false, true]) {
+  test(`a script can dismiss a loading toast that the user closed before (${all ? "all" : "by id"})`, async ({ page }) => {
+    await page.evaluate(() => ((window as any).t = (window as any).sp.toast.loading("Saving...")));
+    await page.locator(".toast-close").click();
+    await expect(toasts(page)).toHaveCount(0);
+    await page.evaluate((all) => {
+      const { t, sp } = window as any;
+      if (all) sp.toast.dismiss();
+      else t.dismiss();
+      t.update({ title: "Saved", type: "success" });
+    }, all);
+    await expect(toasts(page)).toHaveCount(0);
+  });
+}
+
 test("a non-dismissible loading toast stays without a close button once it settles", async ({ page }) => {
   await page.evaluate(() => {
     const t = (window as any).sp.toast.loading("Saving...", { dismissible: false });

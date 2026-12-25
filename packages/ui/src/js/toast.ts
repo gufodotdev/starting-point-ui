@@ -53,6 +53,7 @@ interface ToastEntry {
   timer: ReturnType<typeof setTimeout> | null;
   duration: number;
   position: string;
+  options: ToastOptions;
 }
 
 interface ToastContainer {
@@ -66,6 +67,8 @@ let toastCounter = 0;
 
 const containers = new Map<string, ToastContainer>();
 const byId = new Map<string, ToastEntry>();
+// Loading toasts that the user closed. Their result still shows.
+const closedLoading = new Map<string, ToastOptions>();
 
 // Toasts are not component instances, so they dispatch their lifecycle events
 // directly. Not cancelable: creation and dismissal are imperative calls.
@@ -271,8 +274,7 @@ function createToastElement(
   return el;
 }
 
-function show(title: string, type: ToastType, options: ToastOptions): ToastInstance {
-  const id = `sp-toast-${++toastCounter}`;
+function show(title: string, type: ToastType, options: ToastOptions, id = `sp-toast-${++toastCounter}`): ToastInstance {
   const position = options.position ?? "bottom-right";
   const duration = options.duration ?? DEFAULT_DURATION;
 
@@ -284,7 +286,7 @@ function show(title: string, type: ToastType, options: ToastOptions): ToastInsta
   const height = naturalHeight(element);
 
   // Add to front of list (newest first = closest to edge)
-  const entry: ToastEntry = { id, element, height, timer: null, duration, position };
+  const entry: ToastEntry = { id, element, height, timer: null, duration, position, options };
   container.toasts.unshift(entry);
   byId.set(id, entry);
 
@@ -314,10 +316,12 @@ function show(title: string, type: ToastType, options: ToastOptions): ToastInsta
 
 export async function dismiss(id?: string) {
   if (id === undefined) {
+    closedLoading.clear();
     await Promise.all([...byId.keys()].map((each) => dismiss(each)));
     return;
   }
 
+  closedLoading.delete(id);
   const entry = byId.get(id);
   if (!entry) return;
 
@@ -368,9 +372,14 @@ function addCloseButton(el: HTMLElement) {
 
 export function update(id: string, options: ToastUpdateOptions) {
   const entry = byId.get(id);
+  const type = options.type ?? "default";
+  const closed = closedLoading.get(id);
+  if (closed && type !== "loading") {
+    closedLoading.delete(id);
+    show(options.title, type, { ...closed, description: options.description, duration: options.duration }, id);
+  }
   if (!entry) return;
 
-  const type = options.type ?? "default";
   renderContent(entry.element, options.title, type, options.description);
 
   entry.height = naturalHeight(entry.element);
@@ -464,6 +473,9 @@ if (typeof document !== "undefined") {
   document.addEventListener("click", (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>("[data-sp-toast-dismiss]");
     const id = btn?.closest<HTMLElement>("[data-sp-toast-id]")?.getAttribute("data-sp-toast-id");
-    if (id) dismiss(id);
+    const entry = id && byId.get(id);
+    if (!entry) return;
+    dismiss(id);
+    if (entry.element.classList.contains("toast-loading")) closedLoading.set(id, entry.options);
   });
 }
