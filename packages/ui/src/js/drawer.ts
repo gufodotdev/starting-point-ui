@@ -83,6 +83,11 @@ export const Drawer = define({
     this.on(panel, "touchmove", (e) => this._holdTouch(e as TouchEvent));
   },
 
+  // Removed while open, the drawer never gets to hide.
+  destroy(this: SpInstance) {
+    if (this._stackChain?.[0]?.isConnected) this._restoreStack();
+  },
+
   methods: {
     // Physical closing direction, resolved per gesture so runtime direction
     // changes keep start/end correct.

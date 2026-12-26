@@ -516,3 +516,14 @@ test("nested: the parent drawer is marked stacked while the child is open", asyn
   await expect(page.locator("#child")).not.toHaveClass(/shown/);
   await expect(page.locator("#parent")).not.toHaveClass(/drawer-stacked/);
 });
+
+test("nested: the parent drawer comes back when the open child is removed", async ({ page }) => {
+  await mount(page, NESTED);
+  await page.click("#trigger");
+  await expect(page.locator("#parent")).toHaveClass(/shown/);
+  await page.click("#nested-trigger");
+  await expect(page.locator("#child")).toHaveClass(/shown/);
+  await page.evaluate(() => document.querySelector("#child")!.remove());
+  await expect(page.locator("#parent")).not.toHaveClass(/drawer-stacked/);
+  expect(await page.locator("#parent .drawer-panel").evaluate((el) => el.style.transform)).toBe("");
+});
