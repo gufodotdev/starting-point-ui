@@ -149,6 +149,8 @@ export const Anchorable: Mixin = {
       // (stale after a scroll) before the fresh computePosition lands.
       this.el.style.left = "";
       this.el.style.top = "";
+      // The side to open on next time is chosen by the full height.
+      this.el.style.removeProperty("--sp-available-height");
     },
   },
 };

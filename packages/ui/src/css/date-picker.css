@@ -44,6 +44,6 @@
 
 @utility date-picker-popover {
   @layer l1 {
-    @apply w-auto p-0;
+    @apply max-h-(--sp-available-height) w-auto scroll-py-3 overflow-y-auto p-0;
   }
 }

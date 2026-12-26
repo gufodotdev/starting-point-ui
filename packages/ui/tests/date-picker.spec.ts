@@ -850,3 +850,37 @@ test.describe("framework rendering", () => {
     expect(error).toBe(null);
   });
 });
+
+test("two months stay within a phone screen and scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 540 });
+  await page.goto("/styled.html");
+  for (const top of ["20px", "250px", "480px"]) {
+    await mount(page, `<div style="padding-top: ${top}">${RANGE}</div>`);
+    await page.click("#trigger");
+    const popover = page.locator(".date-picker-popover");
+    await expect(popover).toHaveClass(/shown/);
+    const box = (await popover.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(540);
+    await page.locator(".calendar-day").last().click();
+    await page.locator(".calendar-next").click();
+    await expect(page.locator(".calendar-caption-label").first()).toHaveText("October 2026");
+  }
+});
+
+test("a picker opened on a turned phone uses the room it has now", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/styled.html");
+  await mount(page, `<div id="space"></div>${SINGLE.replace('id="trigger"', 'id="trigger" class="date-picker-trigger"')}`);
+  const popover = page.locator(".date-picker-popover");
+  await page.click("#trigger");
+  await expect(popover).toHaveClass(/shown/);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(":popover-open")).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => (document.querySelector<HTMLElement>("#space")!.style.height = "600px"));
+  await page.click("#trigger");
+  await expect(popover).toHaveClass(/shown/);
+  expect(await popover.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+  expect((await popover.boundingBox())!.y).toBeLessThan(600);
+});
