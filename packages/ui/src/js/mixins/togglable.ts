@@ -146,14 +146,15 @@ export const Togglable: Mixin = {
     },
 
     // getAnimations covers transitions + keyframes and resolves immediately when
-    // there's none. The token cancels the callback if an interrupting toggle wins.
-    _afterTransition(this: SpInstance, fn: () => void): void {
+    // there's none. The token cancels the callback if an interrupting toggle wins,
+    // so states that change independently each need a key of their own.
+    _afterTransition(this: SpInstance, fn: () => void, key = "_token"): void {
       const token = {};
-      this._token = token;
+      this[key] = token;
       requestAnimationFrame(() => {
-        if (this._token !== token) return;
+        if (this[key] !== token) return;
         waitForAnimations(this._panel ? [this.el, this._panel] : [this.el]).then(() => {
-          if (this._token === token) fn();
+          if (this[key] === token) fn();
         });
       });
     },

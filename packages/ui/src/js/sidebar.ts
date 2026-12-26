@@ -137,7 +137,7 @@ export const Sidebar = define({
       this._afterTransition(() => {
         setClasses(this.el, { [transient]: false });
         if (!byApp) this.emit(collapsed ? "collapsed" : "expanded");
-      });
+      }, "_collapseToken");
     },
 
     // A tooltip per nav button (header/footer brand rows excluded), also for

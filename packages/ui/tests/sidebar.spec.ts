@@ -80,6 +80,26 @@ test.describe("mobile drawer", () => {
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(2000);
   });
 
+  for (const how of ["method", "class", "rewritten class attribute"]) {
+    test(`an app that collapses the column by ${how} as a link is followed gets its page back`, async ({ page }) => {
+      await mount(page, BASIC.replace('href="#"', 'href="#far"'));
+      await panel(page).evaluate((el, how) => {
+        document.addEventListener("click", (e) => {
+          if (!(e.target as Element).closest("#first-item")) return;
+          if (how === "method") window.sp.sidebar(el)!.collapse();
+          else if (how === "class") el.classList.add("collapsed");
+          else el.className = "sidebar collapsed";
+        });
+      }, how);
+      await trigger(page).click();
+      await expect(panel(page)).toHaveClass(/shown/);
+      await page.click("#first-item span");
+      await expect(panel(page)).toHaveClass("sidebar collapsed");
+      await expect(panel(page)).not.toHaveAttribute("popover");
+      await expect(page.locator("[inert]")).toHaveCount(0);
+    });
+  }
+
   test("a link that goes nowhere keeps the drawer open", async ({ page }) => {
     const links = ['href="#"', 'href="#x" role="button"', 'href="#x" role="tab"', 'href="#x" target="_blank"', 'href="data:,x" download', 'href="javascript:void 0"'];
     await mount(page, BASIC.replace('<div class="sidebar-menu">', `<div id="links">${links.map((attrs) => `<a ${attrs}>Link</a>`).join("")}</div>$&`));
@@ -311,6 +331,17 @@ test.describe("mobile drawer", () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await expect(panel(page)).not.toHaveClass(/shown/);
     await expect(panel(page)).not.toHaveClass(/collapsed/);
+  });
+
+  test("an app that collapses the column as the page grows gets its page back", async ({ page }) => {
+    await mount(page, BASIC);
+    await trigger(page).click();
+    await expect(panel(page)).toHaveClass(/shown/);
+    await panel(page).evaluate((el) => window.addEventListener("resize", () => el.classList.add("collapsed")));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(panel(page)).not.toHaveAttribute("popover");
+    await expect(page.locator("[inert]")).toHaveCount(0);
+    await expect(panel(page)).toHaveClass("sidebar collapsed");
   });
 
   // WAI-ARIA: the open drawer is a modal dialog.
