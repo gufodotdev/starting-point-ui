@@ -27,7 +27,8 @@ export function linearTicks(min: number, max: number, o: LinearOptions): { domai
   const end = o.end === "max" ? max : fixed(o.end);
   let lo = start ?? Math.min(0, min);
   let hi = end ?? Math.max(0, max);
-  if (hi <= lo) hi = lo + 1;
+  // Rounding noise between equal values leaves steps too small to count up in.
+  if (hi - lo <= Math.abs(hi) * 1e-12) hi = lo + 1;
   let step = NaN;
   for (let i = 0; i < 10; i++) {
     const next = niceStep(hi - lo, o.count);

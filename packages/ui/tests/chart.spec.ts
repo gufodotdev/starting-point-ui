@@ -969,3 +969,15 @@ test.describe("framework rendering", () => {
     expect(await drawn(page, "a")).toBe(1);
   });
 });
+
+test("rounding noise between equal values draws like equal values", async ({ page }) => {
+  const path = async (last: number) => {
+    const rows = [0.3, last, 0.3].map((visitors, i) => ({ date: `2026-01-0${i + 1}`, visitors }));
+    await mount(page, LINE.replace(data(VISITORS), data(rows)).replace(AXES, ""));
+    await settle(page);
+    return page.locator(".chart-line:not([data-sp-template])").getAttribute("d");
+  };
+  const flat = await path(0.3);
+  expect(flat).toBeTruthy();
+  expect(await path(0.30000000000000004)).toBe(flat);
+});
