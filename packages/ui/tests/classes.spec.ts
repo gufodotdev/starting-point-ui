@@ -591,3 +591,104 @@ test("command follows an app that moves the highlight", async ({ page }) => {
   await page.keyboard.press("Enter");
   expect(await page.evaluate(() => (window as any).picked)).toBe("B");
 });
+
+test.describe("carousel", () => {
+  const CAROUSEL = `
+    <div id="carousel" class="carousel carousel-fade">
+      <div class="carousel-content">
+        <div id="one" class="carousel-item active">1</div>
+        <div id="two" class="carousel-item">2</div>
+        <div id="three" class="carousel-item">3</div>
+      </div>
+      <button id="next" class="carousel-next">Next</button>
+      <div class="carousel-pagination"><button id="dot-one" class="dot active"></button><button id="dot-two" class="dot"></button><button class="dot"></button></div>
+    </div>`;
+  const expectSlide = async (page: Page, index: number) => {
+    await expect(page.locator(".carousel-item.active")).toHaveText(String(index + 1));
+    await expect(page.locator(".carousel-item:not([inert])")).toHaveText(String(index + 1));
+    await expect(page.locator(".dot.active")).toHaveCount(1);
+    await expect(page.locator(".dot").nth(index)).toHaveClass(/active/);
+    expect(await page.locator("#carousel").evaluate((el) => (window as any).sp.carousel(el).index())).toBe(index);
+  };
+  const countChanges = (page: Page) =>
+    page.evaluate(() => {
+      Object.assign(window, { changes: 0 });
+      document.addEventListener("sp-change", () => (window as any).changes++);
+    });
+
+  test("keeps the slide in view when the classes are written", async ({ page }) => {
+    await mount(page, CAROUSEL);
+    await page.click("#next");
+    await countChanges(page);
+    await write(page, { "#two": "carousel-item marked" });
+    await expectSlide(page, 1);
+    await write(page, { "#one": "carousel-item active marked", "#two": "carousel-item", "#three": "carousel-item marked" });
+    await expectSlide(page, 1);
+    await write(page, { "#one": "carousel-item active changed", "#two": "carousel-item" });
+    await expectSlide(page, 1);
+    await write(page, { "#dot-one": "dot active marked", "#dot-two": "dot marked" });
+    await expectSlide(page, 1);
+    expect(await page.evaluate(() => (window as any).changes)).toBe(0);
+  });
+
+  test("follows an app that moves the class, without telling it", async ({ page }) => {
+    await mount(page, CAROUSEL);
+    await countChanges(page);
+    await write(page, { "#one": "carousel-item", "#three": "carousel-item active" });
+    await expectSlide(page, 2);
+    await write(page, { "#one": "carousel-item active", "#three": "carousel-item" });
+    await expectSlide(page, 0);
+    expect(await page.evaluate(() => (window as any).changes)).toBe(0);
+    await page.click("#next");
+    await expectSlide(page, 1);
+  });
+
+  test("shows a new slide that the app marked", async ({ page }) => {
+    await mount(page, CAROUSEL);
+    await page.evaluate(() => {
+      document.querySelector("#one")!.className = "carousel-item";
+      document.querySelector(".carousel-content")!.insertAdjacentHTML("beforeend", '<div class="carousel-item active">4</div>');
+      document.querySelector(".carousel-pagination")!.insertAdjacentHTML("beforeend", '<button class="dot"></button>');
+    });
+    await expectSlide(page, 3);
+  });
+
+  test("shows a new slide that is marked after it was added", async ({ page }) => {
+    await mount(page, CAROUSEL);
+    await countChanges(page);
+    await page.evaluate(() => {
+      document.querySelector("#one")!.className = "carousel-item";
+      const slide = Object.assign(document.createElement("div"), { textContent: "4" });
+      document.querySelector(".carousel-content")!.append(slide);
+      slide.className = "carousel-item active";
+      document.querySelector(".carousel-pagination")!.insertAdjacentHTML("beforeend", '<button class="dot"></button>');
+    });
+    await expectSlide(page, 3);
+    expect(await page.evaluate(() => (window as any).changes)).toBe(1);
+  });
+
+  test("stays on its slide when a marked one is added to the marked one it has", async ({ page }) => {
+    await mount(page, CAROUSEL);
+    await page.click("#next");
+    await page.evaluate(() => document.querySelector(".carousel-content")!.insertAdjacentHTML("beforeend", '<div id="four" class="carousel-item active">4</div>'));
+    await expect(page.locator("#four")).toHaveAttribute("inert");
+    await expectSlide(page, 1);
+  });
+
+  test("leaves the slides of a carousel inside it alone", async ({ page }) => {
+    const inner = '<div id="inner" class="carousel carousel-fade"><div class="carousel-content"><div class="carousel-item active">A</div><div class="carousel-item">B</div></div></div>';
+    await mount(page, `<div id="outer" class="carousel carousel-fade"><div class="carousel-content"><div class="carousel-item active">1</div><div class="carousel-item">${inner}</div></div><button id="next" class="carousel-next">Next</button></div>`);
+    await page.click("#next");
+    await expect(page.locator("#inner .carousel-item.active")).toHaveText("A");
+    expect(await page.locator("#outer").evaluate((el) => (window as any).sp.carousel(el).count())).toBe(2);
+  });
+
+  test("keeps the current dot of a scrolling carousel", async ({ page }) => {
+    await mount(page, CAROUSEL.replace(" carousel-fade", "").replace('class="carousel-content"', 'class="carousel-content" style="display: flex; width: 100px; overflow-x: auto"').replaceAll('class="carousel-item', 'style="flex: 0 0 100%" class="carousel-item'));
+    await page.click("#next");
+    await expect(page.locator("#dot-two")).toHaveClass("dot active");
+    await write(page, { "#dot-one": "dot active marked", "#dot-two": "dot marked" });
+    await expect(page.locator("#dot-one")).toHaveClass("dot marked");
+    await expect(page.locator("#dot-two")).toHaveClass("dot marked active");
+  });
+});

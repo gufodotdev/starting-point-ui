@@ -3,6 +3,7 @@
 
 import { define } from "./define";
 import type { SpInstance } from "./define";
+import { classWrites, oldClasses, rememberState, setClasses, wantedState } from "./utils";
 
 const ITEM = ".carousel-item:not([data-sp-clone])";
 
@@ -54,17 +55,19 @@ export const Carousel = define({
           (node) => node instanceof Element && node.matches(ITEM),
         ),
       );
-      if (!slides && records.every((record) => content.contains(record.target))) return;
+      const classes = oldClasses(records);
+      const rewritten = [...classes.keys()].some((el) => (this._fade && el.matches(ITEM)) || el.parentElement?.matches(".carousel-pagination"));
+      if (!slides && !rewritten && records.every((record) => record.type === "attributes" || content.contains(record.target))) return;
       if (slides) {
         this._labelSlides();
         this._staleClones = this.config.loop;
         if (!this.count()) this._removeClones();
       }
       this._wireControls();
-      if (this._fade) this._show(this._activeIndex());
+      if (this._fade) this._follow(classes, slides);
       else this._sync();
     });
-    this._observer.observe(this.el, { childList: true, subtree: true });
+    this._observer.observe(this.el, { childList: true, subtree: true, attributeFilter: ["class"], attributeOldValue: true });
 
     this.on(this.el, "keydown", (e) => {
       // A field or a component inside a slide keeps its own arrow keys.
@@ -80,6 +83,7 @@ export const Carousel = define({
     });
 
     if (this._fade) {
+      this._items().forEach((item: HTMLElement) => rememberState(item, "active"));
       this._index = this._activeIndex();
       this._show(this._index as number);
       this._autoplaySetup();
@@ -127,9 +131,15 @@ export const Carousel = define({
       return [this.el.querySelector<HTMLElement>(".carousel-content")];
     },
 
-    _items(this: SpInstance): HTMLElement[] {
+    // Slides and copies, except those of a carousel nested inside one.
+    _slides(this: SpInstance): HTMLElement[] {
       const content = this._content as HTMLElement | undefined;
-      return content ? [...content.querySelectorAll<HTMLElement>(ITEM)] : [];
+      const slides = [...(content?.querySelectorAll<HTMLElement>(".carousel-item") ?? [])];
+      return slides.filter((slide) => slide.closest(".carousel-content") === content);
+    },
+
+    _items(this: SpInstance): HTMLElement[] {
+      return this._slides().filter((slide: HTMLElement) => slide.matches(ITEM));
     },
 
     _labelSlides(this: SpInstance): void {
@@ -407,9 +417,7 @@ export const Carousel = define({
             : 0;
         // The release settles on the nearest slide including edge clones, so
         // a drag past the ends rests on the copy and swaps after settling.
-        const all = [
-          ...content.querySelectorAll<HTMLElement>(".carousel-item"),
-        ];
+        const all: HTMLElement[] = this._slides();
         const box = content.getBoundingClientRect();
         let best = 0;
         let bestDistance = Infinity;
@@ -491,10 +499,31 @@ export const Carousel = define({
       this._glideFrame = requestAnimationFrame(step);
     },
 
+    // Shows the slide that the app marked in this render, or else the same one.
+    _follow(this: SpInstance, classes: Map<HTMLElement, string[]>, slides: boolean): void {
+      const items: HTMLElement[] = this._items();
+      const wanted = items.map((item) => {
+        const state = wantedState(item, classWrites(item, classes.get(item) ?? []), "active");
+        rememberState(item, "active");
+        return state;
+      });
+      const picked = items.findIndex((item, i) => wanted[i] && item !== this._slide);
+      const current = items.indexOf(this._slide);
+      if (picked >= 0) {
+        // The app knows which slide it marked, but not where one has moved to.
+        if (!slides) this._index = picked;
+        this._show(picked);
+      } else {
+        const replaced = slides && wanted[current] === false;
+        this._show(current >= 0 && !replaced ? current : this._activeIndex());
+      }
+    },
+
     _show(this: SpInstance, index: number): void {
       const items: HTMLElement[] = this._items();
+      this._slide = items[index];
       items.forEach((item, i) => {
-        item.classList.toggle("active", i === index);
+        setClasses(item, { active: i === index });
         if (i === index) item.removeAttribute("inert");
         else item.setAttribute("inert", "");
       });
@@ -592,7 +621,7 @@ export const Carousel = define({
       // mid-glide just like any other step.
       let index = 0;
       let nearest = Infinity;
-      content.querySelectorAll<HTMLElement>(".carousel-item").forEach((slide) => {
+      this._slides().forEach((slide: HTMLElement) => {
         const distance = Math.abs(
           this._rectStart(slide.getBoundingClientRect()) - contentStart,
         );
