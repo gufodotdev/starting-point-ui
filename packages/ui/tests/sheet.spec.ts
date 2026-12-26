@@ -111,3 +111,28 @@ test.describe("static", () => {
     await expect(sheet(page)).not.toHaveClass(/shown/);
   });
 });
+
+for (const side of ["sheet-top", "sheet-bottom"]) {
+  for (const body of ["sheet-content", "p-4"]) {
+    test(`a ${side} taller than the screen scrolls, with its body in ${body}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 600 });
+      await page.goto("/styled.html");
+      await mount(page, `
+        <button id="trigger" class="btn">Open</button>
+        <dialog class="sheet ${side}" data-sp-toggle="#trigger">
+          <div class="sheet-panel">
+            <div class="sheet-header"><h2 class="sheet-title" tabindex="-1" autofocus>Title</h2></div>
+            <div id="body" class="${body}"><p style="flex: none; height: 900px">Tall</p><p id="end">End</p></div>
+            <div class="sheet-footer"><button id="dismiss" class="btn" data-sp-dismiss>Close</button></div>
+          </div>
+        </dialog>`);
+      await page.click("#trigger");
+      await expect(page.locator("dialog")).toHaveClass(/shown/);
+      await expect(page.locator(".sheet-title")).toBeInViewport({ ratio: 0.9 });
+      await page.locator("#body").hover();
+      await page.mouse.wheel(0, 2000);
+      await expect(page.locator("#end")).toBeInViewport({ ratio: 0.9 });
+      await expect(page.locator("#dismiss")).toBeInViewport({ ratio: 0.9 });
+    });
+  }
+}

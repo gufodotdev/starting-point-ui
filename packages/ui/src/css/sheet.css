@@ -84,7 +84,7 @@
 @utility sheet-top {
   @layer l1 {
     & > .sheet-panel {
-      @apply inset-x-0 top-0 h-auto w-full border-b;
+      @apply inset-x-0 top-0 h-auto max-h-full w-full overflow-y-auto border-b;
     }
     &.show > .sheet-panel {
       @apply slide-in-from-top-10;
@@ -98,7 +98,7 @@
 @utility sheet-bottom {
   @layer l1 {
     & > .sheet-panel {
-      @apply inset-x-0 bottom-0 h-auto w-full border-t;
+      @apply inset-x-0 bottom-0 h-auto max-h-full w-full overflow-y-auto border-t;
     }
     &.show > .sheet-panel {
       @apply slide-in-from-bottom-10;
