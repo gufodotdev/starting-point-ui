@@ -904,3 +904,19 @@ test.describe("server search", () => {
     expect(await valid()).toBe(false);
   });
 });
+
+test("the last option can be scrolled to when there is little room", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 400 });
+  await page.goto("/styled.html");
+  const items = Array.from({ length: 20 }, (_, i) => `<div class="combobox-item"><input type="radio" name="n" value="${i}" /> Option ${i}</div>`);
+  await mount(page, `
+    <div id="field" class="input-group" style="margin-top: 120px"><input class="input" /></div>
+    <div id="cb" class="combobox" data-sp-toggle="#field"><div class="combobox-list">${items.join("")}</div></div>`);
+  await page.click("#field input");
+  await expect(page.locator("#cb")).toHaveClass(/shown/);
+  await page.locator(".combobox-item").first().hover();
+  await page.mouse.wheel(0, 2000);
+  await expect(page.locator(".combobox-item").last()).toBeInViewport({ ratio: 0.9 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#cb")).toBeHidden();
+});

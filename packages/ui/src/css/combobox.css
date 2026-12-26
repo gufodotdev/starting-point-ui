@@ -6,7 +6,7 @@
     }
 
     /* JS sets inline left/top; reset the native [popover] centering. */
-    @apply fixed inset-auto m-0 z-998 overflow-hidden;
+    @apply fixed inset-auto m-0 z-998 flex-col overflow-hidden [&:popover-open]:flex;
     @apply max-h-(--sp-available-height) rounded-md bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 border-none;
 
     @apply [&.show]:animate-in [&.show]:fade-in-0 [&.show]:zoom-in-95 [&.show]:duration-100 [&.show]:[animation-fill-mode:forwards];
