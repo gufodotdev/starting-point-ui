@@ -364,7 +364,7 @@ export async function dismiss(id?: string) {
       container.element.hidePopover();
     }
     container.element.remove();
-    containers.delete(entry.position);
+    if (containers.get(entry.position) === container) containers.delete(entry.position);
   }
 }
 

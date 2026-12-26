@@ -378,6 +378,23 @@ test.describe("framework rendering", () => {
     await expect(page.locator(".toast-title")).toHaveCount(1);
   });
 
+  test("a toast that comes with a new page can be dismissed when the last one was still leaving", async ({ page }) => {
+    await page.evaluate(() => {
+      const { toast } = (window as any).sp;
+      const { id } = toast("Deleted", { duration: 0 });
+      const animation = document.querySelector(".toast")!.animate([], 60000);
+      const left = toast.dismiss(id);
+      (window as any).leave = () => (animation.finish(), left);
+      const next = document.createElement("body");
+      next.innerHTML = `<div data-sp-toast='{"title":"Restored","duration":0}'></div>`;
+      document.body.replaceWith(next);
+    });
+    await expect(page.locator(".toast-title")).toHaveText("Restored");
+    await page.evaluate(() => (window as any).leave());
+    await page.click(".toast-close");
+    await expect(page.locator(".toast")).toHaveCount(0);
+  });
+
   test("a new value on the same element fires again", async ({ page }) => {
     await page.evaluate(async () => {
       const el = document.createElement("div");
