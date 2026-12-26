@@ -34,6 +34,8 @@ const frames = (page: Page) =>
 const is = (page: Page, id: string, selector: string) =>
   page.locator(id).evaluate((el, s) => el.matches(s), selector);
 const active = (page: Page) => page.evaluate(() => document.activeElement?.id);
+const display = (page: Page, value: string) =>
+  page.evaluate((v) => (document.querySelector<HTMLElement>("#first")!.style.display = v), value);
 const logEvents = (page: Page, id: string) =>
   page.locator(id).evaluate((el) => {
     const log: string[] = [];
@@ -155,6 +157,78 @@ test("a dialog opened from one that moves stays on top of it", async ({ page }) 
   await expect(page.locator("#confirm")).toHaveJSProperty("open", false);
   await page.click("#close");
   await expect(page.locator("#dialog")).toHaveJSProperty("open", false);
+});
+
+// React's Activity hides the page that was left, and may move it as well.
+for (const name of ["dialog", "sheet", "drawer"]) {
+  test(`a ${name} that is hidden as it moves leaves the page usable`, async ({ page }) => {
+    await page.goto("/styled.html");
+    const panel = `<dialog id="dialog" class="${name}" data-sp-toggle="#trigger"><div class="${name}-panel"><input id="field"></div></dialog>`;
+    await mount(page, `${rows(panel)}<button id="page">Page</button>`);
+    await page.click("#trigger");
+    await expect(page.locator("#dialog")).toHaveClass(/shown/);
+    await page.evaluate(() => (window as any).sp.toast("Before", { duration: 0 }));
+    await logEvents(page, "#dialog");
+    await display(page, "none");
+    await move(page);
+    await frames(page);
+    await page.click("#page");
+    await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
+    await page.evaluate(() => (window as any).sp.toast("After", { duration: 0 }));
+    await expect(page.getByText("Before")).toBeVisible();
+    await expect(page.getByText("After")).toBeVisible();
+    expect(await events(page)).toEqual([]);
+
+    await display(page, "");
+    await expect.poll(() => is(page, "#dialog", ":modal")).toBe(true);
+    await expect(page.locator("html")).toHaveCSS("overflow-y", "hidden");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#dialog")).toHaveJSProperty("open", false);
+    await expect(page.locator("html")).not.toHaveCSS("overflow-y", "hidden");
+  });
+}
+
+test("a dialog that was hidden as it moved is modal again once it is seen", async ({ page }) => {
+  await mount(page, rows(DIALOG));
+  await page.click("#trigger");
+  await expect(page.locator("#dialog")).toHaveClass(/shown/);
+  await logEvents(page, "#dialog");
+  await display(page, "none");
+  await move(page);
+  await frames(page);
+  expect(await is(page, "#dialog", ":modal")).toBe(false);
+  await display(page, "");
+  await expect.poll(() => is(page, "#dialog", ":modal")).toBe(true);
+  expect(await events(page)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#dialog")).toHaveJSProperty("open", false);
+});
+
+test("a hidden dialog leaves the page usable when its trigger is replaced", async ({ page }) => {
+  await mount(page, `${rows(DIALOG)}<button id="page">Page</button>`);
+  await page.click("#trigger");
+  await expect(page.locator("#dialog")).toHaveClass(/shown/);
+  await display(page, "none");
+  await move(page);
+  await page.evaluate(() => document.querySelector("#trigger")!.replaceWith(Object.assign(document.createElement("button"), { id: "trigger" })));
+  await frames(page);
+  await page.click("#page");
+  await display(page, "");
+  await expect.poll(() => is(page, "#dialog", ":modal")).toBe(true);
+});
+
+test("Escape closes a dialog whose outer dialog is hidden as it moves", async ({ page }) => {
+  await mount(page, `
+    ${rows(DIALOG.replace("<input", '<button id="ask">Ask</button><input'))}
+    <dialog id="confirm" class="dialog" data-sp-toggle="#ask"><button id="yes">Yes</button></dialog>`);
+  await page.click("#trigger");
+  await page.click("#ask");
+  await expect(page.locator("#confirm")).toHaveClass(/shown/);
+  await display(page, "none");
+  await move(page);
+  await frames(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#confirm")).toHaveJSProperty("open", false);
 });
 
 const POPOVER = `<div id="popover" class="popover" data-sp-toggle="#trigger"><input id="field"></div>`;

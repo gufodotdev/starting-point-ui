@@ -208,12 +208,12 @@
 
   /* showModal() doesn't lock body scroll; do it ourselves. .shown covers
      authored-open dialogs before the runtime promotes them with showModal(). */
-  html:has(dialog.dialog[open]),
-  html:has(dialog.dialog.shown),
-  html:has(dialog.sheet[open]),
-  html:has(dialog.sheet.shown),
-  html:has(dialog.drawer[open]),
-  html:has(dialog.drawer.shown) {
+  html:has(dialog.dialog:modal),
+  html:has(dialog.dialog.shown:not([open])),
+  html:has(dialog.sheet:modal),
+  html:has(dialog.sheet.shown:not([open])),
+  html:has(dialog.drawer:modal),
+  html:has(dialog.drawer.shown:not([open])) {
     @apply overflow-hidden;
   }
 

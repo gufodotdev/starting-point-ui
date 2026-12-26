@@ -80,6 +80,10 @@ export const Modalable: Mixin = {
       dialog.showModal();
       track(dialog, true);
     },
+    // Still open, but the browser took it off the top layer.
+    _leaveTop(this: SpInstance): void {
+      track(this.el, false);
+    },
     _unmount(this: SpInstance): void {
       const dialog = this.el as HTMLDialogElement;
       if (dialog.open) dialog.close();

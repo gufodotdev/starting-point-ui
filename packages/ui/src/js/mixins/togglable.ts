@@ -28,6 +28,14 @@ export function remount(moved: Set<HTMLElement>, focused: HTMLElement | null): v
     const { el } = layer;
     if (!layer._isMounted()) {
       if (!moved.has(el) || !el.matches("[open], [popover]")) continue;
+      // A modal that nobody can see would block the page. What is above it is
+      // opened again all the same, as Chrome ignores Escape there otherwise.
+      if (el.matches("[open]") && el.checkVisibility?.() === false) {
+        reopened = true;
+        layer._leaveTop?.();
+        remountOnceSeen(el);
+        continue;
+      }
     } else if (!reopened) continue;
     else if (el.matches(":popover-open")) el.hidePopover();
     else if (el.matches(":modal")) (el as HTMLDialogElement).close();
@@ -40,6 +48,15 @@ export function remount(moved: Set<HTMLElement>, focused: HTMLElement | null): v
   if (refocus) returnFocus(focused!, { preventScroll: true });
 }
 
+function remountOnceSeen(el: HTMLElement): void {
+  const observer = new ResizeObserver(() => {
+    if (!el.checkVisibility()) return;
+    observer.disconnect();
+    remount(new Set([el]), null);
+  });
+  observer.observe(el);
+}
+
 export const Togglable: Mixin = {
   // Markup shipped with .shown: settle the lifecycle without the enter animation.
   // A page restored from its HTML can also have been saved while a panel closed.
@@ -47,7 +64,7 @@ export const Togglable: Mixin = {
     const { classList } = this.el;
     if (classList.contains("shown")) {
       if (this._isMounted()) layers.add(this);
-      else this.show({ animate: false });
+      else if (!layers.has(this)) this.show({ animate: false });
     } else if (!classList.contains("hide")) return;
     if (layers.has(this) || !this.el.isConnected) return;
     setClasses(this.el, { shown: false, hide: false });
