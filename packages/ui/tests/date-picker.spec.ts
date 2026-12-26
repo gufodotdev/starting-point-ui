@@ -884,3 +884,65 @@ test("a picker opened on a turned phone uses the room it has now", async ({ page
   expect(await popover.evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
   expect((await popover.boundingBox())!.y).toBeLessThan(600);
 });
+
+test.describe("calendars that follow each other", () => {
+  const calendars = (inputs: string) => ["a", "b"].map((id) => `<div id="${id}" class="calendar" data-sp-month="2026-09">${inputs}</div>`).join("");
+  const follow = (page: Page) =>
+    page.evaluate(() => {
+      const count = { changes: 0, native: 0 };
+      Object.assign(window, { count });
+      for (const [from, to] of [["a", "b"], ["b", "a"]]) {
+        const other = (window as any).sp.calendar(document.getElementById(to));
+        const el = document.getElementById(from)!;
+        el.addEventListener("change", () => count.native++);
+        el.addEventListener("sp-change", (e) => {
+          count.changes++;
+          const { value, values, ...range } = (e as CustomEvent).detail;
+          other.select(value ?? values ?? range);
+        });
+      }
+    });
+  const pick = (page: Page, date: string) => page.click(`#a [data-date="${date}"]`);
+  const picked = (page: Page) => page.evaluate(() => ["a", "b"].map((id) => (window as any).sp.calendar(document.getElementById(id)).value()));
+  const count = (page: Page) => page.evaluate(() => (window as any).count);
+
+  test("stop once they show the same date", async ({ page }) => {
+    await mount(page, calendars('<input type="date">'));
+    await follow(page);
+    await pick(page, "2026-09-10");
+    expect(await picked(page)).toEqual(["2026-09-10", "2026-09-10"]);
+    expect(await count(page)).toEqual({ changes: 2, native: 2 });
+    await page.evaluate(() => (window as any).sp.calendar(document.querySelector("#b")).clear());
+    expect(await picked(page)).toEqual(["", ""]);
+    expect(await count(page)).toEqual({ changes: 4, native: 4 });
+  });
+
+  test("stop once they show the same range", async ({ page }) => {
+    await mount(page, calendars('<input type="date"><input type="date">'));
+    await follow(page);
+    await pick(page, "2026-09-10");
+    await pick(page, "2026-09-12");
+    const range = { from: "2026-09-10", to: "2026-09-12" };
+    expect(await picked(page)).toEqual([range, range]);
+    expect((await count(page)).changes).toBe(4);
+  });
+
+  test("stop once they show the same dates", async ({ page }) => {
+    await mount(page, calendars('<input type="date" name="dates" multiple>'));
+    await follow(page);
+    await pick(page, "2026-09-12");
+    await pick(page, "2026-09-10");
+    const dates = ["2026-09-10", "2026-09-12"];
+    expect(await picked(page)).toEqual([dates, dates]);
+    expect(await count(page)).toEqual({ changes: 4, native: 4 });
+  });
+});
+
+test("picking the date of a required field again closes the picker", async ({ page }) => {
+  await mount(page, PRESET.replace('type="date"', 'type="date" required'));
+  await page.click("#trigger");
+  await expect(page.locator(".date-picker-popover")).toHaveClass(/shown/);
+  await page.click('[data-date="2026-09-12"]');
+  await expect(page.locator(".date-picker-popover")).not.toHaveClass(/shown/);
+  await expect(page.locator("#date")).toHaveValue("2026-09-12");
+});

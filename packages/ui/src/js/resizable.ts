@@ -505,6 +505,14 @@ export const Resizable = define({
       this.emit("resized", { layout: this.layout() });
     },
 
+    // Silent when nothing moved, or two groups that follow each other never stop.
+    _apply(this: SpInstance, sizes: number[]): void {
+      const before = String(this.layout());
+      this._layout(sizes);
+      this._store();
+      if (String(this.layout()) !== before) this.emit("resized", { layout: this.layout() });
+    },
+
     _panel(this: SpInstance, panel: number | HTMLElement): Panel | undefined {
       const panels = this._panels as Panel[];
       return typeof panel === "number"
@@ -518,8 +526,7 @@ export const Resizable = define({
 
     setLayout(this: SpInstance, sizes: number[]): void {
       const total = sizes.reduce((a, b) => a + b, 0) || 1;
-      this._layout(sizes.map((s) => (s / total) * 100));
-      this._settled();
+      this._apply(sizes.map((s) => (s / total) * 100));
     },
 
     // Give one panel a size in any unit; its next sibling takes the
@@ -542,8 +549,7 @@ export const Resizable = define({
       const total = from[i] + from[j];
       sizes[i] = Math.min(total, Math.max(0, size));
       sizes[j] = total - sizes[i];
-      this._layout(sizes);
-      this._settled();
+      this._apply(sizes);
     },
 
     // Both start from the wanted sizes, so that expanding undoes the collapse

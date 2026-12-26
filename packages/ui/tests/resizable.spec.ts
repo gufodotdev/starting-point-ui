@@ -610,3 +610,34 @@ test("the handle doesn't show through an overlay on the group", async ({ page })
   await page.evaluate(() => document.querySelector(".resizable")!.remove());
   expect(covered.equals(await page.locator("#box").screenshot())).toBe(true);
 });
+
+test("a layout that a limit already shows is stored as well", async ({ page }) => {
+  await mount(page, group(`${panel("a", 'data-sp-size="40" data-sp-min="200px"')}${handle()}${panel("b")}`, { attrs: 'data-sp-persist="limited"' }));
+  const [a, b] = await layout(page);
+  expect(a).toBeGreaterThan(45);
+  await page.evaluate((sizes) => window.sp.resizable(document.querySelector<HTMLElement>("#group")!)!.setLayout(sizes), [a, b]);
+  expect(await page.evaluate(() => Object.values(localStorage))).toEqual([JSON.stringify([a, b])]);
+});
+
+test("groups that follow each other stop once they are alike", async ({ page }) => {
+  await mount(page, `${TWO}${TWO.replace(STYLE, "").replace('id="group"', 'id="other"')}`);
+  await page.evaluate(() => {
+    const [group, other] = ["group", "other"].map((id) => document.getElementById(id)!);
+    Object.assign(window, { resized: [] });
+    for (const [from, to] of [[group, other], [other, group]]) {
+      from.addEventListener("sp-resized", (e) => {
+        const { layout } = (e as CustomEvent).detail;
+        (window as any).resized.push(from.id);
+        window.sp.resizable(to)!.setLayout(layout);
+      });
+    }
+  });
+  await page.locator("#group .resizable-handle").press("ArrowRight");
+  const layouts = () => page.evaluate(() => ["group", "other"].map((id) => window.sp.resizable(document.getElementById(id)!)!.layout()));
+  const [group, other] = await layouts();
+  expect(group[0]).toBeGreaterThan(25);
+  expect(other).toEqual(group);
+  await page.evaluate(() => window.sp.resizable(document.querySelector<HTMLElement>("#other")!)!.resize(0, 50));
+  expect(await layouts()).toEqual([[50, 50], [50, 50]]);
+  expect(await page.evaluate(() => (window as any).resized)).toEqual(["group", "other", "other", "group"]);
+});

@@ -250,11 +250,13 @@ export const Calendar = define({
       return inputs[0]?.value ?? "";
     },
 
-    _write(this: SpInstance, next: Record<number, string> | string[]): void {
+    _write(this: SpInstance, next: Record<number, string> | string[], picked = false): void {
       const inputs = this._inputs as HTMLInputElement[];
+      const before = JSON.stringify(this.value());
       this._writing = true;
       try {
         if (Array.isArray(next)) {
+          if (JSON.stringify(next) === before) return;
           const template = inputs[0];
           this._setClones(next);
           template.dispatchEvent(new Event("input", { bubbles: true }));
@@ -272,7 +274,8 @@ export const Calendar = define({
         this._writing = false;
       }
       this._render();
-      this.emit("change", this._detail());
+      // Two calendars that follow each other would never stop otherwise.
+      if (picked || JSON.stringify(this.value()) !== before) this.emit("change", this._detail());
     },
 
     _detail(this: SpInstance): unknown {
@@ -329,8 +332,9 @@ export const Calendar = define({
         else this._write(iso < from ? { 0: iso, 1: from } : { 0: from, 1: iso });
         return;
       }
-      // A second click on the picked day clears an optional field.
-      this._write({ 0: inputs[0].value === iso && !inputs[0].required ? "" : iso });
+      // A second click on the picked day clears an optional field, and a required
+      // one reports it again, which closes a date picker.
+      this._write({ 0: inputs[0].value === iso && !inputs[0].required ? "" : iso }, true);
     },
 
     _dayDisabled(this: SpInstance, d: Date): boolean {
