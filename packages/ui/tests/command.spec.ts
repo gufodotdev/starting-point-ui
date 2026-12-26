@@ -412,6 +412,17 @@ test("items added above keep an authored highlight", async ({ page }) => {
   await expect(page.locator("#settings")).toHaveClass(/\bactive\b/);
 });
 
+test("items with a class of their own don't hang the page", async ({ page }) => {
+  await mount(page, `
+    <div class="command" data-sp-item=".option:not([hidden])">
+      <input>
+      <div class="command-list"><button class="option">One</button><button class="option">Two</button></div>
+    </div>`);
+  await expect(page.locator(".option").first()).toHaveClass("option active");
+  await page.locator(".option").first().evaluate((el) => (el.className = "option marked"));
+  await expect(page.locator(".option").first()).toHaveClass("option marked active");
+});
+
 test("clicking an item keeps focus in the input", async ({ page }) => {
   await mount(page, BASIC);
   await input(page).focus();

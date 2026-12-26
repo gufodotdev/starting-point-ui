@@ -84,7 +84,7 @@ export const Command = define({
       const active = [...this.el.querySelectorAll<HTMLElement>(`${ITEM}.active`)];
       const other = active.find((el) => el !== item);
       if (item && other) this._setActive(other, false);
-      else if (item?.isConnected && !active.length) item.classList.add("active");
+      else if (item?.isConnected && !item.classList.contains("active")) item.classList.add("active");
       if (records.some((record) => record.type === "childList")) this._sync();
     });
     this._observer.observe(this.el, { childList: true, subtree: true, attributeFilter: ["class"] });
