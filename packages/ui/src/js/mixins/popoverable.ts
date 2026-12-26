@@ -2,7 +2,7 @@
 // mode). Provides the _mount/_unmount/_isMounted seam; _mount also positions.
 
 import type { Mixin, SpInstance } from "../define";
-import { returnFocus } from "../utils";
+import { restoreFocus } from "../utils";
 
 export const Popoverable: Mixin = {
   init(this: SpInstance) {
@@ -21,7 +21,7 @@ export const Popoverable: Mixin = {
       this._position?.();
     },
     _unmount(this: SpInstance): void {
-      if (this.trigger && this.el.contains(document.activeElement)) returnFocus(this.trigger);
+      if (this.el.contains(document.activeElement)) restoreFocus(this.el, this.trigger);
       (this.el as HTMLElement & { hidePopover(): void }).hidePopover();
     },
   },

@@ -4,7 +4,7 @@
 
 import type { Mixin, SpInstance } from "../define";
 import { hostToasts } from "../toast";
-import { linkAria, returnFocus } from "../utils";
+import { linkAria, restoreFocus } from "../utils";
 
 // Open modals, last opened last.
 const modals = new Set<HTMLElement>();
@@ -90,17 +90,8 @@ export const Modalable: Mixin = {
       this._restoreFocus();
     },
 
-    // The browser returns focus to the opener, but a menu item is gone by now.
-    // The menu's own trigger takes it then, through any parent menus.
     _restoreFocus(this: SpInstance): void {
-      // Chrome keeps the closed dialog's focus until the next frame.
-      const lost = () => document.activeElement === document.body || this.el.contains(document.activeElement);
-      let opener = this._opener as HTMLElement | null | undefined;
-      while (opener && lost()) {
-        returnFocus(opener, { preventScroll: true });
-        const id = opener.closest("[popover]")?.id;
-        opener = id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(id)}"]`) : null;
-      }
+      restoreFocus(this.el, this._opener);
       this._opener = null;
     },
   },

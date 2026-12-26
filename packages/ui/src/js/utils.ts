@@ -152,6 +152,21 @@ export function isReturningFocus(): boolean {
   return returningFocus;
 }
 
+// Gives focus back to what opened a closing panel. A menu item is gone by then if
+// its menu closed as well, so the menu's own trigger takes it, through any parent menus.
+export function restoreFocus(panel: HTMLElement, opener: HTMLElement | null | undefined): void {
+  // Chrome keeps the focus in a closed dialog until the next frame.
+  const lost = () => document.activeElement === document.body || panel.contains(document.activeElement);
+  // Panels can open each other in a circle.
+  const tried = new Set<HTMLElement>();
+  while (opener && !tried.has(opener) && lost()) {
+    tried.add(opener);
+    returnFocus(opener, { preventScroll: true });
+    const id = opener.closest("[popover]")?.id;
+    opener = id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(id)}"]`) : null;
+  }
+}
+
 let hoveringFocus = false;
 
 // Focus that follows the pointer. It opens and closes nothing by itself, since

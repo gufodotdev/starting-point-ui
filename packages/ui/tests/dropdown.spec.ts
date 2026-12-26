@@ -413,6 +413,47 @@ test.describe("submenu composition", () => {
     await expect(page.locator("#submenu")).not.toHaveClass(/shown/);
     await expect(menu(page)).not.toHaveClass(/shown/);
   });
+
+  for (const [item, open] of [["#s1", ["#subtrigger"]], ["#s2", ["#subtrigger", "#subtrigger2"]]] as const) {
+    test(`choosing ${item} gives the focus back to the menu button`, async ({ page }) => {
+      await page.goto("/styled.html");
+      await mount(page, SUBMENU);
+      const closed = async () => {
+        await expect(page.locator(":popover-open")).toHaveCount(0);
+        expect(await activeId(page)).toBe("trigger");
+      };
+      await page.click("#trigger");
+      for (const id of open) {
+        await page.click(id);
+        await expect(page.locator(`[data-sp-toggle="${id}"]`)).toHaveClass(/shown/);
+      }
+      await page.click(item);
+      await closed();
+
+      await page.keyboard.press("Enter");
+      for (const id of open) {
+        await page.focus(id);
+        await page.keyboard.press("ArrowRight");
+        await expect(page.locator(`[data-sp-toggle="${id}"]`)).toHaveClass(/shown/);
+      }
+      await page.focus(item);
+      await page.keyboard.press("Enter");
+      await closed();
+    });
+  }
+});
+
+test("a submenu item that scrolls the page leaves it there", async ({ page }) => {
+  await page.goto("/styled.html");
+  await mount(page, `${SUBMENU}<div style="height: 3000px"></div><p id="below">Below</p>`);
+  await page.evaluate(() => document.querySelector("#s1")!.addEventListener("click", () => document.querySelector("#below")!.scrollIntoView()));
+  await page.click("#trigger");
+  await page.click("#subtrigger");
+  await expect(page.locator("#submenu")).toHaveClass(/shown/);
+  await page.click("#s1");
+  await expect(page.locator(":popover-open")).toHaveCount(0);
+  expect(await activeId(page)).toBe("trigger");
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000);
 });
 
 test.describe("submenus on touch", () => {

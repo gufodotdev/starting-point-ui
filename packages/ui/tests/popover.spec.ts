@@ -291,3 +291,18 @@ test.describe("hover mode", () => {
     await expect(popover(page)).not.toHaveClass(/shown/);
   });
 });
+
+test("popovers that open each other close one by one", async ({ page }) => {
+  await mount(page, `
+    <div id="a" class="popover" data-sp-toggle="#to-a"><button id="to-b">B</button></div>
+    <div id="b" class="popover" data-sp-toggle="#to-b"><button id="to-a">A</button></div>`);
+  await page.evaluate(() => (window as any).sp.popover(document.querySelector("#a")).show());
+  await page.click("#to-b");
+  await expect(page.locator("#b")).toHaveClass(/shown/);
+  await page.focus("#to-a");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#b")).not.toHaveClass(/shown/);
+  await page.focus("#to-b");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(":popover-open")).toHaveCount(0);
+});
