@@ -780,6 +780,7 @@ export const Chart = define({
     this._zero = null;
     this._added = [];
     this._table = null;
+    this._tableBox = null;
     this._live = null;
 
     let frame = 0;
@@ -831,11 +832,14 @@ export const Chart = define({
     if (!named) set("aria-hidden", "true");
     if (named && svg.getAttribute("aria-hidden") !== "true") {
       set("role", "img");
-      this._table = generated(document.createElement("table"));
-      this._table.className = "sr-only";
+      this._table = document.createElement("table");
       this._table.setAttribute("aria-label", svg.getAttribute("aria-label") ?? "");
       if (svg.hasAttribute("aria-labelledby")) this._table.setAttribute("aria-labelledby", svg.getAttribute("aria-labelledby")!);
-      this.el.append(this._table);
+      // A table grows with its rows even when told to be a pixel high.
+      this._tableBox = generated(document.createElement("div"));
+      this._tableBox.className = "sr-only";
+      this._tableBox.append(this._table);
+      this.el.append(this._tableBox);
       if (interactive) {
         set("tabindex", "0");
         this._live = generated(document.createElement("div"));
@@ -937,7 +941,7 @@ export const Chart = define({
     charts.delete(this);
     for (const layer of this._layers as Layer[]) release(layer);
     for (const el of this._svg?.querySelectorAll("[data-sp-clone]") ?? []) el.remove();
-    this._table?.remove();
+    this._tableBox?.remove();
     this._live?.remove();
     for (const name of this._added) this._svg?.removeAttribute(name);
     this.el.style.removeProperty("--sp-chart-color");

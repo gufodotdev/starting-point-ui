@@ -609,6 +609,14 @@ test.describe("accessibility", () => {
     expect(await table.locator("tbody tr").first().locator("td").allTextContents()).toEqual(["Oct 16, 2026", "180"]);
   });
 
+  test("a long table does not make the page longer", async ({ page }) => {
+    await page.goto("/styled.html");
+    const rows = Array.from({ length: 365 }, (_, i) => ({ date: new Date(Date.UTC(2026, 0, i + 1)).toISOString().slice(0, 10), visitors: i }));
+    await mount(page, LINE.replace(data(VISITORS), data(rows)));
+    await expect(page.locator("tbody tr")).toHaveCount(365);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBe(0);
+  });
+
   test("an interactive chart takes focus and a static one does not", async ({ page }) => {
     await mount(page, `${LINE}<div class="chart" data-sp-value="[1, 2]"><svg id="static" ${SVG}><path class="chart-line"></path></svg></div>`);
     await expect(page.locator("#chart .chart-svg")).toHaveAttribute("tabindex", "0");
