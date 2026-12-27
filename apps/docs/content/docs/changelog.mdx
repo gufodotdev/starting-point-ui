@@ -6,6 +6,36 @@ description: Notable changes to Starting Point UI. New components, new features,
 
 Notable changes to Starting Point UI: new components, features, fixes, and breaking changes.
 
+## 0.45.0
+
+### Breaking changes
+
+- [Toast](/components/toast): the markup of the icon, action and close buttons changed, so check any custom styles for `toast-icon`, `toast-action` and `toast-close`
+- [Tooltip](/components/tooltip): no longer opens on a tap, use a [popover](/components/popover) for text that people need on a phone
+- [Popover](/components/popover): a `data-sp-dismiss` button in a popover closes the popover, not the dialog around it
+- [Calendar](/components/calendar): blocked days use `aria-disabled` instead of `disabled`, so style them with `.calendar-day.disabled`
+
+### Features
+
+- New component: [Table of Contents](/components/toc)
+- [Toast](/components/toast): restyled, with the action and close buttons in line with the text
+- [Combobox](/components/combobox): `data-sp-filter="false"` leaves filtering to your own code, like a server search, and keeps picks that the results leave out
+
+### Fixes
+
+This release is mostly about stability, with over 100 fixes across the components. The main ones:
+
+- Components keep working when a framework adds, replaces or moves their parts, or rewrites their classes
+- Pages restored with the Back button keep working and show the values their fields hold
+- Overlays: Escape closes only the last one opened, and selecting text past the edge of a [dialog](/components/dialog) no longer closes it
+- [Sidebar](/components/sidebar) and [Navbar](/components/navbar): the page behind the mobile drawer takes no clicks or focus
+- [Toast](/components/toast): works while a dialog is open and waits while hovered
+- [Combobox](/components/combobox): selected options that load later show in the field right away
+- [Carousel](/components/carousel) and [Slider](/components/slider): work correctly in RTL
+- [Checkbox](/components/checkbox), [Radio Group](/components/radio-group) and [Switch](/components/switch): show their state in high contrast mode
+
+See [every change on GitHub](https://github.com/gufodotdev/starting-point-ui/compare/v0.44.0...v0.45.0).
+
 ## 0.44.0
 
 ### Features
