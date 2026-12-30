@@ -60,4 +60,4 @@ Add `data-sp-on-<event>` to an element, with the event name minus its `sp-` pref
 
 Expressions are compiled with the [Function constructor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/Function), so a strict Content Security Policy needs [`unsafe-eval`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy#unsafe-eval) in `script-src`. Without it, only these attributes stop working.
 
-Never put user content in a `data-sp-on-*` attribute, since it runs as code like any inline handler.
+Never put user content in a `data-sp-on-*` attribute, since it runs as code like any inline handler. Sanitizers like DOMPurify let these attributes through, so tell yours to remove `data-*` attributes.

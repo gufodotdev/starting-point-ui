@@ -20,7 +20,7 @@ Add the import to your main CSS file, after Tailwind:
 @import "starting-point-ui";
 ```
 
-Every component class is now available in your markup.
+Every component class is now available in your markup. Write class names in full, as Tailwind [does not find names that are put together in code](https://tailwindcss.com/docs/detecting-classes-in-source-files#dynamic-class-names).
 
 ## Add the JavaScript (optional)
 
@@ -82,7 +82,7 @@ export default function RootLayout({ children }) {
 
 ## Font (optional)
 
-Components use Tailwind's `--font-sans` token. To match this site, load [Inter](https://rsms.me/inter/) and set it as the font:
+Components use Tailwind's `--font-sans` token. To match this site, load [Inter](https://rsms.me/inter/) above your other imports, as browsers skip it below them, and set it as the font:
 
 ```css
 @import url("https://fonts.bunny.net/css?family=inter:400,500,600,700");
