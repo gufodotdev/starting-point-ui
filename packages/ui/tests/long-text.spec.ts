@@ -1,0 +1,23 @@
+import { test, expect, mount } from "./fixtures";
+
+// No spaces, and no hyphens as browsers break lines at those.
+const LONG = `https://example.com/${"pathwithoutaspace".repeat(14)}`;
+
+for (const [name, html] of [
+  [
+    "marker separator with a button",
+    `<div class="marker marker-separator"><div class="marker-content inline-flex items-center gap-2">Replaced the cookie session with signed tokens everywhere <button class="btn btn-xs">Restore</button></div></div>`,
+  ],
+]) {
+  test(`${name} stays inside its container`, async ({ page }) => {
+    await page.goto("/styled.html");
+    await mount(page, `<div id="box" style="width: 300px">${html}</div>`);
+    const over = await page.evaluate(() => {
+      const box = document.querySelector("#box")!;
+      const inner = [box, ...box.querySelectorAll(".code-block-content, fieldset, label")];
+      const start = Math.min(...[...box.querySelectorAll("*")].map((el) => el.getBoundingClientRect().left));
+      return Math.max(document.documentElement.scrollWidth - innerWidth, box.getBoundingClientRect().left - start, ...inner.map((el) => el.scrollWidth - el.clientWidth));
+    });
+    expect(over).toBeLessThanOrEqual(0);
+  });
+}
