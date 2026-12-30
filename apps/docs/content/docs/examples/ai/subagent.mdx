@@ -1,0 +1,154 @@
+---
+title: Tailwind CSS AI Subagent
+description: Beautiful, modern AI subagent for Tailwind CSS. Use it to show work an agent hands off, like research with its own tool calls. Easily customizable.
+---
+
+Use the subagent to show work the agent hands off, with the tools it ran and what it found. For the agent's own work, use a [task](/examples/ai/task).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Why does image optimization rerun on every deploy?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="subagent-demo" class="trace-line" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Ran the research subagent</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#subagent-demo">
+            <div class="trace-content flex flex-col gap-3">
+              <div class="trace">
+                <div class="trace-item">
+                  <button type="button" id="subagent-demo-1" class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span class="trace-title">Ran grep -rn cacheKey scripts</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible" data-sp-toggle="#subagent-demo-1">
+                    <div class="trace-content">
+                      <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                        <pre class="code-block-content max-h-64" tabindex="0"><code>scripts/optimize-images.ts:14:  const cacheKey = process.env.COMMIT_SHA</code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="trace-item">
+                  <button type="button" id="subagent-demo-2" class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span class="trace-title">Ran sed -n 13,15p scripts/optimize-images.ts</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible" data-sp-toggle="#subagent-demo-2">
+                    <div class="trace-content">
+                      <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                        <pre class="code-block-content max-h-64" tabindex="0"><code>const cacheDir = ".next/cache/images"
+const cacheKey = process.env.COMMIT_SHA
+const cached = await restoreCache(cacheDir, cacheKey)</code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="trace-item">
+                  <button type="button" id="subagent-demo-3" class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span class="trace-title">Ran ls public/images | wc -l</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible" data-sp-toggle="#subagent-demo-3">
+                    <div class="trace-content">
+                      <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                        <pre class="code-block-content max-h-64" tabindex="0"><code>1240</code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p>The cache is keyed on the commit SHA, so every deploy misses it and optimizes 1,240 images again.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>Image optimization reruns because its cache is keyed on the commit SHA, which changes on every deploy. Key the cache on a hash of public/images instead, and unchanged images will be skipped.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Nest a [trace](/components/trace) with the subagent's steps in its `trace-content`, above the result.
+
+## Running subagent
+
+Add `trace-line-running` to the subagent and its current step, and add the result when it finishes.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="subagent-running" class="trace-line trace-line-running" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+      <span class="trace-title">Running the research subagent</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#subagent-running">
+      <div class="trace-content">
+        <div class="trace">
+          <div class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Ran grep -rn cacheKey scripts</span>
+          </div>
+          <div class="trace-line trace-line-running">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            <span class="trace-title">Running sed -n 13,15p scripts/optimize-images.ts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+## Subagent with details
+
+Put the model and tools in [badges](/components/badge) above the task, and the time in a `trace-description`.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="subagent-details" class="trace-line" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <span class="trace-title">Ran the research subagent</span>
+      <span class="trace-description">48s</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#subagent-details">
+      <div class="trace-content flex flex-col gap-3">
+        <div class="flex flex-wrap gap-1.5">
+          <span class="badge badge-secondary">anthropic/claude-sonnet-4.5</span>
+          <span class="badge badge-outline font-mono">runCommand</span>
+        </div>
+        <p>Find out why images are rebuilt on every deploy.</p>
+        <div class="trace">
+          <div class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Ran grep -rn cacheKey scripts</span>
+          </div>
+          <div class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Ran sed -n 13,15p scripts/optimize-images.ts</span>
+          </div>
+        </div>
+        <p>The cache is keyed on the commit SHA.</p>
+      </div>
+    </div>
+  </div>
+</div>
+```

@@ -1,0 +1,234 @@
+---
+title: Tailwind CSS AI Tool Call
+description: Beautiful, modern AI tool call for Tailwind CSS. Use it to show what an agent runs, like a command or a file it reads. Easily customizable.
+---
+
+Use the tool call to show what an agent runs, like a command or a file it reads, from input to output. To ask before it runs, use a [confirmation](/examples/ai/confirmation).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Which package managers are installed?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="tool-demo-node" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran node --version</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#tool-demo-node">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>v24.18.0</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="tool-demo-npm" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran npm --version</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#tool-demo-npm">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>11.6.2</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="tool-demo-pnpm" class="trace-line trace-line-error" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Failed to run pnpm --version</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#tool-demo-pnpm">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap code-block-destructive">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>command not found: pnpm</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>Node 24 and npm 11 are installed. pnpm is not.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Start each call as a `trace-line` in a [trace](/components/trace), and make it a `trace-item` when there is output to open.
+
+## Tool call states
+
+The class and the title follow the state of the call.
+
+| State             | Class                | Title           |
+| ----------------- | -------------------- | --------------- |
+| Running           | `trace-line-running` | Running …       |
+| Done              | None                 | Ran …           |
+| Failed or stopped | `trace-line-error`   | Failed to run … |
+| Denied            | None                 | Denied …        |
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="tool-states-ran" class="trace-line">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">Ran git status --short</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible" data-sp-toggle="#tool-states-ran">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+          <pre class="code-block-content max-h-64" tabindex="0"><code> M app/api/chat/route.ts
+ M components/chat.tsx</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="trace-item">
+    <button type="button" id="tool-states-failed" class="trace-line trace-line-error">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">Failed to run pnpm dev</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible" data-sp-toggle="#tool-states-failed">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap code-block-destructive">
+          <pre class="code-block-content max-h-64" tabindex="0"><code>Command timed out after 120 seconds.</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+    <span class="trace-title">Denied rm -rf dist</span>
+  </div>
+  <div class="trace-line trace-line-running">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+    <span class="trace-title">Running pnpm test</span>
+  </div>
+</div>
+```
+
+## Tool approval
+
+Ask in an outlined [item](/components/item) before a call that cannot be undone, then show the call in its place.
+
+```html preview preset=sm
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="trace">
+    <div class="trace-item">
+      <button type="button" id="tool-approval-thought" class="trace-line">
+        <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <span class="trace-title">Thought</span>
+        <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <div class="collapsible" data-sp-toggle="#tool-approval-thought">
+        <div class="trace-content">
+          The build output lives in dist. Deleting it cannot be undone, so I should ask before I run the command.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="tool-approval" class="item item-outline item-sm">
+    <div class="item-media item-media-icon">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+    </div>
+    <div class="item-content">
+      <div class="item-title line-clamp-none">Run rm -rf dist?</div>
+      <div class="item-description line-clamp-none">It runs in this project.</div>
+    </div>
+    <div class="item-actions">
+      <button type="button" class="btn btn-outline btn-sm" data-title="Denied rm -rf dist">Deny</button>
+      <button type="button" class="btn btn-sm" data-title="Ran rm -rf dist">Approve</button>
+    </div>
+  </div>
+  <div id="tool-approval-call" class="trace outline-none" tabindex="-1" hidden>
+    <div class="trace-line">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  {
+    const question = document.getElementById("tool-approval");
+    const call = document.getElementById("tool-approval-call");
+    question.addEventListener("click", (e) => {
+      const button = e.target.closest("[data-title]");
+      if (!button) return;
+      call.querySelector(".trace-title").textContent = button.dataset.title;
+      question.hidden = true;
+      call.hidden = false;
+      call.focus();
+    });
+  }
+</script>
+```
+
+## Tool output in a sheet
+
+Point a [sheet](/components/sheet) at the line to show long output next to the chat.
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Which AI SDK version does this app use?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <button type="button" id="tool-sheet" class="trace-line">
+          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+          <span class="trace-title">Read package.json</span>
+          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+        </button>
+      </div>
+      <p>It uses ai 7 with @ai-sdk/react 4.</p>
+    </div>
+  </div>
+</div>
+
+<dialog class="sheet" data-sp-toggle="#tool-sheet">
+  <div class="sheet-panel">
+    <div class="sheet-header">
+      <h2 class="sheet-title font-mono">package.json</h2>
+      <p class="sheet-description">9 lines</p>
+    </div>
+    <div class="sheet-content">
+      <div class="code-block code-block-numbered">
+        <pre class="code-block-content" tabindex="0"><code><span class="code-block-line">{</span>
+<span class="code-block-line">  "name": "acme-chat",</span>
+<span class="code-block-line">  "private": true,</span>
+<span class="code-block-line">  "dependencies": {</span>
+<span class="code-block-line">    "@ai-sdk/react": "^4.0.0",</span>
+<span class="code-block-line">    "ai": "^7.0.0",</span>
+<span class="code-block-line">    "next": "^16.3.0"</span>
+<span class="code-block-line">  }</span>
+<span class="code-block-line">}</span></code></pre>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button type="button" class="btn btn-outline" data-sp-dismiss>Close</button>
+    </div>
+  </div>
+</dialog>
+```

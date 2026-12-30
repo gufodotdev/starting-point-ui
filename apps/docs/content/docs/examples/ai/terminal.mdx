@@ -1,0 +1,171 @@
+---
+title: Tailwind CSS Terminal
+description: Beautiful, modern terminal for Tailwind CSS. Use it to show a command and its output, like a test run or a build in an AI chat. Easily customizable.
+---
+
+Use the terminal to show a command an agent runs and its output, like a lint, a test run, or a build. To show the code in a reply, use a [code block](/components/code-block).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Run the checks, then build the app.</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="terminal-demo-lint" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran pnpm lint</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#terminal-demo-lint">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>&gt; acme-chat@0.1.0 lint
+&gt; eslint .</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="terminal-demo-test" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran pnpm test</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#terminal-demo-test">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>&gt; acme-chat@0.1.0 test
+&gt; vitest run
+
+ ✓ lib/ai.test.ts (6 tests) 41ms
+ ✓ components/chat.test.tsx (9 tests) 212ms
+
+ Test Files  2 passed (2)
+      Tests  15 passed (15)</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="terminal-demo-build" class="trace-line" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran pnpm build</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#terminal-demo-build">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>&gt; acme-chat@0.1.0 build
+&gt; next build
+
+   ▲ Next.js 16.3.0
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 4.2s
+ ✓ Generating static pages (12/12)
+
+Route (app)                Size
+┌ ○ /                     1.9 kB
+└ ƒ /api/chat              141 B</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>Lint and tests pass, and the build compiled both routes.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Put the output in a small [code block](/components/code-block) inside a [trace](/components/trace) line with the command.
+
+| State                    | Class                | Title                         |
+| ------------------------ | -------------------- | ----------------------------- |
+| Running                  | `trace-line-running` | Running pnpm build            |
+| Exited with 0            | None                 | Ran pnpm build                |
+| Exited with another code | `trace-line-error`   | pnpm build exited with code 1 |
+
+## Streaming output
+
+Open the line when the first output arrives, and append to the `<code>` element as more comes in.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="terminal-running" class="trace-line trace-line-running" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">Running pnpm test</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#terminal-running">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+          <pre class="code-block-content max-h-64" tabindex="0"><code>&gt; acme-chat@0.1.0 test
+&gt; vitest run
+
+ ✓ lib/ai.test.ts (6 tests) 41ms
+ ✓ components/chat.test.tsx (9 tests) 212ms</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+Long output scrolls inside the code block. Follow it unless the reader has scrolled up.
+
+```js
+function append(output, text) {
+  const atEnd = output.scrollHeight - output.scrollTop - output.clientHeight < 10;
+  output.querySelector("code").append(text);
+  if (atEnd) output.scrollTop = output.scrollHeight;
+}
+
+append(document.querySelector("#terminal-running + .collapsible .code-block-content"), "\n ✓ lib/db.test.ts (4 tests) 38ms");
+```
+
+## Failed command
+
+Put the exit code in the title of a command that failed, and open its output.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+    <span class="trace-title">Ran pnpm install</span>
+  </div>
+  <div class="trace-item">
+    <button type="button" id="terminal-error" class="trace-line trace-line-error" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">pnpm lint exited with code 1</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#terminal-error">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+          <pre class="code-block-content max-h-64" tabindex="0"><code>&gt; acme-chat@0.1.0 lint
+&gt; eslint .
+
+app/api/chat/route.ts
+  14:7  error  'model' is assigned a value but never used  no-unused-vars
+
+components/chat.tsx
+  42:5  error  React Hook useEffect has a missing dependency: 'messages'  react-hooks/exhaustive-deps
+
+✖ 2 problems (2 errors, 0 warnings)
+ ELIFECYCLE  Command failed with exit code 1.</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```

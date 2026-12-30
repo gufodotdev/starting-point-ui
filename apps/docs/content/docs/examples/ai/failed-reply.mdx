@@ -1,0 +1,35 @@
+---
+title: Tailwind CSS AI Failed Reply
+description: Beautiful, modern failed reply for Tailwind CSS. Use it to show that an AI reply stopped halfway, like after a lost connection. Easily customizable.
+---
+
+Use the failed reply when an answer stops before it is done, like after a lost connection. For the whole conversation around it, use the [chat](/examples/ai/chat).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Add a dark mode toggle to the settings.</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <p>Themes are already set up in <code class="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]">layout.html</code>, so the toggle only has to</p>
+      <div class="alert alert-destructive pe-28">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        <div class="alert-title">The reply stopped</div>
+        <div class="alert-description">The connection was lost.</div>
+        <div class="alert-action">
+          <button type="button" class="btn btn-outline btn-sm">Try again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Keep the text that has arrived, and add a red [alert](/components/alert) with a button below it.

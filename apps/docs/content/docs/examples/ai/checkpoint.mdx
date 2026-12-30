@@ -1,0 +1,56 @@
+---
+title: Tailwind CSS Chat Checkpoint
+description: Beautiful, modern chat checkpoint for Tailwind CSS. Use it to mark a point in a conversation to return to, like after a change to files. Easily customizable.
+---
+
+Use the checkpoint to mark a point in a conversation that people can return to, like after a change to their files. For a plain note between messages, use a [marker](/components/marker).
+
+```html preview preset=base
+<div id="checkpoint-demo" class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Rename the button component to action.</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <p>Renamed Button to Action in components/ui/button.tsx.</p>
+    </div>
+  </div>
+  <div class="marker marker-separator outline-none" tabindex="-1">
+    <div class="marker-content inline-flex items-center gap-2">
+      Button renamed
+      <button type="button" class="btn btn-outline btn-xs" aria-label="Restore to Button renamed">Restore</button>
+    </div>
+  </div>
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Update the docs to match.</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <p>Updated the Button page to say Action.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById("checkpoint-demo").addEventListener("click", (e) => {
+    const button = e.target.closest(".marker .btn");
+    if (!button) return;
+    const marker = button.closest(".marker");
+    while (marker.nextElementSibling) marker.nextElementSibling.remove();
+    button.remove();
+    marker.focus();
+  });
+</script>
+```
+
+## Usage
+
+Put a [button](/components/button) in the `marker-content` of a [marker](/components/marker) after the reply.

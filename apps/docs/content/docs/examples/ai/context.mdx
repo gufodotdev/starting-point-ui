@@ -1,0 +1,38 @@
+---
+title: Tailwind CSS AI Context Window
+description: Beautiful, modern AI context window for Tailwind CSS. Use it to show how much of the context is used, like the tokens in a chat. Easily customizable.
+---
+
+Use the context window to show how much of a model's context a conversation has used, like its input and output tokens. For how far a job is, use a [progress bar](/components/progress).
+
+```html preview preset=sm align=top open=.popover
+<button type="button" id="context-demo" class="btn btn-outline btn-sm">
+  8% context
+</button>
+
+<div class="popover w-64 gap-3" data-sp-toggle="#context-demo" data-sp-mode="hover">
+  <div class="flex items-center justify-between gap-3">
+    <span class="font-medium">Context</span>
+    <span class="text-muted-foreground">10.7k / 128k</span>
+  </div>
+  <progress class="progress" value="10660" max="128000" aria-label="Context used"></progress>
+  <div class="flex flex-col gap-1">
+    <div class="flex justify-between gap-3">
+      <span class="text-muted-foreground">Input</span>
+      <span>8.4k</span>
+    </div>
+    <div class="flex justify-between gap-3">
+      <span class="text-muted-foreground">Output</span>
+      <span>1.3k</span>
+    </div>
+    <div class="flex justify-between gap-3">
+      <span class="text-muted-foreground">Reasoning</span>
+      <span>980</span>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Point a [popover](/components/popover) with `data-sp-mode="hover"` at the button, and give the `<progress>` the used tokens as its `value` and the limit as its `max`.

@@ -1,0 +1,84 @@
+---
+title: Tailwind CSS File Tree
+description: Beautiful, modern file tree for Tailwind CSS. Use it to show files in folders that open and close, like the ones an AI agent changed. Easily customizable.
+---
+
+Use the file tree to show files in folders that open and close, like the ones an agent changed. For a single file it read or edited, use a [tool call](/examples/ai/tool).
+
+```html preview preset=base
+<ul id="file-tree" class="w-full max-w-xs" aria-label="Files">
+  <li>
+    <button type="button" id="tree-app" class="group btn btn-ghost btn-sm w-full justify-start font-normal" aria-expanded="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform group-aria-expanded:rotate-90"><path d="m9 18 6-6-6-6"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      <span class="truncate">app</span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#tree-app">
+      <ul class="ms-5">
+        <li>
+          <button type="button" class="btn btn-ghost btn-sm w-full justify-start font-normal aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></svg>
+            <span class="truncate">layout.tsx</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="btn btn-ghost btn-sm w-full justify-start font-normal aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></svg>
+            <span class="truncate">page.tsx</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </li>
+  <li>
+    <button type="button" id="tree-components" class="group btn btn-ghost btn-sm w-full justify-start font-normal" aria-expanded="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform group-aria-expanded:rotate-90"><path d="m9 18 6-6-6-6"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      <span class="truncate">components</span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#tree-components">
+      <ul class="ms-5">
+        <li>
+          <button type="button" id="tree-ui" class="group btn btn-ghost btn-sm w-full justify-start font-normal" aria-expanded="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="transition-transform group-aria-expanded:rotate-90"><path d="m9 18 6-6-6-6"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+            <span class="truncate">ui</span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#tree-ui">
+            <ul class="ms-5">
+              <li>
+                <button type="button" class="btn btn-ghost btn-sm w-full justify-start font-normal aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground" aria-current="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></svg>
+                  <span class="truncate">button.tsx</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <button type="button" class="btn btn-ghost btn-sm w-full justify-start font-normal aria-[current=true]:bg-accent aria-[current=true]:text-accent-foreground">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/></svg>
+            <span class="truncate">login-form.tsx</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+  </li>
+</ul>
+
+<script>
+  {
+    const tree = document.getElementById("file-tree");
+    tree.addEventListener("click", (e) => {
+      const file = e.target.closest("button:not([aria-expanded])");
+      if (!file) return;
+      tree.querySelector("[aria-current]")?.removeAttribute("aria-current");
+      file.setAttribute("aria-current", "true");
+    });
+  }
+</script>
+```
+
+## Usage
+
+Point a [collapsible](/components/collapsible) at the button of each folder, with a nested list inside it.

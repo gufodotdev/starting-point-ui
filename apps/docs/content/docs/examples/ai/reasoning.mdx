@@ -1,0 +1,86 @@
+---
+title: Tailwind CSS AI Reasoning
+description: Beautiful, modern AI reasoning for Tailwind CSS. Use it to show what a model is thinking, like while it works on a reply. Easily customizable.
+---
+
+Use the reasoning to show what a model is thinking in a panel that opens from one line. To list searches and files too, use a [chain of thought](/examples/ai/chain-of-thought).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Why is the checkout deploy so slow?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="reasoning-demo" class="trace-line" aria-expanded="true">
+            <span class="trace-title">Thought for 5s</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#reasoning-demo">
+            <div class="trace-content flex flex-col gap-3">
+              <p>The deploy log has three phases. Install takes 38s and next build takes 52s, both normal for this repo.</p>
+              <p>Image optimization takes 3m 50s. It reruns on every deploy because its cache key includes the commit hash, so the cache never hits.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>Image optimization is the bottleneck. Key its cache on the lockfile and the image directory instead of the commit hash, and the deploy should take under two minutes.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Put the thinking in the `trace-content` of a `trace-item` from the [trace](/components/trace) component.
+
+## Streaming reasoning
+
+Start with a plain line, make it a `trace-item` when text arrives, and close it once the reply starts.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-line trace-line-running">
+    <span class="trace-title">Thinking</span>
+  </div>
+  <div class="trace-item">
+    <button type="button" id="reasoning-running" class="trace-line trace-line-running" aria-expanded="true">
+      <span class="trace-title">Thinking</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#reasoning-running">
+      <div class="trace-content">
+        The deploy log has three phases. Install takes 38s and next build takes 52s, both normal for this repo.
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+## Reasoning with a duration
+
+Put the time in a `trace-description` after the title.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="reasoning-duration" class="trace-line">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <span class="trace-title">Thought</span>
+      <span class="trace-description">12s</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible" data-sp-toggle="#reasoning-duration">
+      <div class="trace-content">
+        The build log shows install and compile finish in 90 seconds. Image optimization takes almost four, and it reruns on every deploy because the cache key includes the commit hash.
+      </div>
+    </div>
+  </div>
+</div>
+```

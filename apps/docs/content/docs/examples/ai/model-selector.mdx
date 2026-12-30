@@ -1,0 +1,370 @@
+---
+title: Tailwind CSS AI Model Selector
+description: Beautiful, modern AI model selector for Tailwind CSS. Use it to pick the model in a chat, and options like how hard it thinks. Easily customizable.
+---
+
+Use the model selector to pick the model that answers and how hard it thinks. For a long list with a search field, use a [combobox](/components/combobox).
+
+```html preview preset=base align=top
+<form id="model-selector" class="w-full max-w-lg">
+  <div class="input-group">
+    <textarea class="textarea p-3" name="message" aria-label="Message" placeholder="Ask the agent to change your code..."></textarea>
+    <div class="input-group-addon input-group-addon-block-end">
+      <button type="button" class="btn btn-icon btn-outline btn-sm rounded-full" aria-label="Attach files">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      </button>
+      <button type="button" id="model-selector-model" class="btn btn-outline btn-sm min-w-0 shrink ms-auto">
+        <span class="sr-only">Model:</span>
+        <span class="truncate" data-choice="model">GPT-5</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-end text-muted-foreground"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button type="button" id="model-selector-effort" class="btn btn-outline btn-sm">
+        <span class="text-muted-foreground max-sm:sr-only">Effort</span>
+        <span data-choice="effort">Medium</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-end text-muted-foreground"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button type="submit" class="btn btn-icon btn-sm rounded-full" aria-label="Send" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="dropdown w-48" data-sp-toggle="#model-selector-model">
+    <div class="dropdown-label">OpenAI</div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="gpt-5" checked />
+      GPT-5
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="gpt-5-mini" />
+      GPT-5 mini
+    </div>
+    <div class="dropdown-separator"></div>
+    <div class="dropdown-label">Anthropic</div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="claude-sonnet-4-5" />
+      Claude Sonnet 4.5
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="claude-haiku-4-5" />
+      Claude Haiku 4.5
+    </div>
+  </div>
+  <div class="dropdown w-36" data-sp-toggle="#model-selector-effort">
+    <div class="dropdown-label">Effort</div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="effort" value="low" />
+      Low
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="effort" value="medium" checked />
+      Medium
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="effort" value="high" />
+      High
+    </div>
+  </div>
+</form>
+
+<script>
+  {
+    const form = document.getElementById("model-selector");
+    const text = form.querySelector("textarea");
+    const send = form.querySelector("[type=submit]");
+
+    form.addEventListener("click", (e) => {
+      const item = e.target.closest(".dropdown-item-radio");
+      if (!item) return;
+      const { name } = item.querySelector("input");
+      form.querySelector(`[data-choice=${name}]`).textContent = item.textContent.trim();
+      sp.dropdown(item.closest(".dropdown")).hide();
+    });
+
+    text.addEventListener("input", () => (send.disabled = !text.value.trim()));
+
+    text.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      if (!send.disabled) form.requestSubmit();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      text.value = "";
+      send.disabled = true;
+      text.focus();
+    });
+  }
+</script>
+```
+
+## Usage
+
+Put radio items in a [dropdown](/components/dropdown) for each choice, inside the form to send them along.
+
+## Model selector in a pill
+
+Keep the model next to the send button. The text moves above the buttons when it needs more room.
+
+```html preview preset=sm align=top
+<form id="model-selector-pill" class="w-full max-w-lg">
+  <div class="group input-group rounded-4xl data-multiline:flex-wrap">
+    <div class="input-group-addon ps-2.5 group-data-multiline:order-none">
+      <button type="button" class="btn btn-icon btn-ghost btn-sm rounded-full" aria-label="Attach files">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      </button>
+    </div>
+    <textarea class="textarea max-h-40 min-h-0 min-w-0 px-1 py-3 scrollbar scrollbar-sm group-data-multiline:order-first group-data-multiline:basis-full group-data-multiline:px-4 group-data-multiline:pb-1" name="message" aria-label="Message" placeholder="Ask anything" rows="1"></textarea>
+    <div class="input-group-addon input-group-addon-end gap-1 pe-2.5 group-data-multiline:ms-auto">
+      <button type="button" id="model-selector-pill-model" class="btn btn-ghost btn-sm rounded-full">
+        <span class="sr-only">Model:</span>
+        <span class="truncate max-sm:max-w-20" data-choice="model">GPT-5</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-end text-muted-foreground"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button type="submit" class="btn btn-icon btn-sm rounded-full" aria-label="Send" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="dropdown w-48" data-sp-toggle="#model-selector-pill-model" data-sp-placement="bottom-end">
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="gpt-5" checked />
+      GPT-5
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="gpt-5-mini" />
+      GPT-5 mini
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="claude-sonnet-4-5" />
+      Claude Sonnet 4.5
+    </div>
+  </div>
+</form>
+
+<script>
+  {
+    const form = document.getElementById("model-selector-pill");
+    const text = form.querySelector("textarea");
+    const send = form.querySelector("[type=submit]");
+
+    const update = () => {
+      send.disabled = !text.value.trim();
+      if (!text.value) delete text.parentElement.dataset.multiline;
+      else if (text.scrollHeight > 60) text.parentElement.dataset.multiline = "";
+    };
+
+    form.addEventListener("click", (e) => {
+      const item = e.target.closest(".dropdown-item-radio");
+      if (!item) return;
+      const { name } = item.querySelector("input");
+      form.querySelector(`[data-choice=${name}]`).textContent = item.textContent.trim();
+      sp.dropdown(item.closest(".dropdown")).hide();
+    });
+
+    text.addEventListener("input", update);
+
+    text.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      if (!send.disabled) form.requestSubmit();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      text.value = "";
+      update();
+      text.focus();
+    });
+  }
+</script>
+```
+
+## Model selector below the input
+
+Put the menus in a row under the box, with the model and the effort in the same menu.
+
+```html preview preset=base align=top
+<form id="model-selector-below" class="flex w-full max-w-lg flex-col gap-1.5">
+  <div class="input-group rounded-xl">
+    <textarea class="textarea p-3" name="message" aria-label="Message" placeholder="How can I help you today?"></textarea>
+    <div class="input-group-addon input-group-addon-block-end">
+      <button type="button" class="btn btn-icon btn-ghost btn-sm rounded-full" aria-label="Attach files">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      </button>
+      <button type="button" class="btn btn-icon btn-ghost btn-sm ms-auto rounded-full" aria-label="Dictate">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/></svg>
+      </button>
+      <button type="submit" class="btn btn-icon btn-sm rounded-full" aria-label="Send" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="flex items-center justify-between gap-2 px-1">
+    <button type="button" id="model-selector-project" class="btn btn-ghost btn-sm min-w-0 shrink">
+      <span class="sr-only">Project:</span>
+      <span class="truncate" data-choice="project">Website</span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-end text-muted-foreground"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button type="button" id="model-selector-both" class="btn btn-ghost btn-sm min-w-0 shrink">
+      <span class="sr-only">Model and effort:</span>
+      <span class="truncate" data-choice="model">GPT-5</span>
+      <span class="font-normal text-muted-foreground" data-choice="effort">Medium</span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-end text-muted-foreground"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </div>
+  <div class="dropdown w-44" data-sp-toggle="#model-selector-project" data-sp-placement="bottom-start">
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="project" value="website" checked />
+      Website
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="project" value="mobile-app" />
+      Mobile app
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="project" value="docs" />
+      Docs
+    </div>
+  </div>
+  <div class="dropdown w-48" data-sp-toggle="#model-selector-both" data-sp-placement="bottom-end">
+    <div class="dropdown-label">Model</div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="gpt-5" checked />
+      GPT-5
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="gpt-5-mini" />
+      GPT-5 mini
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="claude-sonnet-4-5" />
+      Claude Sonnet 4.5
+    </div>
+    <div class="dropdown-separator"></div>
+    <div class="dropdown-label">Effort</div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="effort" value="low" />
+      Low
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="effort" value="medium" checked />
+      Medium
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="effort" value="high" />
+      High
+    </div>
+  </div>
+</form>
+
+<script>
+  {
+    const form = document.getElementById("model-selector-below");
+    const text = form.querySelector("textarea");
+    const send = form.querySelector("[type=submit]");
+
+    form.addEventListener("click", (e) => {
+      const item = e.target.closest(".dropdown-item-radio");
+      if (!item) return;
+      const { name } = item.querySelector("input");
+      form.querySelector(`[data-choice=${name}]`).textContent = item.textContent.trim();
+      sp.dropdown(item.closest(".dropdown")).hide();
+    });
+
+    text.addEventListener("input", () => (send.disabled = !text.value.trim()));
+
+    text.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      if (!send.disabled) form.requestSubmit();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      text.value = "";
+      send.disabled = true;
+      text.focus();
+    });
+  }
+</script>
+```
+
+## Model selector with descriptions
+
+Say what each model is good at, for people who don't know the names.
+
+```html preview preset=base align=top
+<form id="model-selector-descriptions" class="w-full max-w-lg">
+  <div class="input-group rounded-xl bg-muted shadow-none not-focus-within:border-transparent">
+    <textarea class="textarea p-3" name="message" aria-label="Message" placeholder="Ask anything"></textarea>
+    <div class="input-group-addon input-group-addon-block-end">
+      <button type="button" class="btn btn-icon btn-outline btn-sm rounded-full" aria-label="Attach files">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+      </button>
+      <button type="button" id="model-selector-mode" class="btn btn-outline btn-sm ms-auto rounded-full">
+        <span class="sr-only">Model:</span>
+        <span data-choice="model">Auto</span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-end text-muted-foreground"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button type="submit" class="btn btn-icon btn-sm rounded-full" aria-label="Send" disabled>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="dropdown w-72" data-sp-toggle="#model-selector-mode" data-sp-placement="bottom-end">
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="auto" aria-label="Auto" checked />
+      <span class="grid gap-0.5">
+        <span class="font-medium">Auto</span>
+        <span class="text-xs text-muted-foreground">Picks the best one for each question</span>
+      </span>
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="fast" aria-label="Fast" />
+      <span class="grid gap-0.5">
+        <span class="font-medium">Fast</span>
+        <span class="text-xs text-muted-foreground">Quick answers to everyday questions</span>
+      </span>
+    </div>
+    <div class="dropdown-item dropdown-item-radio">
+      <input type="radio" name="model" value="thinking" aria-label="Thinking" />
+      <span class="grid gap-0.5">
+        <span class="font-medium">Thinking</span>
+        <span class="text-xs text-muted-foreground">Takes longer on hard questions</span>
+      </span>
+    </div>
+  </div>
+</form>
+
+<script>
+  {
+    const form = document.getElementById("model-selector-descriptions");
+    const text = form.querySelector("textarea");
+    const send = form.querySelector("[type=submit]");
+
+    form.addEventListener("click", (e) => {
+      const item = e.target.closest(".dropdown-item-radio");
+      if (!item) return;
+      const input = item.querySelector("input");
+      form.querySelector(`[data-choice=${input.name}]`).textContent = input.ariaLabel ?? item.textContent.trim();
+      sp.dropdown(item.closest(".dropdown")).hide();
+    });
+
+    text.addEventListener("input", () => (send.disabled = !text.value.trim()));
+
+    text.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      if (!send.disabled) form.requestSubmit();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      text.value = "";
+      send.disabled = true;
+      text.focus();
+    });
+  }
+</script>
+```

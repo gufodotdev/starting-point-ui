@@ -45,6 +45,15 @@ function pad(html: string, needle: string, replacement: string): string {
   return html;
 }
 
+// Line breaks inside a <pre> show on the page, so its content is kept as is.
+function keepPre(html: string) {
+  const blocks: string[] = [];
+  return {
+    html: html.replace(/(<pre\b[^>]*>)([\s\S]*?)<\/pre>/g, (_, tag: string, content: string) => `${tag}pre-${blocks.push(content.replace(/&quot;/g, '"')) - 1}-pre</pre>`),
+    restore: (formatted: string) => formatted.replace(/\s*pre-(\d+)-pre\s*/g, (_, i: string) => blocks[Number(i)]),
+  };
+}
+
 async function prettify(html: string): Promise<string> {
   const first = await format(html, { parser: "html" });
   let padded = html;
@@ -83,7 +92,8 @@ for (const category of await readdir(sources, { withFileTypes: true })) {
       const target = page.styles ? `${style}/${relative}` : relative;
       const dir = path.posix.dirname(target) === "." ? "" : path.posix.dirname(target);
       const markup = renderToStaticMarkup(createElement(PageContext, { value: { dir, style } }, createElement(page.default)));
-      const html = await prettify(clean(markup));
+      const pre = keepPre(markup);
+      const html = pre.restore(await prettify(clean(pre.html)));
       const document = `<!DOCTYPE html><html lang="en"><head><title>${page.title}</title></head><body>${html}</body></html>`;
       const report = await validator.validateString(document, `${category.name}/${target}`);
       results.push(...report.results);

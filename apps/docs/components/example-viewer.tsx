@@ -18,12 +18,14 @@ export function ExampleViewer({
   category,
   style,
   page,
+  open,
   code,
   html,
 }: {
   category: string;
   style: string;
   page: Page;
+  open?: string;
   code: string;
   html: string;
 }) {
@@ -35,7 +37,7 @@ export function ExampleViewer({
   const [view, setView] = useState<"preview" | "code">("preview");
   const [copied, setCopied] = useState(false);
 
-  const previewUrl = `/frame/examples/${category}/${style}/${page.slug}`;
+  const previewUrl = `/frame/examples/${category}/${style}/${page.slug}${open ? `?open=${open}` : ""}`;
 
   const reveal = (frame: HTMLIFrameElement) => {
     frame.contentDocument?.documentElement.classList.toggle("dark", themeRef.current === "dark");

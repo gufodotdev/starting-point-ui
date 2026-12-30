@@ -1,0 +1,63 @@
+---
+title: Tailwind CSS AI Sources
+description: Beautiful, modern AI sources for Tailwind CSS. Use it to list the links behind a reply, like docs pages or articles. Easily customizable.
+---
+
+Use the sources to list the links behind a reply, like docs pages or articles. To cite one inside the sentence it supports, use an [inline citation](/examples/ai/inline-citation).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">How do I start an Astro app with pnpm?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <p>Run pnpm create astro@latest and follow the prompts. It scaffolds the project and installs the dependencies.</p>
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="sources-demo" class="trace-line" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+            <span class="trace-title">Used 3 sources</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#sources-demo">
+            <div class="trace-content">
+              <div class="trace">
+                <a href="https://docs.astro.build/en/install-and-setup/" target="_blank" rel="noreferrer" class="trace-line">
+                  <span class="trace-title">
+                    Install Astro | docs.astro.build
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </span>
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+                </a>
+                <a href="https://www.npmjs.com/package/create-astro" target="_blank" rel="noreferrer" class="trace-line">
+                  <span class="trace-title">
+                    create-astro | npmjs.com
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </span>
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+                </a>
+                <a href="https://pnpm.io/cli/create" target="_blank" rel="noreferrer" class="trace-line">
+                  <span class="trace-title">
+                    pnpm create | pnpm.io
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </span>
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Put a [trace](/components/trace) of links in the `trace-content`, and list each page once.

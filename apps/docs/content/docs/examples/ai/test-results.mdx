@@ -1,0 +1,230 @@
+---
+title: Tailwind CSS Test Results
+description: Beautiful, modern test results for Tailwind CSS. Use it to show a test run by suite, like after an agent changes your code. Easily customizable.
+---
+
+Use the test results to show a run by suite, with the error of each failed test. For the raw output of the command, use a [terminal](/examples/ai/terminal).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Run the checkout tests.</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="tests-demo" class="trace-line trace-line-error" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></span>
+            <span class="trace-title">Ran 5 tests, 1 failed</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#tests-demo">
+            <div class="trace-content">
+              <div class="trace">
+                <div class="trace-item">
+                  <button type="button" id="tests-demo-cart" class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+                    <span class="trace-title">cart.test.ts, 3 tests</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible" data-sp-toggle="#tests-demo-cart">
+                    <div class="trace-content">
+                      <div class="trace">
+                        <div class="trace-line">
+                          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                          <span class="trace-title">adds an item</span>
+                        </div>
+                        <div class="trace-line">
+                          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                          <span class="trace-title">removes an item</span>
+                        </div>
+                        <div class="trace-line">
+                          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                          <span class="trace-title">applies a discount code</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="trace-item">
+                  <button type="button" id="tests-demo-payment" class="trace-line trace-line-error" aria-expanded="true">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+                    <span class="trace-title">payment.test.ts, 2 tests, 1 failed</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible expanded" data-sp-toggle="#tests-demo-payment">
+                    <div class="trace-content">
+                      <div class="trace">
+                        <div class="trace-line">
+                          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                          <span class="trace-title">charges the saved card</span>
+                        </div>
+                        <div class="trace-item">
+                          <button type="button" id="tests-demo-retry" class="trace-line trace-line-error" aria-expanded="true">
+                            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+                            <span class="trace-title"><span class="sr-only">Failed: </span>retries a declined card</span>
+                            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                          </button>
+                          <div class="collapsible expanded" data-sp-toggle="#tests-demo-retry">
+                            <div class="trace-content">
+                              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                                <pre class="code-block-content max-h-64" tabindex="0"><code>Expected 2 charge attempts, received 1
+
+  at Object.&lt;anonymous&gt; (src/payment.test.ts:58:22)</code></pre>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>One test failed. The payment client does not retry a declined card, so the second attempt never happens.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Nest a [trace](/components/trace) for the suites in the run, and one for the tests in each suite.
+
+## Running tests
+
+Start with a plain line, and make it a `trace-item` when the results are in.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-line trace-line-running">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></span>
+    <span class="trace-title">Running pnpm test checkout</span>
+  </div>
+</div>
+```
+
+## Test suites
+
+Open the suites with a failure and leave the others closed. Say it in the title when a test was skipped.
+
+```html preview preset=base
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="tests-suites" class="trace-line trace-line-error" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></svg></span>
+      <span class="trace-title">Ran 8 tests, 2 failed, 1 skipped</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#tests-suites">
+      <div class="trace-content">
+        <div class="trace">
+          <div class="trace-item">
+            <button type="button" id="tests-suites-auth" class="trace-line">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+              <span class="trace-title">auth.test.ts, 3 tests</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible" data-sp-toggle="#tests-suites-auth">
+              <div class="trace-content">
+                <div class="trace">
+                  <div class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span class="trace-title">logs in with valid credentials</span>
+                  </div>
+                  <div class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span class="trace-title">rejects an invalid password</span>
+                  </div>
+                  <div class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span class="trace-title">refreshes an expired token</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="trace-item">
+            <button type="button" id="tests-suites-api" class="trace-line trace-line-error" aria-expanded="true">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+              <span class="trace-title">user-api.test.ts, 3 tests, 1 failed, 1 skipped</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible expanded" data-sp-toggle="#tests-suites-api">
+              <div class="trace-content">
+                <div class="trace">
+                  <div class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span class="trace-title">creates a user</span>
+                  </div>
+                  <div class="trace-item">
+                    <button type="button" id="tests-suites-api-update" class="trace-line trace-line-error">
+                      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+                      <span class="trace-title"><span class="sr-only">Failed: </span>updates a user profile</span>
+                      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                    </button>
+                    <div class="collapsible" data-sp-toggle="#tests-suites-api-update">
+                      <div class="trace-content">
+                        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                          <pre class="code-block-content max-h-64" tabindex="0"><code>Expected status 200, received 500
+
+  at Object.&lt;anonymous&gt; (src/user-api.test.ts:45:12)</code></pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/></svg></span>
+                    <span class="trace-title">deletes a user, skipped</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="trace-item">
+            <button type="button" id="tests-suites-db" class="trace-line trace-line-error" aria-expanded="true">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+              <span class="trace-title">db.test.ts, 2 tests, 1 failed</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible expanded" data-sp-toggle="#tests-suites-db">
+              <div class="trace-content">
+                <div class="trace">
+                  <div class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                    <span class="trace-title">connects to the database</span>
+                  </div>
+                  <div class="trace-item">
+                    <button type="button" id="tests-suites-db-slow" class="trace-line trace-line-error">
+                      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>
+                      <span class="trace-title"><span class="sr-only">Failed: </span>times out a slow query</span>
+                      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                    </button>
+                    <div class="collapsible" data-sp-toggle="#tests-suites-db-slow">
+                      <div class="trace-content">
+                        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                          <pre class="code-block-content max-h-64" tabindex="0"><code>Exceeded timeout of 5000 ms for a test.
+
+  at Object.&lt;anonymous&gt; (src/db.test.ts:22:3)</code></pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```

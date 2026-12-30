@@ -1,0 +1,110 @@
+---
+title: Tailwind CSS Chat Message with Actions
+description: Beautiful, modern chat message with actions for Tailwind CSS. Use it to add buttons under a message, like copy, edit, and retry. Easily customizable.
+---
+
+Use the message with actions to put buttons under a message in an AI chat, like copy, edit, and retry. For the message layout on its own, use the [message](/components/message) component.
+
+```html preview preset=base
+<div id="message-actions" class="flex w-full max-w-md flex-col gap-8">
+  <div class="message message-end">
+    <div class="message-content gap-2">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">How do I add a settings dialog? It should open from the gear icon in the header.</div>
+      </div>
+      <div class="message-footer px-0">
+        <button type="button" id="actions-user-copy" class="group btn btn-icon btn-ghost btn-sm" data-copy aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-data-copied:hidden"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden group-data-copied:block"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+        <div class="tooltip" data-sp-toggle="#actions-user-copy">Copy</div>
+        <button type="button" id="actions-user-edit" class="btn btn-icon btn-ghost btn-sm" aria-label="Edit">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+        </button>
+        <div class="tooltip" data-sp-toggle="#actions-user-edit">Edit</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-2">
+      <div class="flex flex-col gap-4" data-text>
+        <p>Add a dialog and point it at the gear button in <code class="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]">header.html</code>.</p>
+        <div class="code-block">
+          <div class="code-block-header">
+            <div class="code-block-title">HTML</div>
+            <div class="code-block-actions">
+              <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </button>
+            </div>
+          </div>
+          <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">dialog</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">class</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"dialog"</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">data-sp-toggle</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"#gear"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span>
+<span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">class</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"dialog-panel"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;...&lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span>
+<span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">dialog</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></code></pre>
+        </div>
+        <p>Put the settings form in <code class="rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]">dialog-content</code>. Focus moves into the dialog when it opens, and <strong>Esc</strong> closes it.</p>
+      </div>
+      <div class="message-footer -ms-2 px-0">
+        <button type="button" id="actions-reply-copy" class="group btn btn-icon btn-ghost btn-sm" data-copy aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-data-copied:hidden"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden group-data-copied:block"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+        <div class="tooltip" data-sp-toggle="#actions-reply-copy">Copy</div>
+        <button type="button" id="actions-reply-good" class="btn btn-icon btn-ghost btn-sm aria-pressed:[&>svg]:fill-current" aria-pressed="false" aria-label="Good response">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/><path d="M7 10v12"/></svg>
+        </button>
+        <div class="tooltip" data-sp-toggle="#actions-reply-good">Good response</div>
+        <button type="button" id="actions-reply-bad" class="btn btn-icon btn-ghost btn-sm aria-pressed:[&>svg]:fill-current" aria-pressed="false" aria-label="Bad response">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/><path d="M17 14V2"/></svg>
+        </button>
+        <div class="tooltip" data-sp-toggle="#actions-reply-bad">Bad response</div>
+        <button type="button" id="actions-reply-retry" class="btn btn-icon btn-ghost btn-sm" aria-label="Retry">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <div class="tooltip" data-sp-toggle="#actions-reply-retry">Retry</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  {
+    const actions = document.getElementById("message-actions");
+
+    const copy = async (button) => {
+      const parts = button.closest(".message-content").querySelectorAll(".bubble-content, [data-text] > *");
+      const text = [...parts].map((part) => (part.matches(".code-block") ? sp.codeBlock(part).text() : part.innerText));
+      try {
+        await navigator.clipboard.writeText(text.join("\n\n"));
+      } catch {
+        return;
+      }
+      button.dataset.copied = "";
+      button.ariaLabel = "Copied";
+      clearTimeout(button.timer);
+      button.timer = setTimeout(() => {
+        delete button.dataset.copied;
+        button.ariaLabel = "Copy";
+      }, 2000);
+    };
+
+    actions.addEventListener("click", (e) => {
+      const button = e.target.closest(".message-footer button");
+      if (!button) return;
+      if (button.ariaPressed) {
+        const pressed = button.ariaPressed === "true";
+        for (const other of button.parentElement.querySelectorAll("[aria-pressed]")) other.ariaPressed = "false";
+        button.ariaPressed = String(!pressed);
+      }
+      if (button.matches("[data-copy]")) copy(button);
+    });
+  }
+</script>
+```
+
+## Usage
+
+Put the buttons in the `message-footer` of a [message](/components/message), each with an `aria-label` and a [tooltip](/components/tooltip). Set `aria-pressed` on the ones that stay on.
+
+Copy the Markdown from the model instead of the text on the page when you have it.

@@ -1,0 +1,126 @@
+---
+title: Tailwind CSS AI Agent Task
+description: Beautiful, modern AI agent task for Tailwind CSS. Use it to show what an agent is working on, like the files it reads and edits. Easily customizable.
+---
+
+Use the task to show a piece of work and the steps in it as the agent takes them, like the files it reads and edits. For steps known up front, use a [plan](/examples/ai/plan).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Add Open Graph tags to the home page.</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="task-demo-1" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Found the project files</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#task-demo-1">
+            <div class="trace-content">
+              <div class="trace">
+                <div class="trace-line">
+                  <span class="trace-title">Searched for generateMetadata</span>
+                </div>
+                <div class="trace-line">
+                  <span class="trace-title">Read app/layout.tsx</span>
+                </div>
+                <div class="trace-line">
+                  <span class="trace-title">Read app/page.tsx</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="task-demo-2" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Updated the page metadata</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#task-demo-2">
+            <div class="trace-content">
+              <div class="trace">
+                <div class="trace-line">
+                  <span class="trace-title">Edited app/layout.tsx</span>
+                </div>
+                <div class="trace-line">
+                  <span class="trace-title">Edited app/page.tsx</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>Added Open Graph defaults to app/layout.tsx and a title, description and image for the home page in app/page.tsx.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Give each task a `trace-item` in one [trace](/components/trace), with its steps in a nested one.
+
+| State              | Class                | Title                              |
+| ------------------ | -------------------- | ---------------------------------- |
+| A step is running  | `trace-line-running` | Updating the page metadata         |
+| A step failed      | `trace-line-error`   | Failed to update the page metadata |
+| Every step is done | None                 | Updated the page metadata          |
+
+## Running task
+
+Keep the running task open, and close each one when it is done.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="task-running-1" class="trace-line">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <span class="trace-title">Found the project files</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible" data-sp-toggle="#task-running-1">
+      <div class="trace-content">
+        <div class="trace">
+          <div class="trace-line">
+            <span class="trace-title">Searched for generateMetadata</span>
+          </div>
+          <div class="trace-line">
+            <span class="trace-title">Read app/layout.tsx</span>
+          </div>
+          <div class="trace-line">
+            <span class="trace-title">Read app/page.tsx</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="trace-item">
+    <button type="button" id="task-running-2" class="trace-line trace-line-running" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+      <span class="trace-title">Updating the page metadata</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#task-running-2">
+      <div class="trace-content">
+        <div class="trace">
+          <div class="trace-line">
+            <span class="trace-title">Edited app/layout.tsx</span>
+          </div>
+          <div class="trace-line trace-line-running">
+            <span class="trace-title">Editing app/page.tsx</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```

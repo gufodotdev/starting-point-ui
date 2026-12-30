@@ -9,13 +9,13 @@ A shimmer effect that sweeps a highlight across text, like a thinking indicator.
 <div class="flex w-full max-w-sm flex-col gap-8">
   <span class="shimmer text-sm text-muted-foreground">Thinking...</span>
   <span class="shimmer text-sm text-muted-foreground">Generating a response</span>
-  <span class="shimmer font-medium">Reading 4 files</span>
+  <span class="shimmer font-medium text-muted-foreground">Reading 4 files</span>
 </div>
 ```
 
 ## Usage
 
-Add the `shimmer` class to any text element.
+Add the `shimmer` class to any text element. In dark mode, use muted text so the highlight stands out.
 
 | Class                       | Description                                                      |
 | --------------------------- | ---------------------------------------------------------------- |
@@ -29,7 +29,7 @@ Add the `shimmer` class to any text element.
 | `shimmer-none`              | Add to turn the effect off                                       |
 
 ```html
-<span class="shimmer">Thinking...</span>
+<span class="shimmer text-muted-foreground">Thinking...</span>
 ```
 
 ## Examples
@@ -58,8 +58,8 @@ Add `shimmer-color-<color>` to set the highlight color, with an opacity modifier
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
-  <span class="shimmer shimmer-color-blue-500/60 text-sm">Generating response...</span>
-  <span class="shimmer shimmer-color-[#378ADD] text-sm">Generating response...</span>
+  <span class="shimmer shimmer-color-blue-500/60 text-sm text-muted-foreground">Generating response...</span>
+  <span class="shimmer shimmer-color-[#378ADD] text-sm text-muted-foreground">Generating response...</span>
 </div>
 ```
 
@@ -69,19 +69,19 @@ Add `shimmer-duration-<number>` to set one sweep's duration in milliseconds. The
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
-  <span class="shimmer text-sm">Generating response...</span>
-  <span class="shimmer shimmer-duration-1000 text-sm">Generating response...</span>
+  <span class="shimmer text-sm text-muted-foreground">Generating response...</span>
+  <span class="shimmer shimmer-duration-1000 text-sm text-muted-foreground">Generating response...</span>
 </div>
 ```
 
 ### Shimmer spread
 
-Add `shimmer-spread-<number>` to set the highlight's width on the spacing scale, or an arbitrary length.
+Add `shimmer-spread-<number>` to set the highlight's width on the spacing scale, or any length.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
-  <span class="shimmer shimmer-spread-24 text-sm">Generating response...</span>
-  <span class="shimmer shimmer-spread-[5rem] text-sm">Generating response...</span>
+  <span class="shimmer shimmer-spread-24 text-sm text-muted-foreground">Generating response...</span>
+  <span class="shimmer shimmer-spread-[5rem] text-sm text-muted-foreground">Generating response...</span>
 </div>
 ```
 
@@ -91,7 +91,7 @@ Add `shimmer-angle-<number>` to tilt the highlight in degrees. The default is `2
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
-  <span class="shimmer shimmer-angle-45 text-sm">Generating response...</span>
+  <span class="shimmer shimmer-angle-45 text-sm text-muted-foreground">Generating response...</span>
 </div>
 ```
 
@@ -101,7 +101,7 @@ Add `shimmer-reverse` to sweep the highlight in the opposite direction.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
-  <span class="shimmer shimmer-reverse text-sm">Generating response...</span>
+  <span class="shimmer shimmer-reverse text-sm text-muted-foreground">Generating response...</span>
 </div>
 ```
 
@@ -111,7 +111,7 @@ Add `shimmer-once` to play a single sweep instead of looping.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
-  <span class="shimmer shimmer-duration-1100 shimmer-once text-sm">Response generated.</span>
+  <span class="shimmer shimmer-duration-1100 shimmer-once text-sm text-muted-foreground">Response generated.</span>
 </div>
 ```
 
@@ -121,7 +121,7 @@ Add `shimmer-none` to turn the effect off, for example at a breakpoint.
 
 ```html preview preset=sm
 <div class="flex w-full max-w-sm flex-col gap-8">
-  <span class="shimmer md:shimmer-none text-sm">Shimmering only below md</span>
+  <span class="shimmer md:shimmer-none text-sm text-muted-foreground">Shimmering only below md</span>
 </div>
 ```
 
@@ -132,7 +132,7 @@ Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
 ```html preview preset=sm dir=rtl
 <div id="shimmer-rtl-demo" dir="rtl" class="flex w-full max-w-sm flex-col gap-6">
   <span class="shimmer text-sm text-muted-foreground" data-i18n="thinking">جارٍ التفكير...</span>
-  <span class="shimmer font-medium" data-i18n="reading">قراءة 4 ملفات</span>
+  <span class="shimmer font-medium text-muted-foreground" data-i18n="reading">قراءة 4 ملفات</span>
 </div>
 
 <script>

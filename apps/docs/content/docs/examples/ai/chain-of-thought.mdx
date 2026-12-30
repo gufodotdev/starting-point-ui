@@ -1,0 +1,186 @@
+---
+title: Tailwind CSS Chain of Thought
+description: Beautiful, modern chain of thought for Tailwind CSS. Use it to show the steps behind an AI reply, like searches and the files it read. Easily customizable.
+---
+
+Use the chain of thought to show the steps behind a reply under one summary line, like searches and the files the agent read. For steps decided up front, use a [plan](/examples/ai/plan).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Why is the checkout deploy so slow?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="chain-demo" class="trace-line" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Researched in 3 steps</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#chain-demo">
+            <div class="trace-content">
+              <div class="trace">
+                <div class="trace-item">
+                  <button type="button" id="chain-demo-log" class="trace-line" aria-expanded="true">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span class="trace-title">Read the build log for dpl_8Kx2</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible expanded" data-sp-toggle="#chain-demo-log">
+                    <div class="trace-content">
+                      <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                        <pre class="code-block-content max-h-64" tabindex="0"><code>install    41s
+compile    38s
+images   3m 52s</code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="trace-item">
+                  <button type="button" id="chain-demo-web" class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span class="trace-title">Searched the web for next.js image cache key</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible" data-sp-toggle="#chain-demo-web">
+                    <div class="trace-content">
+                      <div class="trace">
+                        <a href="https://nextjs.org/docs/app/api-reference/components/image" target="_blank" rel="noreferrer" class="trace-line">
+                          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+                          <span class="trace-title">
+                            Image component | nextjs.org
+                            <span class="sr-only">(opens in a new tab)</span>
+                          </span>
+                          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+                        </a>
+                        <a href="https://vercel.com/docs/deployments/troubleshoot-a-build" target="_blank" rel="noreferrer" class="trace-line">
+                          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+                          <span class="trace-title">
+                            Troubleshooting build errors | vercel.com
+                            <span class="sr-only">(opens in a new tab)</span>
+                          </span>
+                          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="trace-item">
+                  <button type="button" id="chain-demo-code" class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <span class="trace-title">Searched the code for cacheKey</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible" data-sp-toggle="#chain-demo-code">
+                    <div class="trace-content">
+                      <div class="flex flex-wrap gap-1.5">
+                        <span class="badge badge-secondary max-w-full font-mono">
+                          <span class="truncate">next.config.ts</span>
+                        </span>
+                        <span class="badge badge-secondary max-w-full font-mono">
+                          <span class="truncate">scripts/optimize-images.ts</span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>Image optimization takes almost four minutes because its cache key includes the commit hash. Key it on the image directory instead.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Nest a [trace](/components/trace) with the steps in the `trace-content` of the summary line.
+
+| State   | Class                | Title                          |
+| ------- | -------------------- | ------------------------------ |
+| Running | `trace-line-running` | Searching the web for …        |
+| Done    | None                 | Searched the web for …         |
+| Failed  | `trace-line-error`   | Failed to search the web for … |
+
+## Running chain of thought
+
+Keep the summary open while the steps run, and close it once the reply starts.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="chain-running" class="trace-line trace-line-running" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+      <span class="trace-title">Researching</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#chain-running">
+      <div class="trace-content">
+        <div class="trace">
+          <div class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Read the build log for dpl_8Kx2</span>
+          </div>
+          <div class="trace-line trace-line-running">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+            <span class="trace-title">Searching the web for next.js image cache key</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+## Failed step
+
+Mark the step and the summary, and put the error in a small [code block](/components/code-block).
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="chain-failed" class="trace-line trace-line-error" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></span>
+      <span class="trace-title">Researched in 3 steps, 1 failed</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#chain-failed">
+      <div class="trace-content">
+        <div class="trace">
+          <div class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Read the build log for dpl_8Kx2</span>
+          </div>
+          <div class="trace-item">
+            <button type="button" id="chain-failed-web" class="trace-line trace-line-error" aria-expanded="true">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></span>
+              <span class="trace-title">Failed to search the web for next.js image cache key</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible expanded" data-sp-toggle="#chain-failed-web">
+              <div class="trace-content">
+                <div class="code-block code-block-muted code-block-sm code-block-wrap code-block-destructive">
+                  <pre class="code-block-content max-h-64" tabindex="0"><code>The search timed out after 30 seconds.</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Searched the code for cacheKey</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```

@@ -1,0 +1,63 @@
+---
+title: Tailwind CSS Inline Citation
+description: Beautiful, modern inline citation for Tailwind CSS. Use it to show the source of a sentence on hover, like in an AI reply. Easily customizable.
+---
+
+Use the inline citation to show the source of a sentence on hover, like in an AI reply. To list every source after the reply, use [sources](/examples/ai/sources).
+
+```html preview preset=base align=top
+<div class="flex w-full max-w-sm flex-col gap-3 text-sm leading-relaxed">
+  <div>
+    A server can stream a page in chunks, so the page shows up before every request finishes.
+    <button type="button" id="citation-1" class="btn btn-secondary btn-xs">developer.mozilla.org</button>
+    <div class="popover w-64 gap-1" data-sp-toggle="#citation-1" data-sp-mode="hover">
+      <div class="popover-title">Transfer-Encoding</div>
+      <p class="popover-description">Send a response as a series of chunks.</p>
+      <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Transfer-Encoding" target="_blank" rel="noreferrer" class="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline">
+        developer.mozilla.org
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+  <div>
+    Wrap a slow part of the page in a Suspense boundary and React sends the fallback first. When the data resolves, the finished HTML streams into the same response and replaces the fallback.
+    <button type="button" id="citation-2" class="btn btn-secondary btn-xs">react.dev</button>
+    <div class="popover w-64 gap-1" data-sp-toggle="#citation-2" data-sp-mode="hover">
+      <div class="popover-title">&lt;Suspense&gt;</div>
+      <p class="popover-description">Display a fallback until its children have finished loading.</p>
+      <a href="https://react.dev/reference/react/Suspense" target="_blank" rel="noreferrer" class="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline">
+        react.dev
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </div>
+    Server Components help here, because their code never ships to the browser.
+    <button type="button" id="citation-3" class="btn btn-secondary btn-xs">react.dev</button>
+    <div class="popover w-64 gap-1" data-sp-toggle="#citation-3" data-sp-mode="hover">
+      <div class="popover-title">Server Components</div>
+      <p class="popover-description">Components that render ahead of time, on the server.</p>
+      <a href="https://react.dev/reference/rsc/server-components" target="_blank" rel="noreferrer" class="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline">
+        react.dev
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+  <div>
+    In Next.js, a loading.tsx file does the same for a whole route segment.
+    <button type="button" id="citation-4" class="btn btn-secondary btn-xs">nextjs.org</button>
+    <div class="popover w-64 gap-1" data-sp-toggle="#citation-4" data-sp-mode="hover">
+      <div class="popover-title">loading.js</div>
+      <p class="popover-description">Show an instant loading state for a route segment.</p>
+      <a href="https://nextjs.org/docs/app/api-reference/file-conventions/loading" target="_blank" rel="noreferrer" class="w-fit text-xs text-muted-foreground underline-offset-4 hover:underline">
+        nextjs.org
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Point a [popover](/components/popover) with `data-sp-mode="hover"` at the button of each citation, and put it right after the button. Use a `<div>` for the paragraph, as a `<p>` can't hold a popover.
+
+Add `leading-relaxed` to the text to keep its lines evenly spaced.

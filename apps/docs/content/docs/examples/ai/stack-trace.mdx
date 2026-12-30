@@ -1,0 +1,136 @@
+---
+title: Tailwind CSS Stack Trace
+description: Beautiful, modern stack trace for Tailwind CSS. Use it to show an error with its frames, like when a command fails in an AI chat. Easily customizable.
+---
+
+Use the stack trace to show an error and the frames that led to it, like when a command fails. For output without frames, use a [terminal](/examples/ai/terminal).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Reset the database and seed it.</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="stack-demo-reset" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran pnpm prisma migrate reset --skip-seed</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#stack-demo-reset">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>Database reset successful
+
+The following migrations have been applied:
+
+migrations/
+  └─ 20260912_init/
+  └─ 20260920_add_profiles/</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="stack-demo-seed" class="trace-line trace-line-error" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Failed: TypeError: Cannot read properties of undefined (reading 'email')</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#stack-demo-seed">
+            <div class="trace-content flex flex-col gap-2">
+              <p class="font-mono text-xs text-destructive">TypeError: Cannot read properties of undefined (reading 'email')</p>
+              <div class="trace">
+                <a href="#prisma/seed.ts:27" class="trace-line">
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+                  <span class="trace-title">seedUsers in prisma/seed.ts:27</span>
+                </a>
+                <a href="#prisma/seed.ts:51" class="trace-line">
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+                  <span class="trace-title">main in prisma/seed.ts:51</span>
+                </a>
+                <div class="trace-item">
+                  <button type="button" id="stack-demo-seed-inner" class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></span>
+                    <span class="trace-title">4 framework frames</span>
+                    <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                  </button>
+                  <div class="collapsible" data-sp-toggle="#stack-demo-seed-inner">
+                    <div class="trace-content">
+                      <ol class="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs" tabindex="0">
+                        <li class="whitespace-nowrap">at Module._compile (node:internal/modules/cjs/loader:1554:14)</li>
+                        <li class="whitespace-nowrap">at Object.transformer (node_modules/tsx/dist/register.cjs:3:1104)</li>
+                        <li class="whitespace-nowrap">at Module.load (node:internal/modules/cjs/loader:1289:32)</li>
+                        <li class="whitespace-nowrap">at process.processTicksAndRejections (node:internal/process/task_queues:105:5)</li>
+                      </ol>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>The migrations ran, but the seed failed in seedUsers. One fixture has no profile, so reading profile.email fails.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Make the error the title of a `trace-item` from the [trace](/components/trace) component. Long titles are cut off, so repeat the full error above the frames.
+
+## Frame links
+
+Link your own frames to the file and line, and put the framework's frames in a closed line.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="stack-frames" class="trace-line trace-line-error" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg></span>
+      <span class="trace-title">Failed: TypeError: Cannot read properties of undefined (reading 'total')</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#stack-frames">
+      <div class="trace-content flex flex-col gap-2">
+        <p class="font-mono text-xs text-destructive">TypeError: Cannot read properties of undefined (reading 'total')</p>
+        <div class="trace">
+          <a href="#app/lib/billing.ts:42" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+            <span class="trace-title">formatInvoice in app/lib/billing.ts:42</span>
+          </a>
+          <a href="#app/components/invoice-row.tsx:18" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg></span>
+            <span class="trace-title">InvoiceRow in app/components/invoice-row.tsx:18</span>
+          </a>
+          <div class="trace-item">
+            <button type="button" id="stack-frames-inner" class="trace-line">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></svg></span>
+              <span class="trace-title">4 framework frames</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible" data-sp-toggle="#stack-frames-inner">
+              <div class="trace-content">
+                <ol class="flex flex-col gap-1 overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs" tabindex="0">
+                  <li class="whitespace-nowrap">at renderWithHooks (node_modules/react-dom/cjs/react-dom.development.js:14985:18)</li>
+                  <li class="whitespace-nowrap">at beginWork (node_modules/react-dom/cjs/react-dom.development.js:19049:16)</li>
+                  <li class="whitespace-nowrap">at performUnitOfWork (node_modules/react-dom/cjs/react-dom.development.js:22776:12)</li>
+                  <li class="whitespace-nowrap">at workLoopSync (node_modules/react-dom/cjs/react-dom.development.js:22707:5)</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```

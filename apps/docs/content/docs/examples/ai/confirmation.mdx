@@ -1,0 +1,99 @@
+---
+title: Tailwind CSS Tool Call Confirmation
+description: Beautiful, modern tool call confirmation for Tailwind CSS. Use it to ask before an AI agent acts, like deleting files. Easily customizable.
+---
+
+Use the confirmation to ask for a yes or no before an agent runs a tool, like a command that deletes files. To ask several questions, use a [questionnaire](/components/questionnaire).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Clean up the build folder.</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="confirmation-thought" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Thought</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#confirmation-thought">
+            <div class="trace-content">
+              The build output lives in dist. Deleting it cannot be undone, so I should ask before I run the command.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="confirmation-demo" class="item item-outline item-sm">
+        <div class="item-media item-media-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+        </div>
+        <div class="item-content">
+          <div class="item-title line-clamp-none">Run rm -rf dist?</div>
+          <div class="item-description line-clamp-none">It runs in this project.</div>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn btn-outline btn-sm" data-answer="confirmation-denied">Deny</button>
+          <button type="button" class="btn btn-sm" data-answer="confirmation-approved">Approve</button>
+        </div>
+      </div>
+      <div id="confirmation-approved" class="flex flex-col gap-4 outline-none" tabindex="-1" hidden>
+        <div class="trace">
+          <div class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran rm -rf dist</span>
+          </div>
+        </div>
+        <p>Removed the dist folder.</p>
+      </div>
+      <div id="confirmation-denied" class="flex flex-col gap-4 outline-none" tabindex="-1" hidden>
+        <div class="trace">
+          <div class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Denied rm -rf dist</span>
+          </div>
+        </div>
+        <p>Okay, I left the dist folder in place.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById("confirmation-demo").addEventListener("click", (e) => {
+    const button = e.target.closest("[data-answer]");
+    if (!button) return;
+    const answer = document.getElementById(button.dataset.answer);
+    e.currentTarget.hidden = true;
+    answer.hidden = false;
+    answer.focus();
+  });
+</script>
+```
+
+## Usage
+
+Ask the question in an outlined [item](/components/item) below the [trace](/components/trace) with the steps so far. Add `line-clamp-none` to its texts, so nothing that people approve is cut off.
+
+## Answered confirmation
+
+Replace the item with a `trace-line` that says what happened.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+    <span class="trace-title">Ran pnpm install</span>
+  </div>
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+    <span class="trace-title">Denied rm -rf dist</span>
+  </div>
+</div>
+```

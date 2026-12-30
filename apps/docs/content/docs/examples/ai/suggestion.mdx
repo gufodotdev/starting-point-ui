@@ -1,0 +1,89 @@
+---
+title: Tailwind CSS Prompt Suggestions
+description: Beautiful, modern prompt suggestions for Tailwind CSS. Use them to offer messages to send in one click, like in an empty AI chat. Easily customizable.
+---
+
+Use the suggestions to offer prompts that people send in one click, like at the start of a chat. For questions the agent needs answered, use a [questionnaire](/components/questionnaire).
+
+```html preview preset=base
+<div id="suggestion-demo" class="flex w-full max-w-lg flex-col gap-6">
+  <div class="flex flex-col gap-4 text-sm" data-turn hidden>
+    <div class="message message-end">
+      <div class="message-content">
+        <div class="bubble bubble-muted">
+          <div class="bubble-content whitespace-pre-wrap"></div>
+        </div>
+      </div>
+    </div>
+    <div class="message">
+      <div class="message-content gap-4">
+        <p data-reply></p>
+      </div>
+    </div>
+  </div>
+  <div class="flex flex-col gap-2">
+    <div class="scroll-fade-x scrollbar-none -m-1 flex gap-2 overflow-x-auto overscroll-x-contain p-1">
+      <button type="button" class="btn btn-outline btn-sm" data-reply="Added a toggle to the site header. It switches the dark class on the page.">Add a dark mode toggle</button>
+      <button type="button" class="btn btn-outline btn-sm" data-reply="The build failed on a missing import in app/page.tsx. I added it and the build passes.">Fix the failing build</button>
+      <button type="button" class="btn btn-outline btn-sm" data-reply="Added four tests in signup-form.test.tsx. They cover the empty, invalid and valid states.">Write tests for the form</button>
+      <button type="button" class="btn btn-outline btn-sm" data-reply="Ran the codemod and bumped next to 16. Two routes needed async params, so I updated them.">Upgrade to Next.js 16</button>
+      <button type="button" class="btn btn-outline btn-sm" data-reply="Added a loading.tsx to the dashboard route. It shows skeletons while the data loads.">Add a loading state</button>
+      <button type="button" class="btn btn-outline btn-sm" data-reply="Three packages are not imported anywhere: lodash, moment and classnames. Should I remove them?">Find unused dependencies</button>
+    </div>
+    <form>
+      <div class="input-group">
+        <textarea class="textarea p-3" name="message" aria-label="Message" placeholder="Ask the agent to change your code..."></textarea>
+        <div class="input-group-addon input-group-addon-block-end">
+          <button type="button" class="btn btn-icon btn-outline btn-sm rounded-full" aria-label="Attach files">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </button>
+          <button type="submit" class="btn btn-icon btn-sm ms-auto rounded-full" aria-label="Send" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  {
+    const demo = document.getElementById("suggestion-demo");
+    const form = demo.querySelector("form");
+    const text = form.querySelector("textarea");
+    const send = form.querySelector("[type=submit]");
+    const turn = demo.querySelector("[data-turn]");
+
+    const show = (prompt, reply) => {
+      turn.querySelector(".bubble-content").textContent = prompt;
+      turn.querySelector("p[data-reply]").textContent = reply;
+      turn.hidden = false;
+    };
+
+    demo.addEventListener("click", (e) => {
+      const button = e.target.closest("button[data-reply]");
+      if (button) show(button.textContent, button.dataset.reply);
+    });
+
+    text.addEventListener("input", () => (send.disabled = !text.value.trim()));
+
+    text.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      if (!send.disabled) form.requestSubmit();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      show(text.value.trim(), "This demo only knows the suggestions. Pick one.");
+      text.value = "";
+      send.disabled = true;
+      text.focus();
+    });
+  }
+</script>
+```
+
+## Usage
+
+Put a row of small [buttons](/components/button) above the [prompt input](/examples/ai/prompt-input). Add `scroll-fade-x` and `overflow-x-auto` to keep them in one row that scrolls when they don't fit.

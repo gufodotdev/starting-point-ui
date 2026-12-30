@@ -109,7 +109,7 @@ async function NavGroupList({
 }
 
 function dropUseIt(blurb: string) {
-  return blurb.replace(/^Use it to /, "").replace(/^./, (c) => c.toUpperCase());
+  return blurb.replace(/^Use (it|them) to /, "").replace(/^./, (c) => c.toUpperCase());
 }
 
 function ComponentsList() {
@@ -120,7 +120,7 @@ function ExamplesList({ group }: { group: string }) {
   return <NavGroupList group={group} transformBlurb={dropUseIt} />;
 }
 
-async function Example({ category, style, page, height }: { category: string; style: string; page: string; height?: string }) {
+async function Example({ category, style, page, height, open }: { category: string; style: string; page: string; height?: string; open?: string }) {
   const code = readExampleFile(category, style, page);
   if (code === null) throw new Error(`Missing example ${category}/${style}/${page}, run npm run examples`);
   return (
@@ -128,6 +128,7 @@ async function Example({ category, style, page, height }: { category: string; st
       category={category}
       style={style}
       page={{ slug: page, name: page.replaceAll("-", " "), height: height ? Number(height) : undefined }}
+      open={open}
       code={code}
       html={await highlightExample(code)}
     />
