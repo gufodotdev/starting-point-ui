@@ -41,6 +41,7 @@ export const docsNav: NavGroup[] = [
       { title: "Accordion", href: "/components/accordion" },
       { title: "Action Bar", href: "/components/action-bar" },
       { title: "Alert", href: "/components/alert" },
+      { title: "Attachment", href: "/components/attachment" },
       { title: "Avatar", href: "/components/avatar" },
       { title: "Badge", href: "/components/badge" },
       { title: "Brand", href: "/components/brand" },

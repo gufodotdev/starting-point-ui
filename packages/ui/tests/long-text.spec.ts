@@ -10,6 +10,11 @@ for (const [name, html] of [
     `<div class="marker marker-separator"><div class="marker-content inline-flex items-center gap-2">Replaced the cookie session with signed tokens everywhere <button class="btn btn-xs">Restore</button></div></div>`,
   ],
   ["wrapped code block", `<div class="code-block code-block-wrap"><pre class="code-block-content"><code>${LONG}</code></pre></div>`],
+  ["attachment", `<div class="attachment"><div class="attachment-content"><span class="attachment-title">${LONG}</span></div></div>`],
+  [
+    "attachment group in a sent message",
+    `<div class="message message-end"><div class="message-content"><div class="attachment-group"><div class="attachment"><div class="attachment-content"><span class="attachment-title">${LONG}</span></div></div></div></div></div>`,
+  ],
 ]) {
   test(`${name} stays inside its container`, async ({ page }) => {
     await page.goto("/styled.html");

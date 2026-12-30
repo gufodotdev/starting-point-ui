@@ -1,0 +1,138 @@
+@utility attachment {
+  @layer l1.l2 {
+    @apply relative isolate flex w-fit max-w-full min-w-40 shrink-0 flex-wrap items-center gap-2 rounded-xl border bg-card text-sm text-card-foreground transition-colors focus-within:ring-1 focus-within:ring-ring/50;
+
+    &:has(> .attachment-trigger) {
+      @apply hover:bg-muted/50;
+    }
+    &:has(.attachment-content) {
+      @apply px-2.5 py-2;
+    }
+    &:has(.attachment-media) {
+      @apply p-2;
+    }
+  }
+}
+
+@utility attachment-sm {
+  @layer l1 {
+    @apply gap-2.5 text-xs;
+
+    &:has(.attachment-content) {
+      @apply px-2 py-1.5;
+    }
+    &:has(.attachment-media) {
+      @apply p-1.5;
+    }
+  }
+}
+
+@utility attachment-xs {
+  @layer l1 {
+    @apply gap-1.5 rounded-lg text-xs;
+
+    &:has(.attachment-content) {
+      @apply px-1.5 py-1;
+    }
+    &:has(.attachment-media) {
+      @apply p-1;
+    }
+  }
+}
+
+@utility attachment-vertical {
+  @layer l1 {
+    @apply w-24 min-w-0 flex-col items-stretch has-[.attachment-content]:w-30;
+  }
+}
+
+@utility attachment-idle {
+  @layer l1 {
+    @apply border-dashed;
+  }
+}
+
+@utility attachment-loading {
+  @layer l1 {
+    & .attachment-media-image {
+      @apply opacity-60;
+    }
+    & .attachment-title {
+      @apply shimmer dark:text-muted-foreground;
+    }
+  }
+}
+
+@utility attachment-error {
+  @layer l1 {
+    @apply border-destructive/30;
+
+    & .attachment-media {
+      @apply bg-destructive/10 text-destructive;
+    }
+    & .attachment-media-image {
+      @apply opacity-60;
+    }
+    & .attachment-description {
+      @apply text-destructive/80;
+    }
+  }
+}
+
+@utility attachment-media {
+  @layer l1.l2 {
+    @apply relative flex aspect-square w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-foreground;
+    @apply in-[.attachment-sm]:w-8 in-[.attachment-xs]:w-7 in-[.attachment-xs]:rounded-md in-[.attachment-vertical]:w-full;
+    @apply [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 in-[.attachment-xs]:[&_svg:not([class*='size-'])]:size-3.5 in-[.attachment-vertical]:[&_svg:not([class*='size-'])]:size-6;
+  }
+}
+
+@utility attachment-media-image {
+  @layer l1 {
+    & > img {
+      @apply aspect-square w-full object-cover;
+    }
+  }
+}
+
+@utility attachment-content {
+  @layer l1.l2 {
+    @apply max-w-full min-w-0 flex-1 leading-tight in-[.attachment-vertical]:px-1;
+  }
+}
+
+@utility attachment-title {
+  @layer l1.l2 {
+    @apply block max-w-full min-w-0 truncate font-medium;
+  }
+}
+
+@utility attachment-description {
+  @layer l1.l2 {
+    @apply mt-0.5 block max-w-full min-w-0 truncate text-xs text-muted-foreground;
+  }
+}
+
+@utility attachment-actions {
+  @layer l1.l2 {
+    @apply relative z-20 flex shrink-0 items-center;
+    @apply in-[.attachment-vertical]:absolute in-[.attachment-vertical]:end-3 in-[.attachment-vertical]:top-3 in-[.attachment-vertical]:gap-1;
+  }
+}
+
+@utility attachment-trigger {
+  @layer l1.l2 {
+    @apply absolute inset-0 z-10 cursor-pointer rounded-[inherit] outline-none focus-visible:outline-hidden;
+  }
+}
+
+@utility attachment-group {
+  @layer l1.l2 {
+    @apply flex max-w-full min-w-0 snap-x snap-mandatory scroll-px-1 gap-3 overflow-x-auto overscroll-x-contain py-1;
+    @apply scroll-fade-x scrollbar-none;
+
+    & > .attachment {
+      @apply flex-none snap-start;
+    }
+  }
+}

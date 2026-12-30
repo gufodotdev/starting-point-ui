@@ -1,0 +1,492 @@
+---
+title: File Attachment
+description: Beautiful, modern file attachment component for Tailwind CSS. Use it to show an attached file, like in a chat message or an upload list. Easily customizable.
+---
+
+A card for one file, with its name, upload state, and actions. For rows without a file, use an [item](/components/item).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-3">
+  <div class="attachment-group">
+    <div class="attachment attachment-vertical">
+      <div class="attachment-media attachment-media-image">
+        <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">workspace.png</span>
+        <span class="attachment-description">PNG · 820 KB</span>
+      </div>
+    </div>
+    <div class="attachment attachment-vertical">
+      <div class="attachment-media attachment-media-image">
+        <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="Desk" />
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">desk-reference.jpg</span>
+        <span class="attachment-description">JPG · 1.1 MB</span>
+      </div>
+    </div>
+    <div class="attachment attachment-vertical">
+      <div class="attachment-media attachment-media-image">
+        <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">office-reference.jpg</span>
+        <span class="attachment-description">JPG · 940 KB</span>
+      </div>
+    </div>
+  </div>
+  <div class="attachment attachment-loading w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">sales-dashboard.pdf</span>
+      <span class="attachment-description">Uploading · 64%</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Cancel upload">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="attachment w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">message-renderer.tsx</span>
+      <span class="attachment-description">TypeScript · 12 KB</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove message-renderer.tsx">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Add the `attachment` class to a container, then pick the parts the file needs.
+
+| Class                             | Description                                              |
+| --------------------------------- | -------------------------------------------------------- |
+| `attachment`                      | Add to the container for one file                        |
+| `attachment-sm` / `attachment-xs` | Add to `attachment` for a compact size                   |
+| `attachment-vertical`             | Add to `attachment` to put the media above the text      |
+| `attachment-idle`                 | Add to `attachment` for a file that isn't uploaded yet   |
+| `attachment-loading`              | Add to `attachment` while it uploads or is processed     |
+| `attachment-error`                | Add to `attachment` when the upload failed               |
+| `attachment-media`                | Add to the element holding the icon or image             |
+| `attachment-media-image`          | Add to `attachment-media` for an image preview           |
+| `attachment-content`              | Add to the block holding the text                        |
+| `attachment-title`                | Add to the file name                                     |
+| `attachment-description`          | Add to the file type, size, or upload state              |
+| `attachment-actions`              | Add to the element holding the buttons                   |
+| `attachment-trigger`              | Add to an `<a>` or `<button>` that covers the whole card |
+| `attachment-group`                | Add to a wrapper that scrolls attachments sideways       |
+
+```html
+<div class="attachment">
+  <div class="attachment-media">
+    <svg>...</svg>
+  </div>
+  <div class="attachment-content">
+    <span class="attachment-title">report.pdf</span>
+    <span class="attachment-description">PDF · 2.4 MB</span>
+  </div>
+  <div class="attachment-actions">
+    <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove report.pdf">
+      <svg>...</svg>
+    </button>
+  </div>
+</div>
+```
+
+## Examples
+
+### Image attachment
+
+Put an `<img>` in an `attachment-media attachment-media-image`, and link to the full image.
+
+```html preview preset=base
+<div class="w-full max-w-sm">
+  <div class="attachment-group">
+    <div class="attachment attachment-vertical">
+      <div class="attachment-media attachment-media-image">
+        <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">workspace.png</span>
+        <span class="attachment-description">PNG · 820 KB</span>
+      </div>
+      <div class="attachment-actions">
+        <button type="button" class="btn btn-secondary btn-xs btn-icon" aria-label="Remove workspace.png">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <a class="attachment-trigger" href="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" target="_blank" rel="noreferrer" aria-label="Open workspace.png (opens in a new tab)"></a>
+    </div>
+    <div class="attachment attachment-vertical">
+      <div class="attachment-media attachment-media-image">
+        <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" alt="Desk" />
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">desk-reference.jpg</span>
+        <span class="attachment-description">JPG · 1.1 MB</span>
+      </div>
+      <div class="attachment-actions">
+        <button type="button" class="btn btn-secondary btn-xs btn-icon" aria-label="Remove desk-reference.jpg">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <a class="attachment-trigger" href="https://images.unsplash.com/photo-1497215728101-856f4ea42174?w=900&auto=format&fit=crop&q=80" target="_blank" rel="noreferrer" aria-label="Open desk-reference.jpg (opens in a new tab)"></a>
+    </div>
+    <div class="attachment attachment-vertical">
+      <div class="attachment-media attachment-media-image">
+        <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" alt="Office" />
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">office-reference.jpg</span>
+        <span class="attachment-description">JPG · 940 KB</span>
+      </div>
+      <div class="attachment-actions">
+        <button type="button" class="btn btn-secondary btn-xs btn-icon" aria-label="Remove office-reference.jpg">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <a class="attachment-trigger" href="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=900&auto=format&fit=crop&q=80" target="_blank" rel="noreferrer" aria-label="Open office-reference.jpg (opens in a new tab)"></a>
+    </div>
+  </div>
+</div>
+```
+
+### Attachment states
+
+Add `attachment-idle`, `attachment-loading`, or `attachment-error` to show the state.
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-2">
+  <div class="attachment attachment-idle w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">selected-file.pdf</span>
+      <span class="attachment-description">Ready to upload</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove selected-file.pdf">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="attachment attachment-loading w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">design-system.zip</span>
+      <span class="attachment-description">Uploading · 64%</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Cancel upload">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="attachment attachment-loading w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">market-research.pdf</span>
+      <span class="attachment-description">Processing document</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove market-research.pdf">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="attachment attachment-error w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">financial-model.xlsx</span>
+      <span class="attachment-description">Upload failed. Try again.</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Retry upload">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+      </button>
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove financial-model.xlsx">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="attachment w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">uploaded-report.pdf</span>
+      <span class="attachment-description">Uploaded · 1.8 MB</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove uploaded-report.pdf">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+```
+
+### Attachment sizes
+
+Add `attachment-sm` or `attachment-xs` for a compact card.
+
+```html preview preset=sm
+<div class="flex w-full max-w-sm flex-col gap-3">
+  <div class="attachment w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">Default attachment</span>
+      <span class="attachment-description">PDF · 2.4 MB</span>
+    </div>
+  </div>
+  <div class="attachment attachment-sm w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">Small attachment</span>
+      <span class="attachment-description">PDF · 2.4 MB</span>
+    </div>
+  </div>
+  <div class="attachment attachment-xs w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title">Extra small attachment</span>
+    </div>
+  </div>
+</div>
+```
+
+### Attachment group
+
+Wrap attachments in an `attachment-group` to scroll them in one row.
+
+```html preview preset=sm
+<div class="w-full max-w-sm">
+  <div class="attachment-group">
+    <div class="attachment w-64">
+      <div class="attachment-media">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">briefing-notes.pdf</span>
+        <span class="attachment-description">PDF · 1.4 MB</span>
+      </div>
+      <div class="attachment-actions">
+        <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove briefing-notes.pdf">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="attachment w-64">
+      <div class="attachment-media attachment-media-image">
+        <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900&auto=format&fit=crop&q=80" alt="Workspace" />
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">workspace.png</span>
+        <span class="attachment-description">PNG · 820 KB</span>
+      </div>
+      <div class="attachment-actions">
+        <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove workspace.png">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="attachment w-64">
+      <div class="attachment-media">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">customers.csv</span>
+        <span class="attachment-description">CSV · 18 KB</span>
+      </div>
+      <div class="attachment-actions">
+        <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove customers.csv">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="attachment w-64">
+      <div class="attachment-media">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg>
+      </div>
+      <div class="attachment-content">
+        <span class="attachment-title">renderer.tsx</span>
+        <span class="attachment-description">TSX · 12 KB</span>
+      </div>
+      <div class="attachment-actions">
+        <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove renderer.tsx">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Attachments in a message
+
+Put the attachments above the [bubble](/components/bubble) in the `message-content` of a [message](/components/message).
+
+```html preview preset=sm
+<div class="message message-end max-w-sm">
+  <div class="message-content">
+    <div class="attachment-group">
+      <div class="attachment attachment-sm w-44">
+        <div class="attachment-media">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        </div>
+        <div class="attachment-content">
+          <span class="attachment-title">briefing-notes.pdf</span>
+          <span class="attachment-description">PDF · 1.4 MB</span>
+        </div>
+      </div>
+      <div class="attachment attachment-sm w-44">
+        <div class="attachment-media">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+        </div>
+        <div class="attachment-content">
+          <span class="attachment-title">customers.csv</span>
+          <span class="attachment-description">CSV · 18 KB</span>
+        </div>
+      </div>
+    </div>
+    <div class="bubble bubble-muted">
+      <div class="bubble-content">Summarize these for the kickoff on Monday.</div>
+    </div>
+  </div>
+</div>
+```
+
+### Attachment with a dialog
+
+Point a [dialog](/components/dialog) at a `<button class="attachment-trigger">` to open a preview.
+
+```html preview preset=base
+<div class="attachment w-full max-w-sm">
+  <div class="attachment-media">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></svg>
+  </div>
+  <div class="attachment-content">
+    <span class="attachment-title">research-summary.pdf</span>
+    <span class="attachment-description">Open preview dialog</span>
+  </div>
+  <div class="attachment-actions">
+    <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Copy link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+    </button>
+    <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="Remove research-summary.pdf">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <button type="button" id="attachment-preview" class="attachment-trigger" aria-label="Preview research-summary.pdf"></button>
+</div>
+
+<dialog class="dialog" data-sp-toggle="#attachment-preview">
+  <div class="dialog-panel sm:max-w-md">
+    <button type="button" class="btn btn-ghost btn-xs btn-icon absolute top-3 right-3" aria-label="Close" data-sp-dismiss>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <div class="dialog-header">
+      <h2 class="dialog-title">research-summary.pdf</h2>
+      <p class="dialog-description">The attachment trigger fills the card and opens the dialog, while the actions stay independently clickable above it.</p>
+    </div>
+  </div>
+</dialog>
+```
+
+### RTL
+
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
+
+```html preview preset=sm dir=rtl
+<div id="attachment-rtl-demo" dir="rtl" class="flex w-full max-w-sm flex-col gap-3">
+  <div class="attachment attachment-loading w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title" data-i18n="uploading-title">لوحة المبيعات.pdf</span>
+      <span class="attachment-description" data-i18n="uploading">جارٍ الرفع · 64%</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="إلغاء الرفع">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="attachment w-full">
+    <div class="attachment-media">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+    </div>
+    <div class="attachment-content">
+      <span class="attachment-title" data-i18n="uploaded-title">التقرير السنوي.pdf</span>
+      <span class="attachment-description" data-i18n="uploaded">تم الرفع · 1.8 ميجابايت</span>
+    </div>
+    <div class="attachment-actions">
+      <button type="button" class="btn btn-ghost btn-xs btn-icon" aria-label="إزالة الملف">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  {
+    const translations = {
+      ar: {
+        dir: "rtl",
+        "uploading-title": "لوحة المبيعات.pdf",
+        uploading: "جارٍ الرفع · 64%",
+        "uploaded-title": "التقرير السنوي.pdf",
+        uploaded: "تم الرفع · 1.8 ميجابايت",
+      },
+      he: {
+        dir: "rtl",
+        "uploading-title": "לוח מכירות.pdf",
+        uploading: "מעלה · 64%",
+        "uploaded-title": "דוח שנתי.pdf",
+        uploaded: "הועלה · 1.8 מ״ב",
+      },
+      en: {
+        dir: "ltr",
+        "uploading-title": "sales-dashboard.pdf",
+        uploading: "Uploading · 64%",
+        "uploaded-title": "annual-report.pdf",
+        uploaded: "Uploaded · 1.8 MB",
+      },
+    };
+    window.addEventListener("message", (e) => {
+      const t = translations[e.data?.lang];
+      if (e.data?.type !== "sp-language" || !t) return;
+      document.getElementById("attachment-rtl-demo").dir = t.dir;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t[el.dataset.i18n];
+      });
+    });
+  }
+</script>
+```
