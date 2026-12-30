@@ -31,11 +31,13 @@ export const Expandable: Mixin = {
       return this._expanded && !this.el.classList.contains("expanding");
     },
 
-    _classChanged(this: SpInstance, writes: ClassWrite[]): void {
+    // Closes once all panels that the app closed along with this one have their
+    // class back, as Safari scrolls when one is measured while another is flat.
+    _classChanged(this: SpInstance, writes: ClassWrite[]): (() => void) | undefined {
       const wanted = wantedState(this.el, writes, ...STATE);
       if (wanted) this.expand({ animate: false }, true);
-      else if (wanted === false) this._collapse(true);
       this._keepClass();
+      return wanted === false ? () => this._collapse(true) : undefined;
     },
 
     _keepClass(this: SpInstance): void {

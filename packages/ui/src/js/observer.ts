@@ -176,9 +176,11 @@ export function start(componentList: ComponentFactory[], root: HTMLElement = doc
       rec.addedNodes.forEach((node) => eachMatch(node, initEl));
     }
     if (moved.size) remount(moved, focused);
+    const settle: ((() => void) | undefined)[] = [];
     rewritten.forEach((writes, el) => {
-      if (writes.some(({ own }) => !own)) instances.get(el)?.forEach((instance) => instance._classChanged?.(writes));
+      if (writes.some(({ own }) => !own)) instances.get(el)?.forEach((instance) => settle.push(instance._classChanged?.(writes)));
     });
+    settle.forEach((close) => close?.());
     updateParents(touched);
     if (changed || waiting || retargeted.size) relink(retargeted);
   }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter });
