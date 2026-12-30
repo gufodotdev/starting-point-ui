@@ -14,6 +14,7 @@ const EVENTS = [
   "collapse",
   "collapsed",
   "complete",
+  "copy",
   "expand",
   "expanded",
   "hidden",

@@ -1,0 +1,1305 @@
+---
+title: Code Block
+description: Beautiful, modern code block component for Tailwind CSS. Use it to show code with a copy button, like in docs or an AI chat. Easily customizable.
+---
+
+A frame for code, terminal output, and diffs, with a copy button. For a key, use a [kbd](/components/kbd).
+
+```html preview preset=base
+<div id="code-block-demo" class="code-block code-block-numbered max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg>
+      app/api/chat/route.ts
+    </div>
+    <div class="code-block-actions">
+      <button type="button" class="btn btn-icon btn-ghost aria-pressed:text-foreground" aria-pressed="false" aria-label="Wrap lines">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16-3 3 3 3"/><path d="M3 12h14.5a1 1 0 0 1 0 7H13"/><path d="M3 19h6"/><path d="M3 5h18"/></svg>
+      </button>
+      <button type="button" class="btn btn-icon btn-ghost" data-download aria-label="Download">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { streamText } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"ai"</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">async</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">POST</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">request</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Request</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">messages</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">await</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> request.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">json</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line code-block-line-highlighted">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">result</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">streamText</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="code-block-line code-block-line-highlighted"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    model: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"anthropic/claude-sonnet-4.5"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line code-block-line-highlighted"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    system: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"You are a helpful assistant. Answer in one short paragraph."</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line code-block-line-highlighted"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    messages,</span></span>
+<span class="code-block-line code-block-line-highlighted"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  })</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">toUIMessageStreamResponse</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+</div>
+
+<script>
+  {
+    const block = document.getElementById("code-block-demo");
+    block.querySelector("[aria-pressed]").addEventListener("click", (e) => {
+      const wrapped = block.classList.toggle("code-block-wrap");
+      e.currentTarget.setAttribute("aria-pressed", String(wrapped));
+    });
+    block.querySelector("[data-download]").addEventListener("click", () => {
+      const code = sp.codeBlock(block).text();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+      link.download = "route.ts";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+  }
+</script>
+```
+
+## Usage
+
+Put a `<pre class="code-block-content">` with a `<code>` inside in a `code-block`. Wrap each line in a `code-block-line` to number or mark lines. The colors come from a [highlighter](#syntax-highlighting).
+
+| Class                         | Description                                                            |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| `code-block`                  | Add to the container                                                   |
+| `code-block-sm`               | Add to `code-block` for smaller text and padding                       |
+| `code-block-wrap`             | Add to `code-block` to wrap long lines instead of scrolling            |
+| `code-block-numbered`         | Add to `code-block` to number the lines                                |
+| `code-block-destructive`      | Add to `code-block` for an error                                       |
+| `code-block-muted`            | Add to `code-block` for a muted background without a border            |
+| `code-block-inset`            | Add to `code-block` to frame the code on its own surface               |
+| `code-block-header`           | Add to the row above the code                                          |
+| `code-block-title`            | Add to the file name or label in the header                            |
+| `code-block-actions`          | Add to the element holding the buttons                                 |
+| `code-block-copy`             | Add to a `<button>` that copies the code, with a copy and a check icon |
+| `code-block-content`          | Add to the `<pre>`, with `tabindex="0"` so the keyboard can scroll it  |
+| `code-block-line`             | Add to a `<span>` around each line, with a line break in an empty one  |
+| `code-block-line-highlighted` | Add to `code-block-line` to highlight it                               |
+| `code-block-line-added`       | Add to `code-block-line` for an added line in a diff                   |
+| `code-block-line-removed`     | Add to `code-block-line` for a removed line in a diff                  |
+| `code-block-footer`           | Add to the row below the code                                          |
+
+```html
+<div class="code-block">
+  <div class="code-block-header">
+    <div class="code-block-title">app.js</div>
+    <div class="code-block-actions">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg>...</svg>
+        <svg>...</svg>
+      </button>
+    </div>
+  </div>
+  <pre class="code-block-content" tabindex="0"><code><span class="code-block-line">const a = 1</span>
+<span class="code-block-line">const b = 2</span></code></pre>
+</div>
+```
+
+## Examples
+
+### Basic code block
+
+Plain text needs no `code-block-line`.
+
+```html preview preset=sm
+<div class="code-block max-w-lg">
+  <pre class="code-block-content" tabindex="0"><code>$ pnpm build
+&gt; next build
+
+ ✓ Compiled successfully in 4.2s
+ ✓ Generating static pages (12/12)
+
+Route (app)                Size  First Load JS
+┌ ○ /                    1.9 kB         112 kB
+├ ○ /_not-found           993 B         103 kB
+└ ƒ /api/chat             141 B         102 kB</code></pre>
+</div>
+```
+
+### Code block with a header
+
+Put the title and buttons in a `code-block-header`. Set `data-sp-value` to copy other text.
+
+```html preview preset=sm
+<div class="code-block max-w-lg" data-sp-value="pnpm add ai @ai-sdk/react zod">
+  <div class="code-block-header">
+    <div class="code-block-title">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+      Terminal
+    </div>
+    <div class="code-block-actions">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre class="code-block-content" tabindex="0"><code>$ pnpm add ai @ai-sdk/react zod
+Packages: +14
+Progress: resolved 412, reused 398, downloaded 14, added 14, done
+
+Done in 2.8s using pnpm v10.18.0</code></pre>
+</div>
+```
+
+### Code block styles
+
+Add `code-block-muted` for a muted background, or `code-block-inset` to frame the code.
+
+```html preview preset=base
+<div class="flex w-full max-w-lg flex-col gap-6">
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="code-block-title">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg>
+        app/globals.css
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@import</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"tailwindcss"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@import</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"starting-point-ui"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre>
+  </div>
+  <div class="code-block code-block-muted">
+    <div class="code-block-header">
+      <div class="code-block-title">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg>
+        app/globals.css
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@import</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"tailwindcss"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@import</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"starting-point-ui"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre>
+  </div>
+  <div class="code-block code-block-inset">
+    <div class="code-block-header">
+      <div class="code-block-title">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/></svg>
+        app/globals.css
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@import</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"tailwindcss"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@import</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"starting-point-ui"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span></code></pre>
+  </div>
+</div>
+```
+
+### Code block with tabs
+
+Put a [tab list](/components/tabs) in the header to switch the code. The copy button copies the open tab.
+
+```html preview preset=base
+<div class="flex w-full max-w-lg flex-col gap-6">
+  <div class="code-block">
+    <div class="code-block-header">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-foreground"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+      <div class="tab-list h-7 bg-transparent p-0" aria-label="Package manager">
+        <button type="button" class="tab active" data-sp-toggle="#code-block-default-pnpm">pnpm</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-default-npm">npm</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-default-yarn">yarn</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-default-bun">bun</button>
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="tab-content active" id="code-block-default-pnpm">
+      <pre class="code-block-content" tabindex="0"><code>pnpm add starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-default-npm">
+      <pre class="code-block-content" tabindex="0"><code>npm install starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-default-yarn">
+      <pre class="code-block-content" tabindex="0"><code>yarn add starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-default-bun">
+      <pre class="code-block-content" tabindex="0"><code>bun add starting-point-ui</code></pre>
+    </div>
+  </div>
+  <div class="code-block code-block-muted">
+    <div class="code-block-header">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-foreground"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+      <div class="tab-list h-7 bg-transparent p-0" aria-label="Package manager">
+        <button type="button" class="tab active" data-sp-toggle="#code-block-muted-pnpm">pnpm</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-muted-npm">npm</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-muted-yarn">yarn</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-muted-bun">bun</button>
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="tab-content active" id="code-block-muted-pnpm">
+      <pre class="code-block-content" tabindex="0"><code>pnpm add starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-muted-npm">
+      <pre class="code-block-content" tabindex="0"><code>npm install starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-muted-yarn">
+      <pre class="code-block-content" tabindex="0"><code>yarn add starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-muted-bun">
+      <pre class="code-block-content" tabindex="0"><code>bun add starting-point-ui</code></pre>
+    </div>
+  </div>
+  <div class="code-block code-block-inset">
+    <div class="code-block-header">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0 text-foreground"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+      <div class="tab-list h-7 bg-transparent p-0" aria-label="Package manager">
+        <button type="button" class="tab active" data-sp-toggle="#code-block-inset-pnpm">pnpm</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-inset-npm">npm</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-inset-yarn">yarn</button>
+        <button type="button" class="tab" data-sp-toggle="#code-block-inset-bun">bun</button>
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="tab-content active" id="code-block-inset-pnpm">
+      <pre class="code-block-content" tabindex="0"><code>pnpm add starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-inset-npm">
+      <pre class="code-block-content" tabindex="0"><code>npm install starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-inset-yarn">
+      <pre class="code-block-content" tabindex="0"><code>yarn add starting-point-ui</code></pre>
+    </div>
+    <div class="tab-content" id="code-block-inset-bun">
+      <pre class="code-block-content" tabindex="0"><code>bun add starting-point-ui</code></pre>
+    </div>
+  </div>
+</div>
+```
+
+### Code block with file tabs
+
+Switch between files with [tabs](/components/tabs).
+
+```html preview preset=base
+<div class="tabs w-full max-w-lg">
+  <div class="tab-list">
+    <button type="button" class="tab active" data-sp-toggle="#code-block-file-1">route.ts</button>
+    <button type="button" class="tab" data-sp-toggle="#code-block-file-2">chat.tsx</button>
+    <button type="button" class="tab" data-sp-toggle="#code-block-file-3">.env.local</button>
+  </div>
+  <div class="tab-content active" id="code-block-file-1">
+    <div class="code-block code-block-numbered">
+      <div class="code-block-header">
+        <div class="code-block-title">app/api/chat/route.ts</div>
+        <div class="code-block-actions">
+          <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { streamText } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"ai"</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">async</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">POST</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">request</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Request</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">messages</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">await</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> request.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">json</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">result</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">streamText</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    model: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"anthropic/claude-sonnet-4.5"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    messages,</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  })</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">toUIMessageStreamResponse</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+    </div>
+  </div>
+  <div class="tab-content" id="code-block-file-2">
+    <div class="code-block code-block-numbered">
+      <div class="code-block-header">
+        <div class="code-block-title">components/chat.tsx</div>
+        <div class="code-block-actions">
+          <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"use client"</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Chat</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">messages</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useChat</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &lt;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">MessageList</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">messages</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{messages} /&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+    </div>
+  </div>
+  <div class="tab-content" id="code-block-file-3">
+    <div class="code-block code-block-numbered">
+      <div class="code-block-header">
+        <div class="code-block-title">.env.local</div>
+        <div class="code-block-actions">
+          <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">AI_GATEWAY_API_KEY</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">your-api-key</span></span></code></pre>
+    </div>
+  </div>
+</div>
+```
+
+### Code block actions
+
+Put more buttons next to the copy button. Toggle `code-block-wrap` to wrap the lines.
+
+```html preview preset=base
+<div id="code-block-actions" class="code-block code-block-wrap max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+      Terminal
+    </div>
+    <div class="code-block-actions">
+      <button type="button" class="btn btn-icon btn-ghost aria-pressed:text-foreground" aria-pressed="true" aria-label="Wrap lines">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16-3 3 3 3"/><path d="M3 12h14.5a1 1 0 0 1 0 7H13"/><path d="M3 19h6"/><path d="M3 5h18"/></svg>
+      </button>
+      <button type="button" class="btn btn-icon btn-ghost" data-download aria-label="Download">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre class="code-block-content" tabindex="0"><code>$ pnpm lint
+
+apps/web/components/message-list.tsx
+  18:22  error  'messages' is possibly 'undefined'. Add a guard before calling map  @typescript-eslint/no-unsafe-call
+  42:7   warning  React Hook React.useEffect has a missing dependency: 'scrollToBottom'  react-hooks/exhaustive-deps
+
+✖ 2 problems (1 error, 1 warning)</code></pre>
+</div>
+
+<script>
+  {
+    const block = document.getElementById("code-block-actions");
+    block.querySelector("[aria-pressed]").addEventListener("click", (e) => {
+      const wrapped = block.classList.toggle("code-block-wrap");
+      e.currentTarget.setAttribute("aria-pressed", String(wrapped));
+    });
+    block.querySelector("[data-download]").addEventListener("click", () => {
+      const code = sp.codeBlock(block).text();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+      link.download = "lint.log";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+  }
+</script>
+```
+
+### Floating actions
+
+Put `code-block-actions` directly in the `code-block` to show it on hover.
+
+```html preview preset=sm
+<div class="code-block max-w-lg">
+  <div class="code-block-actions">
+    <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </button>
+  </div>
+  <pre class="code-block-content" tabindex="0"><code>$ pnpm add ai @ai-sdk/react zod
+Progress: resolved 412, reused 398, downloaded 14, added 14, done
+
+dependencies:
++ @ai-sdk/react 3.0.12
++ ai 6.0.12
++ zod 4.1.12
+
+Done in 2.8s using pnpm v10.18.0</code></pre>
+</div>
+```
+
+### Always visible actions
+
+Add `opacity-100` to keep floating actions visible.
+
+```html preview preset=base
+<div class="flex w-full max-w-lg flex-col gap-6">
+  <div class="code-block">
+    <div class="code-block-actions opacity-100">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+    <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@theme</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> inline {</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  --font-sans: "Inter", </span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">sans-serif</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+  </div>
+  <div class="code-block code-block-muted">
+    <div class="code-block-actions opacity-100">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+    <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@theme</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> inline {</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  --font-sans: "Inter", </span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">sans-serif</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+  </div>
+  <div class="code-block code-block-inset">
+    <div class="code-block-actions opacity-100">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+    <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">@theme</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> inline {</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  --font-sans: "Inter", </span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">sans-serif</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+  </div>
+</div>
+```
+
+### Line numbers
+
+Add `code-block-numbered` to number each `code-block-line`.
+
+```html preview preset=sm
+<div class="code-block code-block-numbered max-w-lg">
+  <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">"name"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"chat"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">"private"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">"scripts"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: {</span></span>
+<span class="code-block-line">    <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">"dev"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"next dev"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line">    <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">"build"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"next build"</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+</div>
+```
+
+### First line number
+
+Set `--code-block-start` for an excerpt, and widen `--code-block-gutter` for numbers above 999.
+
+```html preview preset=sm
+<div class="code-block code-block-numbered max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">app/dashboard/page.tsx</div>
+  </div>
+  <pre class="code-block-content [--code-block-gutter:4ch] [--code-block-start:995] [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">session) {</span></span>
+<span class="code-block-line">    <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">redirect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/login"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">projects</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">await</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> db.project.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">findMany</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    where: { ownerId: session.user.id },</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    orderBy: { updatedAt: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"desc"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> },</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  })</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &lt;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">ProjectList</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">projects</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{projects} /&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+</div>
+```
+
+### Wrapping code
+
+Long lines scroll. Add `code-block-wrap` to wrap them.
+
+```html preview preset=sm
+<div class="flex w-full max-w-lg flex-col gap-4">
+  <div class="code-block">
+    <pre class="code-block-content" tabindex="0"><code>Error: The model "anthropic/claude-sonnet-4.5" returned an error: Request too large. The prompt is 212,431 tokens and the context window is 200,000 tokens. Remove some messages or summarize the conversation and try again.</code></pre>
+  </div>
+  <div class="code-block code-block-wrap">
+    <pre class="code-block-content" tabindex="0"><code>Error: The model "anthropic/claude-sonnet-4.5" returned an error: Request too large. The prompt is 212,431 tokens and the context window is 200,000 tokens. Remove some messages or summarize the conversation and try again.</code></pre>
+  </div>
+</div>
+```
+
+### Highlighted lines
+
+Add `code-block-line-highlighted` to the lines to point out.
+
+```html preview preset=sm
+<div class="code-block code-block-numbered max-w-lg">
+  <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">default</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  experimental: {</span></span>
+<span class="code-block-line code-block-line-highlighted"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    reactCompiler: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line code-block-line-highlighted"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    viewTransition: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  images: {</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    remotePatterns: [{ hostname: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"avatars.githubusercontent.com"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }],</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  },</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+</div>
+```
+
+### Code diff
+
+Add `code-block-line-added` and `code-block-line-removed`. Removed lines are not copied.
+
+```html preview preset=sm
+<div class="code-block max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">components/greeting.tsx</div>
+    <div class="code-block-actions">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Greeting</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">name</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">name</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">string</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> }) {</span></span>
+<span class="code-block-line code-block-line-removed">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">p</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;Hello, {name}&lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">p</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line code-block-line-added">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">p</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">className</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"text-sm text-muted-foreground"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line code-block-line-added"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    Hello, {name}!</span></span>
+<span class="code-block-line code-block-line-added"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  &lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">p</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+</div>
+```
+
+### Code block height
+
+Limit the height of the `code-block-content` with a utility like `max-h-48` to scroll the rest.
+
+```html preview preset=sm
+<div class="code-block max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">Logs</div>
+    <div class="code-block-actions">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre class="code-block-content max-h-48 scroll-fade-y" tabindex="0"><code>[01] GET /api/chat 200 in 12ms
+[02] GET /api/chat 200 in 19ms
+[03] GET /api/chat 200 in 26ms
+[04] GET /api/chat 200 in 33ms
+[05] GET /api/chat 200 in 40ms
+[06] GET /api/chat 200 in 47ms
+[07] GET /api/chat 200 in 14ms
+[08] GET /api/chat 200 in 21ms
+[09] GET /api/chat 200 in 28ms
+[10] GET /api/chat 200 in 35ms
+[11] GET /api/chat 200 in 42ms
+[12] GET /api/chat 200 in 49ms
+[13] GET /api/chat 200 in 16ms
+[14] GET /api/chat 200 in 23ms
+[15] GET /api/chat 200 in 30ms
+[16] GET /api/chat 200 in 37ms
+[17] GET /api/chat 200 in 44ms
+[18] GET /api/chat 200 in 51ms
+[19] GET /api/chat 200 in 18ms
+[20] GET /api/chat 200 in 25ms
+[21] GET /api/chat 200 in 32ms
+[22] GET /api/chat 200 in 39ms
+[23] GET /api/chat 200 in 46ms
+[24] GET /api/chat 200 in 13ms
+[25] GET /api/chat 200 in 20ms
+[26] GET /api/chat 200 in 27ms
+[27] GET /api/chat 200 in 34ms
+[28] GET /api/chat 200 in 41ms
+[29] GET /api/chat 200 in 48ms
+[30] GET /api/chat 200 in 15ms
+[31] GET /api/chat 200 in 22ms
+[32] GET /api/chat 200 in 29ms
+[33] GET /api/chat 200 in 36ms
+[34] GET /api/chat 200 in 43ms
+[35] GET /api/chat 200 in 50ms
+[36] GET /api/chat 200 in 17ms
+[37] GET /api/chat 200 in 24ms
+[38] GET /api/chat 200 in 31ms
+[39] GET /api/chat 200 in 38ms
+[40] GET /api/chat 200 in 45ms</code></pre>
+</div>
+```
+
+### Show more code
+
+Clip long code with a maximum height and lift it from a button in the `code-block-footer`.
+
+```html preview preset=base
+<div class="code-block code-block-numbered max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">components/chat.tsx</div>
+    <div class="code-block-actions">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre id="code-block-more" class="code-block-content max-h-64 scroll-fade-y overflow-y-hidden [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"use client"</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Chat</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">input</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">setInput</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> React.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useState</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">""</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">messages</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">sendMessage</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">status</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useChat</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">className</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"flex flex-col gap-4"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      {messages.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">map</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">((</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">message</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">key</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{message.id}&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">          {message.parts.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">map</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">((</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">part</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">index</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            part.type </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"text"</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">p</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">key</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{index}&gt;{part.text}&lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">p</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">null</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">          )}</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        &lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      ))}</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">form</span></span>
+<span class="code-block-line">        <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">onSubmit</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">event</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">          event.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">preventDefault</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line">          <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sendMessage</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ text: input })</span></span>
+<span class="code-block-line">          <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setInput</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">""</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }}</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      &gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        &lt;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Input</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">value</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{input} </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">onChange</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">event</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setInput</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(event.target.value)} /&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        &lt;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Button</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">disabled</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{status </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!==</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"ready"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}&gt;Send&lt;/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Button</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      &lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">form</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    &lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  )</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+  <div class="code-block-footer justify-center">
+    <button type="button" class="group btn btn-ghost btn-xs" aria-expanded="false" aria-controls="code-block-more">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-start transition-transform group-aria-expanded:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
+      <span class="group-aria-expanded:hidden">Show more</span>
+      <span class="hidden group-aria-expanded:inline">Show less</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  {
+    const code = document.getElementById("code-block-more");
+    document.querySelector("[aria-controls='code-block-more']").addEventListener("click", (e) => {
+      const collapsed = code.classList.toggle("max-h-64");
+      code.classList.toggle("scroll-fade-y", collapsed);
+      code.classList.toggle("overflow-y-hidden", collapsed);
+      e.currentTarget.setAttribute("aria-expanded", String(!collapsed));
+    });
+  }
+</script>
+```
+
+### Show more with a maximum height
+
+Keep a larger maximum height when expanded, so very long code scrolls.
+
+```html preview preset=base
+<div class="code-block code-block-numbered max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">components/chat.tsx</div>
+    <div class="code-block-actions">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre id="code-block-more-scroll" class="code-block-content max-h-64 scroll-fade-y overflow-y-hidden [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"use client"</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Chat</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">() {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">input</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">setInput</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> React.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useState</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">""</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">messages</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">sendMessage</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">status</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useChat</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">className</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"flex flex-col gap-4"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      {messages.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">map</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">((</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">message</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">key</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{message.id}&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">          {message.parts.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">map</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">((</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">part</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">index</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">            part.type </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">===</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"text"</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">p</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">key</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{index}&gt;{part.text}&lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">p</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">null</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">          )}</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        &lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      ))}</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      &lt;</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">form</span></span>
+<span class="code-block-line">        <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">onSubmit</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">event</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">          event.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">preventDefault</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line">          <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sendMessage</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({ text: input })</span></span>
+<span class="code-block-line">          <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setInput</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">""</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        }}</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      &gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        &lt;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Input</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">value</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{input} </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">onChange</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">event</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setInput</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(event.target.value)} /&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">        &lt;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Button</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">disabled</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{status </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!==</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"ready"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}&gt;Send&lt;/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">Button</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">      &lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">form</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    &lt;/</span><span style="--shiki-light:#22863A;--shiki-dark:#85E89D">div</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  )</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+  <div class="code-block-footer justify-center">
+    <button type="button" class="group btn btn-ghost btn-xs" aria-expanded="false" aria-controls="code-block-more-scroll">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-start transition-transform group-aria-expanded:rotate-180"><path d="m6 9 6 6 6-6"/></svg>
+      <span class="group-aria-expanded:hidden">Show more</span>
+      <span class="hidden group-aria-expanded:inline">Show less</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  {
+    const code = document.getElementById("code-block-more-scroll");
+    document.querySelector("[aria-controls='code-block-more-scroll']").addEventListener("click", (e) => {
+      const collapsed = code.classList.toggle("max-h-64");
+      code.classList.toggle("max-h-96", !collapsed);
+      code.classList.toggle("overflow-y-hidden", collapsed);
+      if (collapsed) code.scrollTop = 0;
+      e.currentTarget.setAttribute("aria-expanded", String(!collapsed));
+    });
+  }
+</script>
+```
+
+### Code block sizes
+
+Add `code-block-sm` for a compact block.
+
+```html preview preset=base
+<div class="flex w-full max-w-lg flex-col gap-4">
+  <div class="code-block code-block-wrap">
+    <div class="code-block-header">
+      <div class="code-block-title">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+        Terminal
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content" tabindex="0"><code>$ pnpm add ai @ai-sdk/react zod
+Progress: resolved 412, reused 398, downloaded 14, added 14, done
+Done in 2.8s using pnpm v10.18.0</code></pre>
+  </div>
+  <div class="code-block code-block-sm code-block-wrap">
+    <div class="code-block-header">
+      <div class="code-block-title">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+        Terminal
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content" tabindex="0"><code>$ pnpm add ai @ai-sdk/react zod
+Progress: resolved 412, reused 398, downloaded 14, added 14, done
+Done in 2.8s using pnpm v10.18.0</code></pre>
+  </div>
+</div>
+```
+
+### Destructive code block
+
+Add `code-block-destructive` for an error.
+
+```html preview preset=base
+<div class="flex w-full max-w-lg flex-col gap-6">
+  <div class="code-block code-block-destructive">
+    <div class="code-block-header">
+      <div class="code-block-title">Error</div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content" tabindex="0"><code>$ pnpm --version
+command not found: pnpm</code></pre>
+  </div>
+  <div class="code-block code-block-destructive code-block-muted">
+    <div class="code-block-header">
+      <div class="code-block-title">Error</div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content" tabindex="0"><code>$ pnpm --version
+command not found: pnpm</code></pre>
+  </div>
+  <div class="code-block code-block-destructive code-block-inset">
+    <div class="code-block-header">
+      <div class="code-block-title">Error</div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content" tabindex="0"><code>$ pnpm --version
+command not found: pnpm</code></pre>
+  </div>
+</div>
+```
+
+### Code block in a trace
+
+Use the small, muted style for command output inside a [trace](/components/trace).
+
+```html preview preset=base
+<div class="trace max-w-lg">
+  <div class="trace-item">
+    <button type="button" id="code-block-trace-node" class="trace-line" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">Ran node --version</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#code-block-trace-node">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+          <pre class="code-block-content max-h-64" tabindex="0"><code>$ node --version
+v24.18.0</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="trace-item">
+    <button type="button" id="code-block-trace-dev" class="trace-line trace-line-error" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">Failed to run pnpm dev</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#code-block-trace-dev">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap code-block-destructive">
+          <pre class="code-block-content max-h-64" tabindex="0"><code>$ pnpm dev
+Error: listen EADDRINUSE: address already in use :::3000
+    at Server.setupListenHandle [as _listen2] (node:net:1908:16)</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Code block in a message
+
+Place it in a [message](/components/message) between the paragraphs of a reply.
+
+```html preview preset=base
+<div class="flex w-full max-w-lg flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">How do I stream a response?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-3">
+      <p>Create a route handler that returns the stream:</p>
+      <div class="code-block">
+        <div class="code-block-header">
+          <div class="code-block-title">app/api/chat/route.ts</div>
+          <div class="code-block-actions">
+            <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+          </div>
+        </div>
+        <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">import</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { streamText } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">from</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"ai"</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">async</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">POST</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">request</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">Request</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">messages</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">await</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> request.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">json</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">result</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">streamText</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">({</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    model: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"anthropic/claude-sonnet-4.5"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    messages,</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  })</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> result.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">toUIMessageStreamResponse</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">()</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+      </div>
+      <p>The client reads it with useChat.</p>
+    </div>
+  </div>
+</div>
+```
+
+### Syntax highlighting
+
+The code block does not color the code itself. Any highlighter works, the examples here use [Shiki](https://shiki.style).
+
+```html preview preset=base
+<div class="code-block code-block-numbered max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">hooks/use-debounce.ts</div>
+    <div class="code-block-actions">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useDebounce</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&lt;</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">T</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">value</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">T</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">delay</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">300</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">debounced</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">setDebounced</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> React.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useState</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(value)</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  React.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useEffect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(() </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="code-block-line">    <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">timeout</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setTimeout</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(() </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setDebounced</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(value), delay)</span></span>
+<span class="code-block-line">    <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">clearTimeout</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(timeout)</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }, [value, delay])</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> debounced</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+</div>
+```
+
+Run Shiki on your server or in your build, and put the result in the `code-block`. It writes the `code-block-content` and a `code-block-line` for each line.
+
+```js
+import { codeToHtml } from "shiki";
+
+const html = await codeToHtml(code, {
+  lang: "ts",
+  themes: { light: "github-light", dark: "github-dark" },
+  defaultColor: false,
+  transformers: [
+    {
+      pre(node) {
+        node.properties = {
+          class: "code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)",
+          tabindex: "0",
+        };
+      },
+      line(node) {
+        node.properties.class = "code-block-line";
+        if (!node.children.length) node.children = [{ type: "text", value: "\n" }];
+      },
+    },
+  ],
+});
+```
+
+### Highlighting in the browser
+
+For code that arrives later, like a chat reply, load [highlight.js](https://highlightjs.org) and run it when the code is done.
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.13.0/build/highlight.min.js"></script>
+
+<div class="code-block">
+  <pre class="code-block-content" tabindex="0"><code class="language-js">const a = 1;</code></pre>
+</div>
+
+<script>
+  document.querySelectorAll(".code-block code").forEach((code) => hljs.highlightElement(code));
+</script>
+```
+
+Then color the parts in your CSS.
+
+```css
+.hljs-comment {
+  @apply text-muted-foreground;
+}
+.hljs-keyword,
+.hljs-literal,
+.hljs-type,
+.hljs-deletion {
+  @apply text-red-600 dark:text-red-400;
+}
+.hljs-title,
+.hljs-built_in,
+.hljs-tag,
+.hljs-attr {
+  @apply text-violet-600 dark:text-violet-400;
+}
+.hljs-string,
+.hljs-number,
+.hljs-regexp,
+.hljs-variable,
+.hljs-attribute {
+  @apply text-blue-700 dark:text-blue-300;
+}
+.hljs-addition {
+  @apply text-green-700 dark:text-green-400;
+}
+```
+
+### Streaming code
+
+Add each `code-block-line` as it arrives, and disable the copy button until the code is done.
+
+```html preview preset=base
+<div class="flex w-full max-w-lg flex-col gap-4 text-sm">
+  <p>Wrap the value in a hook that returns it once it stops changing:</p>
+  <div id="code-block-stream" class="code-block code-block-numbered">
+    <div class="code-block-header">
+      <div class="code-block-title">hooks/use-debounce.ts</div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useDebounce</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&lt;</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">T</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">&gt;(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">value</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">T</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">delay</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">300</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">debounced</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">setDebounced</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> React.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useState</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(value)</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  React.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">useEffect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(() </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> {</span></span>
+<span class="code-block-line">    <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">timeout</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setTimeout</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(() </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">setDebounced</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(value), delay)</span></span>
+<span class="code-block-line">    <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=&gt;</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">clearTimeout</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(timeout)</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }, [value, delay])</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> debounced</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+  </div>
+  <button type="button" class="btn btn-outline btn-sm self-start" id="code-block-replay">Replay</button>
+</div>
+
+<script>
+  {
+    const block = document.getElementById("code-block-stream");
+    const code = block.querySelector("code");
+    const copy = block.querySelector(".code-block-copy");
+    const replay = document.getElementById("code-block-replay");
+    let busy = false;
+    replay.addEventListener("click", () => {
+      if (busy) return;
+      const rows = [...code.children].map((line) => {
+        const tokens = [...line.childNodes];
+        line.replaceChildren();
+        return [line, tokens];
+      });
+      code.replaceChildren();
+      busy = copy.disabled = true;
+      const timer = setInterval(() => {
+        const [line, tokens] = rows[0];
+        if (!line.isConnected) code.append(line);
+        if (tokens.length) line.append(tokens.shift());
+        if (!tokens.length) rows.shift();
+        if (rows.length) return;
+        clearInterval(timer);
+        busy = copy.disabled = false;
+      }, 30);
+    });
+  }
+</script>
+```
+
+To color code as it arrives, run Shiki in the browser. Only the lines that changed are replaced.
+
+```js
+import { createHighlighter } from "shiki";
+
+const themes = { light: "github-light", dark: "github-dark" };
+const highlighter = await createHighlighter({ themes: Object.values(themes), langs: ["ts"] });
+
+function highlight(code, text, lang) {
+  const { tokens } = highlighter.codeToTokens(text, { lang, themes, defaultColor: false });
+  tokens.forEach((line, i) => {
+    const row = document.createElement("span");
+    row.className = "code-block-line";
+    for (const token of line) {
+      const span = document.createElement("span");
+      span.textContent = token.content;
+      for (const name in token.htmlStyle) span.style.setProperty(name, token.htmlStyle[name]);
+      row.append(span);
+    }
+    if (!line.length) row.append("\n");
+    if (!code.children[i]) code.append(row);
+    else if (!code.children[i].isEqualNode(row)) code.children[i].replaceWith(row);
+  });
+}
+```
+
+Call it with the `<code>` element and all the code so far, like `highlight(code, text, "ts")`.
+
+### Terminal colors
+
+Color terminal output with text utilities.
+
+```html preview preset=sm
+<div class="code-block code-block-wrap max-w-lg">
+  <div class="code-block-header">
+    <div class="code-block-title">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+      Terminal
+    </div>
+    <div class="code-block-actions">
+      <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </button>
+    </div>
+  </div>
+  <pre class="code-block-content" tabindex="0"><code><span class="code-block-line">$ pnpm test</span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"> <span class="text-green-600 dark:text-green-400">✓</span> src/format.test.ts <span class="text-muted-foreground">(4 tests)</span></span>
+<span class="code-block-line"> <span class="text-green-600 dark:text-green-400">✓</span> src/parse.test.ts <span class="text-muted-foreground">(7 tests)</span></span>
+<span class="code-block-line"> <span class="text-destructive">✗</span> src/stream.test.ts <span class="text-muted-foreground">(3 tests | 1 failed)</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"><span class="text-destructive">AssertionError: expected 'hello' to be 'hello world'</span></span>
+<span class="code-block-line">
+</span>
+<span class="code-block-line"> Tests  <span class="text-destructive">1 failed</span> | <span class="text-green-600 dark:text-green-400">13 passed</span> (14)</span></code></pre>
+</div>
+```
+
+### RTL
+
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl). The code itself always reads left to right.
+
+```html preview preset=sm dir=rtl
+<div id="code-block-rtl-demo" dir="rtl" class="flex w-full max-w-lg flex-col gap-3 text-sm">
+  <p data-i18n="description">ثبّت الحزم، ثم شغّل خادم التطوير.</p>
+  <div class="code-block code-block-numbered" data-sp-copied-label="تم النسخ">
+    <div class="code-block-header">
+      <div class="code-block-title">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg>
+        <span data-i18n="title">الطرفية</span>
+      </div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="نسخ">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content" tabindex="0"><code><span class="code-block-line">pnpm add ai @ai-sdk/react zod</span>
+<span class="code-block-line">pnpm dev</span></code></pre>
+  </div>
+</div>
+
+<script>
+  {
+    const translations = {
+      ar: {
+        dir: "rtl",
+        description: "ثبّت الحزم، ثم شغّل خادم التطوير.",
+        title: "الطرفية",
+      },
+      he: {
+        dir: "rtl",
+        description: "התקן את החבילות, ואז הפעל את שרת הפיתוח.",
+        title: "מסוף",
+      },
+      en: {
+        dir: "ltr",
+        description: "Install the packages, then start the dev server.",
+        title: "Terminal",
+      },
+    };
+    window.addEventListener("message", (e) => {
+      const t = translations[e.data?.lang];
+      if (e.data?.type !== "sp-language" || !t) return;
+      document.getElementById("code-block-rtl-demo").dir = t.dir;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t[el.dataset.i18n];
+      });
+    });
+  }
+</script>
+```
+
+## CSS variables
+
+Set these on the `code-block-content`.
+
+| Variable              | Default | Description               |
+| --------------------- | ------- | ------------------------- |
+| `--code-block-start`  | `1`     | Number of the first line  |
+| `--code-block-gutter` | `3ch`   | Width of the line numbers |
+
+## Options
+
+Set each option with its own `data-sp-*` attribute on the `code-block` element.
+
+| Attribute              | Values | Default  |
+| ---------------------- | ------ | -------- |
+| `data-sp-value`        | String | The code |
+| `data-sp-copied-label` | String | `Copied` |
+
+```html
+<div class="code-block" data-sp-value="npm install starting-point-ui">...</div>
+```
+
+`data-sp-copied-label` is what screen readers hear after a copy. Set it on pages in another language.
+
+## JavaScript
+
+### Events
+
+| Event     | When                |
+| --------- | ------------------- |
+| `sp-copy` | The code was copied |
+
+Browsers only allow copying on HTTPS and localhost.
+
+```js
+document.querySelector(".code-block").addEventListener("sp-copy", (e) => {
+  console.log(e.detail.value);
+});
+```
+
+### Methods
+
+Get the instance with `sp.codeBlock(el)`, then call its methods:
+
+| Method   | Description             |
+| -------- | ----------------------- |
+| `copy()` | Copy the code           |
+| `text()` | The text that is copied |
+
+```js
+sp.codeBlock(document.querySelector(".code-block")).copy();
+```

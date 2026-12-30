@@ -9,6 +9,7 @@ for (const [name, html] of [
     "marker separator with a button",
     `<div class="marker marker-separator"><div class="marker-content inline-flex items-center gap-2">Replaced the cookie session with signed tokens everywhere <button class="btn btn-xs">Restore</button></div></div>`,
   ],
+  ["wrapped code block", `<div class="code-block code-block-wrap"><pre class="code-block-content"><code>${LONG}</code></pre></div>`],
 ]) {
   test(`${name} stays inside its container`, async ({ page }) => {
     await page.goto("/styled.html");

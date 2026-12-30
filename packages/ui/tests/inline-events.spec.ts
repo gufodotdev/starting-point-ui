@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 
 // data-sp-on-<event> expressions run when the matching sp-<event> bubbles
@@ -200,4 +202,13 @@ test("markup added after load works without any wiring", async ({ page }) => {
   });
   await dispatch(page, "#source", "sp-select");
   expect(await log(page)).toEqual(["late"]);
+});
+
+test("knows every event that the components emit", async () => {
+  const dir = path.join(import.meta.dirname, "../src/js");
+  const files = readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((file) => file.endsWith(".ts"));
+  const source = files.map((file) => readFileSync(path.join(dir, file), "utf8")).join("\n");
+  const emitted = [...source.matchAll(/\bemit\(([^,)]*)/g)].flatMap(([, name]) => name.match(/(?<=")[a-z]+(?=")/g) ?? []);
+  const list = readFileSync(path.join(dir, "inline-events.ts"), "utf8").match(/EVENTS = \[([^\]]*)/)![1];
+  expect(new Set(list.match(/[a-z]+/g))).toEqual(new Set(emitted));
 });

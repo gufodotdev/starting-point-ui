@@ -1,0 +1,185 @@
+@utility code-block {
+  @layer l1.l2 {
+    @apply relative isolate flex w-full min-w-0 flex-col overflow-hidden rounded-lg border border-input bg-background text-sm text-foreground dark:bg-linear-to-r dark:from-input/30 dark:to-input/30;
+    @apply has-[.code-block-content:focus-visible]:border-ring has-[.code-block-content:focus-visible]:ring-3 has-[.code-block-content:focus-visible]:ring-ring/50;
+  }
+}
+
+@utility code-block-sm {
+  @layer l1 {
+    @apply text-xs;
+  }
+}
+
+@utility code-block-destructive {
+  @layer l1 {
+    @apply border-destructive/30 text-destructive dark:border-destructive/40 dark:bg-none;
+
+    & :is(.code-block-header, .code-block-title, .code-block-actions) {
+      @apply text-destructive;
+    }
+  }
+}
+
+@utility code-block-muted {
+  @layer l1 {
+    @apply border-transparent bg-muted dark:bg-none has-[.code-block-content:focus-visible]:border-ring;
+
+    &.code-block-destructive {
+      @apply border-transparent bg-[color-mix(in_oklab,var(--destructive)_8%,var(--background))] has-[.code-block-content:focus-visible]:border-ring dark:not-has-[.code-block-content:focus-visible]:border-transparent dark:bg-[color-mix(in_oklab,var(--destructive)_20%,var(--background))];
+    }
+    & .code-block-header {
+      @apply min-h-11 border-b border-foreground/8 py-2 in-[.code-block-sm]:min-h-9 in-[.code-block-sm]:py-1.5;
+    }
+    &:has(.code-block-header) .code-block-content {
+      @apply pt-4 in-[.code-block-sm]:pt-3;
+    }
+    & :is(.code-block-line-highlighted, .code-block-line-added) {
+      @apply not-forced-colors:bg-foreground/5;
+    }
+    & :is(.code-block-header, .code-block-actions, .code-block-footer) .btn-ghost {
+      @apply hover:bg-foreground/5 dark:hover:bg-foreground/10;
+    }
+  }
+}
+
+@utility code-block-inset {
+  @layer l1 {
+    @apply rounded-xl bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))] p-1 dark:bg-none;
+
+    & .code-block-content {
+      @apply rounded-lg border bg-background p-4 in-[.code-block-sm]:p-3;
+      /* A fade would also hide the edge of the surface. */
+      mask: none;
+    }
+    & .code-block-header {
+      @apply min-h-8 px-3 pt-0;
+    }
+    & .code-block-footer {
+      @apply min-h-8 px-3 pb-0;
+    }
+    & > .code-block-actions {
+      @apply top-4.25 right-4.25 bg-background in-[.code-block-sm]:right-3.25 in-[.code-block-sm]:top-3.25;
+    }
+  }
+}
+
+@utility code-block-header {
+  @layer l1.l2 {
+    @apply flex min-w-0 shrink-0 items-center gap-2 px-4 pt-3 text-muted-foreground in-[.code-block-sm]:px-3 in-[.code-block-sm]:pt-2.5;
+  }
+}
+
+@utility code-block-title {
+  @layer l1.l2 {
+    @apply min-w-0 truncate font-sans text-sm font-medium text-foreground in-[.code-block-sm]:text-xs;
+    @apply [&_svg]:pointer-events-none [&_svg]:inline-block [&_svg]:align-middle [&>svg]:me-1;
+    @apply [&_svg:not([class*='size-'])]:size-4 in-[.code-block-sm]:[&_svg:not([class*='size-'])]:size-3.5;
+  }
+}
+
+@utility code-block-actions {
+  @layer l1.l2 {
+    @apply ms-auto -me-1.5 -my-1 flex shrink-0 items-center gap-1;
+
+    .code-block > & {
+      /* Code runs left to right in any language, so its end is on the right. */
+      @apply absolute top-3 right-3 z-10 m-0 text-muted-foreground opacity-0 transition-opacity in-[.code-block-sm]:top-2 in-[.code-block-sm]:right-2;
+      @apply in-[.code-block:hover]:opacity-100 in-[.code-block:focus-within]:opacity-100 pointer-coarse:opacity-100;
+      background: inherit;
+    }
+  }
+
+  @layer l1 {
+    & > .btn:where(:not(.btn-xs, .btn-sm, .btn-base, .btn-lg)) {
+      @apply h-7 gap-1 px-2 text-xs in-[.code-block-sm]:h-6;
+      @apply [&_svg:not([class*='size-'])]:size-3.5 in-[.code-block-sm]:[&_svg:not([class*='size-'])]:size-3;
+    }
+  }
+}
+
+@utility code-block-copy {
+  @layer l1.l2 {
+    &:not(.copied) > :is(svg, i) + :is(svg, i),
+    &.copied > :is(svg, i):has(+ :is(svg, i)) {
+      @apply hidden;
+    }
+  }
+}
+
+@utility code-block-content {
+  @layer l1.l2 {
+    /* Code reads left to right on every page. */
+    --sp-dir: 1;
+    direction: ltr;
+    font-size: inherit;
+    counter-reset: code-block-line calc(var(--code-block-start, 1) - 1);
+    @apply min-h-0 min-w-0 overflow-auto p-4 text-start font-mono leading-relaxed outline-none focus-visible:outline-hidden forced-colors:focus-visible:-outline-offset-2;
+    @apply scrollbar scrollbar-sm;
+    @apply in-[.code-block-sm]:p-3;
+
+    .code-block:has(.code-block-header) & {
+      @apply pt-3 in-[.code-block-sm]:pt-2;
+    }
+    .code-block:has(.code-block-footer) & {
+      @apply pb-2;
+    }
+
+    .code-block:not(.code-block-wrap) & {
+      @apply scroll-fade-x;
+    }
+    .code-block-wrap & {
+      @apply scroll-fade-y whitespace-pre-wrap wrap-break-word;
+    }
+
+    & > code {
+      @apply block min-h-lh min-w-max in-[.code-block-wrap]:min-w-0;
+    }
+    /* The grid drops the line breaks between the lines. */
+    & > code:has(> .code-block-line) {
+      @apply grid content-start in-[.code-block-wrap]:grid-cols-1;
+    }
+  }
+}
+
+@utility code-block-line {
+  @layer l1.l2 {
+    @apply relative -mx-4 block min-h-lh min-w-0 px-4 in-[.code-block-sm]:-mx-3 in-[.code-block-sm]:px-3;
+
+    .code-block-numbered & {
+      counter-increment: code-block-line;
+      @apply ps-[calc(--spacing(7)+var(--code-block-gutter,3ch))] in-[.code-block-sm]:ps-[calc(--spacing(6)+var(--code-block-gutter,3ch))];
+
+      &::before {
+        /* Safari before 17.4 drops the one with alternative text. */
+        content: counter(code-block-line);
+        content: counter(code-block-line) / "";
+        @apply absolute start-4 w-(--code-block-gutter,3ch) top-0 text-end text-muted-foreground select-none in-[.code-block-sm]:start-3;
+      }
+    }
+  }
+}
+
+@utility code-block-line-highlighted {
+  @layer l1 {
+    @apply bg-muted forced-colors:bg-[Mark] forced-colors:text-[MarkText];
+  }
+}
+
+@utility code-block-line-added {
+  @layer l1 {
+    @apply bg-muted after:absolute after:start-1 after:top-0 after:text-muted-foreground after:content-['+'] after:select-none;
+  }
+}
+
+@utility code-block-line-removed {
+  @layer l1 {
+    @apply bg-destructive/10 after:absolute after:start-1 after:top-0 after:text-destructive after:content-['−'] after:select-none;
+  }
+}
+
+@utility code-block-footer {
+  @layer l1.l2 {
+    @apply flex min-w-0 shrink-0 items-center gap-2 px-4 pb-4 text-muted-foreground in-[.code-block-sm]:px-3 in-[.code-block-sm]:pb-3;
+  }
+}

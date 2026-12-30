@@ -91,6 +91,14 @@ test("dir=auto follows the text", async ({ page }) => {
   expect(await direction()).toBe("1");
 });
 
+test("code reads from left to right on every page", async ({ page }) => {
+  await page.goto("/styled.html");
+  await mount(page, `<div dir="rtl"><div class="code-block"><pre class="code-block-content"><code>npm i</code></pre></div></div>`);
+  await expect(page.locator(".code-block-content")).toHaveCSS("direction", "ltr");
+  await expect(page.locator(".code-block-content")).toHaveCSS("text-align", "start");
+  expect(await page.locator("code").evaluate((el) => getComputedStyle(el).getPropertyValue("--sp-dir"))).toBe("1");
+});
+
 test("styles read the direction from --sp-dir", () => {
   const folder = new URL("../src/css/", import.meta.url);
   const lines = readdirSync(folder).flatMap((file) => readFileSync(new URL(file, folder), "utf8").split("\n"));

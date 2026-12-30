@@ -19,6 +19,7 @@ import { DatePicker } from "./date-picker";
 import { Resizable } from "./resizable";
 import { Combobox } from "./combobox";
 import { Tabs } from "./tabs";
+import { CodeBlock } from "./code-block";
 import { Collapsible } from "./collapsible";
 import { Accordion } from "./accordion";
 import { ActionBar } from "./action-bar";
@@ -56,6 +57,7 @@ const components: ComponentFactory[] = [
   Accordion,
   ActionBar,
   InputOtp,
+  CodeBlock,
   Toc,
   ToastTrigger,
   Avatar,
@@ -90,6 +92,7 @@ const collapsible = (el: HTMLElement): SpInstance | null => getInstance(el, Coll
 const accordion = (el: HTMLElement): SpInstance | null => getInstance(el, Accordion);
 const actionBar = (el: HTMLElement): SpInstance | null => getInstance(el, ActionBar);
 const inputOtp = (el: HTMLElement): SpInstance | null => getInstance(el, InputOtp);
+const codeBlock = (el: HTMLElement): SpInstance | null => getInstance(el, CodeBlock);
 const toc = (el: HTMLElement): SpInstance | null => getInstance(el, Toc);
 const slider = (el: HTMLElement): SpInstance | null => getInstance(el, Slider);
 const sliderRange = (el: HTMLElement): SpInstance | null => getInstance(el, SliderRange);
@@ -124,6 +127,7 @@ export {
   Accordion,
   ActionBar,
   InputOtp,
+  CodeBlock,
   Toc,
   Slider,
   SliderRange,
@@ -151,6 +155,7 @@ export {
   accordion,
   actionBar,
   inputOtp,
+  codeBlock,
   toc,
   slider,
   sliderRange,
@@ -189,6 +194,7 @@ declare global {
       accordion: typeof accordion;
       actionBar: typeof actionBar;
       inputOtp: typeof inputOtp;
+      codeBlock: typeof codeBlock;
       toc: typeof toc;
       slider: typeof slider;
       sliderRange: typeof sliderRange;
@@ -226,6 +232,7 @@ if (typeof document !== "undefined") {
     accordion,
     actionBar,
     inputOtp,
+    codeBlock,
     toc,
     slider,
   sliderRange,

@@ -53,6 +53,7 @@ export const docsNav: NavGroup[] = [
       { title: "Carousel", href: "/components/carousel" },
       { title: "Chart", href: "/components/chart" },
       { title: "Checkbox", href: "/components/checkbox" },
+      { title: "Code Block", href: "/components/code-block" },
       { title: "Collapsible", href: "/components/collapsible" },
       { title: "Combobox", href: "/components/combobox" },
       { title: "Command", href: "/components/command" },

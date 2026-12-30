@@ -58,6 +58,22 @@ for (const scheme of ["light", "dark"] as const) {
       });
     }
 
+    test("a focused code block stands out", async ({ page }) => {
+      await mount(page, `<div id="control" class="code-block w-60"><pre class="code-block-content" tabindex="0"><code>npm i</code></pre></div>`);
+      const before = await look(page);
+      await page.keyboard.press("Tab");
+      await expect(page.locator("pre")).toBeFocused();
+      expect(await changed(page, before, await look(page))).toBeGreaterThan(0.03);
+    });
+
+    for (const muted of ["", "code-block-muted"]) test(`a highlighted line of ${muted || "code"} stands out`, async ({ page }) => {
+      const line = (cls = "") => `<div class="code-block ${muted} w-60"><pre class="code-block-content"><code><span id="control" class="code-block-line ${cls}">npm i</span></code></pre></div>`;
+      await mount(page, line());
+      const before = await look(page);
+      await mount(page, line("code-block-line-highlighted"));
+      expect(await changed(page, before, await look(page))).toBeGreaterThan(0.1);
+    });
+
     for (const [name, markup] of [
       ["slider", `<input id="control" type="range" class="slider" value="50" />`],
       ["slider range", `<div id="control" class="slider-range"><input type="range" class="slider" value="0" /><input type="range" class="slider" value="50" /></div>`],
