@@ -113,12 +113,12 @@
 
 @utility bubble-content {
   @layer l1.l2 {
-    @apply w-fit max-w-full min-w-0 overflow-hidden rounded-3xl border border-transparent px-3 py-2.5 text-sm leading-relaxed wrap-break-word in-[.bubble-end]:self-end;
+    @apply w-fit max-w-full min-w-0 overflow-hidden rounded-xl border border-transparent px-3 py-2 text-sm leading-relaxed wrap-break-word in-[.bubble-end]:self-end;
     &:is(button) {
       @apply text-start;
     }
     &:is(button, a) {
-      @apply transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30;
+      @apply transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50;
     }
   }
 }
