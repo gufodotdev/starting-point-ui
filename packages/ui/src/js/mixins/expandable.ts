@@ -10,7 +10,7 @@
 
 import type { Mixin, OpenOptions, SpInstance } from "../define";
 import type { ClassWrite } from "../utils";
-import { rememberState, setClasses, wantedState } from "../utils";
+import { rememberState, returnFocus, setClasses, wantedState } from "../utils";
 import { Togglable } from "./togglable";
 
 const STATE = ["expanded", "expanding"];
@@ -78,6 +78,7 @@ export const Expandable: Mixin = {
       if (!byApp && !this.emit("beforecollapse")) return;
 
       this._expanded = false;
+      if (this.trigger && this.el.contains(document.activeElement)) returnFocus(this.trigger, { preventScroll: true });
       this._measure();
       setClasses(this.el, { expanded: false, expanding: false, collapsing: true });
       if (byApp) this._markExpanded?.(false);

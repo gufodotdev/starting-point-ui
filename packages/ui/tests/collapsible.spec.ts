@@ -167,6 +167,20 @@ for (const name of ["collapsible", "accordion-panel"]) {
   });
 }
 
+test("closing from code hands focus inside the panel to the trigger", async ({ page }) => {
+  await mount(page, `${PREEXPANDED.replace("Visible content", '<button id="inside">Inside</button>')}<input id="outside">`);
+  const collapse = () => page.evaluate(() => (window as any).sp.collapsible(document.querySelector("#panel")).collapse());
+  await page.focus("#inside");
+  await collapse();
+  await expect(page.locator("#trigger")).toBeFocused();
+
+  await page.evaluate(() => (window as any).sp.collapsible(document.querySelector("#panel")).expand());
+  await page.focus("#outside");
+  await collapse();
+  await expect(page.locator("#panel")).not.toHaveClass(/expanded/);
+  await expect(page.locator("#outside")).toBeFocused();
+});
+
 // WAI-ARIA Disclosure pattern: https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/
 test.describe("WAI-ARIA compliance", () => {
   test("wires aria-expanded and aria-controls on the trigger", async ({ page }) => {
