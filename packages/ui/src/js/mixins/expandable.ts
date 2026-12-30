@@ -56,7 +56,7 @@ export const Expandable: Mixin = {
       setClasses(this.el, { collapsing: false, expanding: animate, expanded: !animate });
       this._token = null;
       if (byApp) return;
-      this.emit("expand");
+      this.emit("expand", { trigger });
 
       if (!animate) {
         this.emit("expanded");

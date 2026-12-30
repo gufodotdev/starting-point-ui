@@ -29,7 +29,7 @@ Add the `message-scroller` class to a container with a fixed height. Nest a `mes
       <div class="message-scroller-item">Message</div>
     </div>
   </div>
-  <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">...</button>
+  <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">...</button>
 </div>
 ```
 
@@ -46,7 +46,7 @@ Add `data-sp-anchor` to an item to pin it to the top of the viewport when it arr
       <div class="card-title">Anchoring Turns</div>
       <div class="card-description">Choose which role settles near the top edge.</div>
       <div class="card-action">
-        <button id="anchor-reset" class="btn btn-outline btn-icon" aria-label="Reset anchored turns">
+        <button type="button" id="anchor-reset" class="btn btn-outline btn-icon" aria-label="Reset anchored turns">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         </button>
       </div>
@@ -65,13 +65,13 @@ Add `data-sp-anchor` to an item to pin it to the top of the viewport when it arr
         <div class="message-scroller-viewport">
           <div class="message-scroller-content p-6" id="anchor-content"></div>
         </div>
-        <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
         </button>
       </div>
     </div>
     <div class="card-footer">
-      <div class="tab-list" id="anchor-roles" role="group" aria-label="Select scroll anchor role">
+      <div class="tab-list" id="anchor-roles" aria-label="Select scroll anchor role">
         <button class="tab active" data-role="user" type="button">User</button>
         <button class="tab" data-role="assistant" type="button">Assistant</button>
       </div>
@@ -125,7 +125,7 @@ anchorSend.addEventListener("click", () => {
     ? '<div class="message message-end"><div class="message-content"><div class="bubble bubble-muted"><div class="bubble-content"></div></div></div></div>'
     : '<div class="message"><div class="message-content"><div class="bubble bubble-ghost"><div class="bubble-content"></div></div></div></div>';
   item.querySelector(".bubble-content").textContent = message.text;
-  anchorContent.insertBefore(item, anchorSpacer());
+  anchorContent.append(item);
 });
 anchorReset.addEventListener("click", anchorClear);
 document.querySelectorAll("#anchor-roles .tab").forEach((tab) => {
@@ -151,7 +151,7 @@ Any item can be an anchor, such as a [marker](/components/marker) announcing tha
       <div class="card-title">Group Chat</div>
       <div class="card-description">A group chat with several participants and an assistant. The join marker is marked as a turn.</div>
       <div class="card-action">
-        <button id="group-reset" class="btn btn-outline btn-icon" aria-label="Reset conversation" disabled>
+        <button type="button" id="group-reset" class="btn btn-outline btn-icon" aria-label="Reset conversation" disabled>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         </button>
         <div class="tooltip" data-sp-toggle="#group-reset">Reset</div>
@@ -185,7 +185,7 @@ Any item can be an anchor, such as a [marker](/components/marker) announcing tha
             </div>
           </div>
         </div>
-        <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
         </button>
       </div>
@@ -205,7 +205,6 @@ Any item can be an anchor, such as a [marker](/components/marker) announcing tha
 const groupAction = document.querySelector("#group-action");
 const groupHint = document.querySelector("#group-hint");
 const groupReset = document.querySelector("#group-reset");
-const groupSpacer = () => groupContent.querySelector(":scope > [aria-hidden]");
 let groupTurn = "idle";
 const groupSync = () => {
   groupAction.disabled = groupTurn === "message";
@@ -227,7 +226,7 @@ groupAction.addEventListener("click", () => {
     groupTurn = "message";
     item.innerHTML = '<div class="message"><div class="message-content"><div class="message-header">Rocky</div><div class="bubble bubble-tinted"><div class="bubble-content">Amaze. Astrophage eats light, makes heat, goes to carbon dioxide. Rocky has fuel model. Grace is smart.</div></div></div></div>';
   }
-  groupContent.insertBefore(item, groupSpacer());
+  groupContent.append(item);
   groupSync();
 });
 groupReset.addEventListener("click", () => {
@@ -237,6 +236,111 @@ groupReset.addEventListener("click", () => {
   window.sp.messageScroller(document.querySelector("#group-scroller"))?.scrollToEnd();
 });
 groupSync();
+</script>
+```
+
+### Keeping context visible
+
+Set `data-sp-peek` to how many pixels of the previous message stay above a pinned one.
+
+```html preview preset=base h=46rem
+<div class="flex w-full max-w-sm flex-col gap-4">
+  <div class="card h-140 w-full gap-0">
+    <div class="card-header border-b">
+      <div class="card-title">Keeping Context Visible</div>
+      <div class="card-description">New turns keep part of the previous reply in view.</div>
+    </div>
+    <div class="card-content min-h-0 flex-1 overflow-hidden p-0">
+      <div id="peek-scroller" class="message-scroller" data-sp-peek="128">
+        <div class="message-scroller-viewport">
+          <div class="message-scroller-content p-6">
+            <div class="message-scroller-item" data-sp-anchor>
+              <div class="message message-end">
+                <div class="message-content">
+                  <div class="bubble bubble-muted">
+                    <div class="bubble-content">Does the last answer stay in view when I send a new message?</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item">
+              <div class="message">
+                <div class="message-content">
+                  <div class="bubble bubble-ghost">
+                    <div class="bubble-content space-y-2">
+                      <p>Yes. The new turn is pinned near the top, and a strip of the message before it stays above.</p>
+                      <p>The reader sees what the question is about while the reply fills in below it.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="card-footer border-t">
+      <button type="button" id="peek-send" class="btn btn-secondary w-full">Send message</button>
+    </div>
+  </div>
+  <div class="px-0.5 text-center text-xs text-muted-foreground">Send a message and see how much of the last reply stays.</div>
+</div>
+
+<template id="peek-user">
+  <div class="message-scroller-item" data-sp-anchor>
+    <div class="message message-end">
+      <div class="message-content">
+        <div class="bubble bubble-muted">
+          <div class="bubble-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="peek-reply">
+  <div class="message-scroller-item">
+    <div class="message">
+      <div class="message-content">
+        <div class="bubble bubble-ghost">
+          <div class="bubble-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  {
+    const turns = [
+      ["Can I show more of the previous reply?", "Raise the value to keep more of it in view. With 128 pixels there is room for about four lines, which is often enough to remember where the conversation was."],
+      ["What if the previous reply is short?", "Then all of it stays visible, and the question before it can show too."],
+      ["Does it work with streamed replies?", "Yes. The turn stays pinned while the reply grows below it."],
+    ];
+    const content = document.querySelector("#peek-scroller .message-scroller-content");
+    const send = document.getElementById("peek-send");
+    let sent = 0;
+    let busy = false;
+    const add = (template, text) => {
+      const item = document.getElementById(template).content.firstElementChild.cloneNode(true);
+      item.querySelector(".bubble-content").textContent = text;
+      content.append(item);
+    };
+    send.addEventListener("click", () => {
+      if (busy) return;
+      const [question, answer] = turns[sent % turns.length];
+      sent += 1;
+      busy = true;
+      add("peek-user", question);
+      setTimeout(() => {
+        add("peek-reply", answer);
+        busy = false;
+      }, 800);
+    });
+  }
 </script>
 ```
 
@@ -251,7 +355,7 @@ Add `data-sp-auto-scroll` to keep the latest message in view. Scrolling up pause
       <div class="card-title">Streaming Messages</div>
       <div class="card-description">Auto-scroll follows the live edge of the conversation.</div>
       <div class="card-action">
-        <button id="stream-reset" class="btn btn-outline btn-icon" aria-label="Reset stream">
+        <button type="button" id="stream-reset" class="btn btn-outline btn-icon" aria-label="Reset stream">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         </button>
         <div class="tooltip" data-sp-toggle="#stream-reset">Reset</div>
@@ -271,7 +375,7 @@ Add `data-sp-auto-scroll` to keep the latest message in view. Scrolling up pause
         <div class="message-scroller-viewport">
           <div class="message-scroller-content p-6" id="stream-content"></div>
         </div>
-        <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
         </button>
       </div>
@@ -342,7 +446,7 @@ const streamSync = () => {
   streamQueue.classList.toggle("text-muted-foreground", !next);
   streamQueue.textContent = next ? next.user : "No messages queued. Reset the stream.";
   streamQueue.classList.toggle("opacity-60", streamBusy);
-  streamSend.disabled = !next || streamBusy;
+  streamSend.disabled = !next;
   streamReset.disabled = streamIndex === 0 || streamBusy;
   streamEmpty.classList.toggle("hidden", streamIndex > 0);
   streamScroller.classList.toggle("hidden", streamIndex === 0);
@@ -365,13 +469,13 @@ streamForm.addEventListener("submit", (e) => {
   question.setAttribute("data-sp-anchor", "");
   question.innerHTML = '<div class="message message-end"><div class="message-content"><div class="bubble bubble-muted"><div class="bubble-content"></div></div></div></div>';
   question.querySelector(".bubble-content").textContent = turn.user;
-  streamContent.insertBefore(question, streamSpacer());
+  streamContent.append(question);
   setTimeout(() => {
     const reply = document.createElement("div");
     reply.className = "message-scroller-item";
     reply.innerHTML = '<div class="message"><div class="message-content"><div class="bubble bubble-ghost"><div class="bubble-content space-y-2"></div></div></div></div>';
     const target = reply.querySelector(".bubble-content");
-    streamContent.insertBefore(reply, streamSpacer());
+    streamContent.append(reply);
     let paragraph = 0;
     const nextParagraph = () => {
       if (paragraph >= turn.reply.length) {
@@ -452,13 +556,13 @@ Set `data-sp-position` to `start`, `end`, or `last-anchor` to choose where the s
             </div>
           </div>
         </div>
-        <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
         </button>
       </div>
     </div>
     <div class="card-footer border-t">
-      <div class="tab-list w-full" id="open-tabs" role="group" aria-label="Opening position">
+      <div class="tab-list w-full" id="open-tabs" aria-label="Opening position">
         <button class="tab flex-1" data-position="start" type="button">start</button>
         <button class="tab flex-1" data-position="end" type="button">end</button>
         <button class="tab active flex-1" data-position="last-anchor" type="button">last-anchor</button>
@@ -485,9 +589,23 @@ document.querySelectorAll("#open-tabs .tab").forEach((tab) => {
 </script>
 ```
 
+### Opening without a jump
+
+Messages that are already in the HTML show from the top until the script loads. Scroll them to the end in an inline script below the whole chat, also below the message field.
+
+```html
+<div class="message-scroller h-96" id="chat">
+  ...
+</div>
+<script>
+  const viewport = document.querySelector("#chat .message-scroller-viewport");
+  viewport.scrollTop = viewport.scrollHeight;
+</script>
+```
+
 ### Load history
 
-Messages loaded above keep the reader's place. Opt out with `data-sp-preserve-prepend="false"`.
+Messages loaded above keep the reader's place. Opt out with `data-sp-preserve-prepend="false"`. Leave `message-scroller-item` off a loading line at the top.
 
 ```html preview preset=base h=46rem
 <div class="flex w-full max-w-sm flex-col gap-4">
@@ -496,7 +614,7 @@ Messages loaded above keep the reader's place. Opt out with `data-sp-preserve-pr
       <div class="card-title">Load History</div>
       <div class="card-description">Prepended messages keep your place.</div>
       <div class="card-action">
-        <button id="history-reset" class="btn btn-outline btn-icon" aria-label="Reset loaded messages" disabled>
+        <button type="button" id="history-reset" class="btn btn-outline btn-icon" aria-label="Reset loaded messages" disabled>
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
         </button>
         <div class="tooltip" data-sp-toggle="#history-reset">Reset</div>
@@ -561,7 +679,7 @@ Messages loaded above keep the reader's place. Opt out with `data-sp-preserve-pr
             </div>
           </div>
         </div>
-        <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
         </button>
       </div>
@@ -618,6 +736,123 @@ historyReset.addEventListener("click", () => {
   historyReset.disabled = true;
   window.sp.messageScroller(document.querySelector("#history-scroller"))?.scrollToEnd();
 });
+</script>
+```
+
+### Animating new messages
+
+Animate the `message` with opacity and transform, not the `message-scroller-item` around it.
+
+```html preview preset=base h=46rem
+<div class="flex w-full max-w-sm flex-col gap-4">
+  <div class="card h-140 w-full gap-0">
+    <div class="card-header border-b">
+      <div class="card-title">Animation</div>
+      <div class="card-description">Choose how your messages enter the conversation.</div>
+    </div>
+    <div class="card-content min-h-0 flex-1 overflow-hidden p-0">
+      <div id="animate-scroller" class="message-scroller">
+        <div class="message-scroller-viewport">
+          <div class="message-scroller-content p-6">
+            <div class="message-scroller-item" data-sp-anchor>
+              <div class="message message-end">
+                <div class="message-content">
+                  <div class="bubble bubble-muted">
+                    <div class="bubble-content">Can my messages pop in without breaking the scroll position?</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item">
+              <div class="message">
+                <div class="message-content">
+                  <div class="bubble bubble-ghost">
+                    <div class="bubble-content space-y-2">
+                      <p>Yes. Animate the message inside the item, and let the reply come in below it.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="card-footer gap-2 border-t">
+      <select id="animate-preset" class="select" aria-label="Animation">
+        <option value="fade-in-0">Fade</option>
+        <option value="fade-in-0 slide-in-from-bottom-4" selected>Slide up</option>
+        <option value="fade-in-0 slide-in-from-end-4">Slide side</option>
+        <option value="fade-in-0 zoom-in-90 origin-bottom-right ease-[cubic-bezier(0.34,1.56,0.64,1)]">Pop</option>
+        <option value="fade-in-0 blur-in-sm">Blur</option>
+      </select>
+      <button type="button" id="animate-send" class="btn btn-icon ms-auto" aria-label="Send message">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="px-0.5 text-center text-xs text-muted-foreground">Select an animation, then send a message.</div>
+</div>
+
+<template id="animate-user">
+  <div class="message-scroller-item" data-sp-anchor>
+    <div class="message message-end">
+      <div class="message-content">
+        <div class="bubble bubble-muted">
+          <div class="bubble-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="animate-reply">
+  <div class="message-scroller-item">
+    <div class="message">
+      <div class="message-content">
+        <div class="bubble bubble-ghost">
+          <div class="bubble-content"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  {
+    const turns = [
+      ["What makes it feel like a messaging app?", "A little scale and a small move up, from the side the message is sent from."],
+      ["Can I switch while testing the same thread?", "Yes. Change the animation and send the next message to compare the two."],
+      ["Does the reply animate too?", "It does not have to. Text that streams in already moves."],
+    ];
+    const content = document.querySelector("#animate-scroller .message-scroller-content");
+    const send = document.getElementById("animate-send");
+    let sent = 0;
+    let busy = false;
+    const add = (template, text) => {
+      const item = document.getElementById(template).content.firstElementChild.cloneNode(true);
+      item.querySelector(".bubble-content").textContent = text;
+      if (template === "animate-user") {
+        const animation = document.getElementById("animate-preset").value;
+        item.firstElementChild.className += ` animate-in duration-300 motion-reduce:animate-none ${animation}`;
+      }
+      content.append(item);
+    };
+    send.addEventListener("click", () => {
+      if (busy) return;
+      const [question, answer] = turns[sent % turns.length];
+      sent += 1;
+      busy = true;
+      add("animate-user", question);
+      setTimeout(() => {
+        add("animate-reply", answer);
+        busy = false;
+      }, 800);
+    });
+  }
 </script>
 ```
 
@@ -722,7 +957,7 @@ Call `scrollToMessage` with an item's `id` to scroll the viewport to it.
             </div>
           </div>
         </div>
-        <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
         </button>
       </div>
@@ -751,6 +986,156 @@ document.querySelectorAll("#command-content [data-sp-anchor]").forEach((item) =>
 </script>
 ```
 
+### Message outline
+
+Give each turn an `id`, then read the current one from `e.detail.currentAnchorId` on `sp-change`.
+
+```html preview preset=base h=46rem
+<div class="flex w-full max-w-sm flex-col gap-4">
+  <div class="card h-140 w-full gap-0">
+    <div class="card-header border-b">
+      <div class="card-title">Transcript Outline</div>
+      <div class="card-description">Track the turn you are reading.</div>
+      <div class="card-action">
+        <button type="button" id="outline-trigger" class="btn btn-ghost btn-icon flex-col gap-1" aria-label="Open transcript outline">
+          <span class="h-0.5 w-4 rounded-full bg-muted-foreground/40 aria-[current]:bg-foreground" data-message="outline-brief"></span>
+          <span class="h-0.5 w-4 rounded-full bg-muted-foreground/40 aria-[current]:bg-foreground" data-message="outline-impact"></span>
+          <span class="h-0.5 w-4 rounded-full bg-muted-foreground/40 aria-[current]:bg-foreground" data-message="outline-actions"></span>
+          <span class="h-0.5 w-4 rounded-full bg-muted-foreground/40 aria-[current]:bg-foreground" data-message="outline-checklist"></span>
+        </button>
+        <div id="outline-menu" class="popover w-64 gap-1 p-1" data-sp-toggle="#outline-trigger" data-sp-mode="hover" data-sp-placement="bottom-end" aria-label="Transcript outline">
+          <button type="button" class="btn btn-ghost btn-sm w-full justify-start font-normal aria-[current]:bg-accent" data-message="outline-brief">
+            <span class="truncate">Review the incident handoff and tell me what to read first.</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm w-full justify-start font-normal aria-[current]:bg-accent" data-message="outline-impact">
+            <span class="truncate">What was the customer impact?</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm w-full justify-start font-normal aria-[current]:bg-accent" data-message="outline-actions">
+            <span class="truncate">What actions are open?</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm w-full justify-start font-normal aria-[current]:bg-accent" data-message="outline-checklist">
+            <span class="truncate">Give me the follow-up checklist.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="card-content min-h-0 flex-1 overflow-hidden p-0">
+      <div id="outline-scroller" class="message-scroller" data-sp-margin="12">
+        <div class="message-scroller-viewport">
+          <div class="message-scroller-content p-6">
+            <div class="message-scroller-item" id="outline-brief" data-sp-anchor>
+              <div class="message message-end">
+                <div class="message-content">
+                  <div class="bubble bubble-muted">
+                    <div class="bubble-content">Review the incident handoff and tell me what to read first.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item">
+              <div class="message">
+                <div class="message-content">
+                  <div class="bubble bubble-ghost">
+                    <div class="bubble-content space-y-2">
+                      <p>Start with the summary and the impact section. The regression affected the upload queue, but the recovery path completed for every queued job.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item" id="outline-impact" data-sp-anchor>
+              <div class="message message-end">
+                <div class="message-content">
+                  <div class="bubble bubble-muted">
+                    <div class="bubble-content">What was the customer impact?</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item">
+              <div class="message">
+                <div class="message-content">
+                  <div class="bubble bubble-ghost">
+                    <div class="bubble-content space-y-2">
+                      <p>Impact was limited to delayed processing.</p>
+                      <p>No records were dropped, and the reconciliation worker confirmed each retry batch. Support saw confusion from two customers, but there were no checkout or billing errors.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item" id="outline-actions" data-sp-anchor>
+              <div class="message message-end">
+                <div class="message-content">
+                  <div class="bubble bubble-muted">
+                    <div class="bubble-content">What actions are open?</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item">
+              <div class="message">
+                <div class="message-content">
+                  <div class="bubble bubble-ghost">
+                    <div class="bubble-content space-y-2">
+                      <p>Keep the retry window enabled until the next deploy, then add a queue-depth alert as the long-term fix.</p>
+                      <p>The alert should fire on sustained queue growth, not a single short spike.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item" id="outline-checklist" data-sp-anchor>
+              <div class="message message-end">
+                <div class="message-content">
+                  <div class="bubble bubble-muted">
+                    <div class="bubble-content">Give me the follow-up checklist.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="message-scroller-item">
+              <div class="message">
+                <div class="message-content">
+                  <div class="bubble bubble-ghost">
+                    <div class="bubble-content space-y-2">
+                      <p>Compare the queue recovery graph with the deploy timeline so the handoff shows exactly when processing returned to baseline. That makes it easier for support and engineering to answer the same customer questions.</p>
+                      <p>I would also add a short owner note beside each follow-up item. The checklist is small, but ownership keeps the retry window, the alert, and the support macro from drifting into separate conversations.</p>
+                      <p>Last, close the two support threads with a link to the summary, so both customers read the same explanation as the team.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="px-0.5 text-center text-xs text-muted-foreground">Open the outline to jump between turns as you read.</div>
+</div>
+
+<script>
+  {
+    const scroller = document.getElementById("outline-scroller");
+    const marks = document.querySelectorAll("[data-message]");
+    scroller.addEventListener("sp-change", (e) => {
+      marks.forEach((mark) => {
+        if (mark.dataset.message === e.detail.currentAnchorId) mark.setAttribute("aria-current", "location");
+        else mark.removeAttribute("aria-current");
+      });
+    });
+    document.getElementById("outline-menu").addEventListener("click", (e) => {
+      const button = e.target.closest("[data-message]");
+      if (button) sp.messageScroller(scroller).scrollToMessage(button.dataset.message, { behavior: "smooth" });
+    });
+  }
+</script>
+```
+
 ### Scroll state
 
 Listen for `sp-change` to read which ways the reader can scroll from `e.detail.scrollable`.
@@ -767,7 +1152,7 @@ Listen for `sp-change` to read which ways the reader can scroll from `e.detail.s
         <div class="message-scroller-viewport">
           <div class="message-scroller-content gap-4 p-6" id="state-content"></div>
         </div>
-        <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+        <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
         </button>
       </div>
@@ -784,7 +1169,6 @@ Listen for `sp-change` to read which ways the reader can scroll from `e.detail.s
 <script>
   const stateContent = document.querySelector("#state-content");
 const stateStatus = document.querySelector("#state-status");
-const stateSpacer = () => stateContent.querySelector(":scope > [aria-hidden]");
 for (let i = 1; i <= 12; i += 1) {
   const user = i % 2 === 1;
   const item = document.createElement("div");
@@ -808,7 +1192,7 @@ for (let i = 1; i <= 12; i += 1) {
       target.append(p);
     });
   }
-  stateContent.insertBefore(item, stateSpacer());
+  stateContent.append(item);
 }
 document.querySelector("#state-scroller").addEventListener("sp-change", (e) => {
   const { start, end } = e.detail.scrollable;
@@ -888,7 +1272,7 @@ Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
           </div>
         </div>
       </div>
-      <button class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
+      <button type="button" class="message-scroller-button btn btn-sm btn-icon" aria-label="Scroll to latest">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
       </button>
     </div>
@@ -959,7 +1343,7 @@ Set each option with its own `data-sp-*` attribute on the `message-scroller` ele
 <div class="message-scroller" data-sp-auto-scroll data-sp-position="last-anchor">...</div>
 ```
 
-In pixels, `data-sp-edge-threshold` sets how close to an edge counts as reaching it, `data-sp-margin` offsets scroll targets, and `data-sp-peek` sets how much of the previous item shows above a pinned one.
+In pixels, `data-sp-edge-threshold` is how near an edge counts as reaching it, `data-sp-margin` offsets scroll targets, and `data-sp-peek` is how much of the previous item stays above a pinned one.
 
 Add `data-sp-anchor` to a `message-scroller-item` to pin it to the top when it arrives.
 

@@ -189,6 +189,11 @@ export function focusClicked(el: HTMLElement, e: Event): void {
   returnFocus(el, { preventScroll: true });
 }
 
+// Frameworks write a false option as "false".
+export function isOn(el: Element, attr: string): boolean {
+  return (el.getAttribute(attr) ?? "false") !== "false";
+}
+
 export function isDisabled(el: HTMLElement): boolean {
   return (
     el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true"
