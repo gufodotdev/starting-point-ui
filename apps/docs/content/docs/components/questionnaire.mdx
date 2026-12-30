@@ -1,0 +1,1309 @@
+---
+title: Questionnaire
+description: Beautiful, modern questionnaire component for Tailwind CSS. Use it to ask one question at a time, like in a survey or an AI agent. Easily customizable.
+---
+
+A form that asks one question at a time and submits all answers at the end, like a survey or a setup guide. For questions on one page, use a [form](/components/forms).
+
+```html preview preset=lg h=44rem
+<form id="questionnaire-demo" class="questionnaire max-w-md" data-sp-shortcuts="letters">
+  <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">3</span></p>
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">What should the agent build next?</legend>
+    <p class="questionnaire-description">Choose a direction or describe another task.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="direction" value="tool-calls" />
+        <span class="questionnaire-choice-content">
+          <span class="font-medium">Tool call timeline</span>
+          <span class="questionnaire-choice-description">Show what the agent ran and what came back.</span>
+        </span>
+        <span class="questionnaire-choice-shortcut">A</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="direction" value="approvals" />
+        <span class="questionnaire-choice-content">
+          <span class="font-medium">Approval checkpoints</span>
+          <span class="questionnaire-choice-description">Ask before sensitive or destructive actions.</span>
+        </span>
+        <span class="questionnaire-choice-shortcut">B</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="direction" value="handoffs" />
+        <span class="questionnaire-choice-content">
+          <span class="font-medium">Sub-agent handoffs</span>
+          <span class="questionnaire-choice-description">Make delegated work and results easier to follow.</span>
+        </span>
+        <span class="questionnaire-choice-shortcut">C</span>
+      </label>
+      <input class="input" name="direction" aria-label="Another agent feature" placeholder="Describe another feature…" />
+    </div>
+    <p class="questionnaire-error">Choose or write an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item">
+    <legend class="questionnaire-title">What should every progress update include?</legend>
+    <p class="questionnaire-description">Select all that apply, or skip this question.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="signals" value="progress" />
+        Progress
+        <span class="questionnaire-choice-shortcut">A</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="signals" value="decisions" />
+        Decisions
+        <span class="questionnaire-choice-shortcut">B</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="signals" value="risks" />
+        Risks
+        <span class="questionnaire-choice-shortcut">C</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="signals" value="next-step" />
+        Next step
+        <span class="questionnaire-choice-shortcut">D</span>
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer, or skip this question.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">When should work begin?</legend>
+    <p class="questionnaire-description">Choose when the agent should begin the work.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="timing" value="now" />
+        Start now
+        <span class="questionnaire-choice-shortcut">A</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="timing" value="next-cycle" />
+        Next development cycle
+        <span class="questionnaire-choice-shortcut">B</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="timing" value="backlog" />
+        Add it to the backlog
+        <span class="questionnaire-choice-shortcut">C</span>
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+    <button type="button" class="questionnaire-skip btn btn-outline" hidden>Skip</button>
+    <button type="button" class="questionnaire-next btn">Next</button>
+    <button type="submit" class="questionnaire-submit btn" hidden>Save plan</button>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-demo").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Agent plan saved", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+## Usage
+
+Add `questionnaire` to a `<form>` with a `<fieldset class="questionnaire-item">` per question. Add `active` to the first one, and `data-sp-required` to those that need an answer.
+
+| Class                                           | Description                                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `questionnaire`                                 | Add to the `<form>`                                                                                     |
+| `questionnaire-item`                            | Add to a `<fieldset>` for each question, with `active` on the first one                                 |
+| `questionnaire-title`                           | Add to a `<legend>` or heading with the question                                                        |
+| `questionnaire-description`                     | Add to the supporting text                                                                              |
+| `questionnaire-choices`                         | Add to the element stacking the answers                                                                 |
+| `questionnaire-choice`                          | Add to a `<label>` around a [radio button](/components/radio-group) or [checkbox](/components/checkbox) |
+| `questionnaire-choice-content`                  | Add to a wrapper around a label and its description                                                     |
+| `questionnaire-choice-description`              | Add to the supporting text of an answer                                                                 |
+| `questionnaire-choice-shortcut`                 | Add to an element that shows the key of the answer                                                      |
+| `questionnaire-error`                           | Add to the message for a missing answer, which stays hidden until then                                  |
+| `questionnaire-progress`                        | Add to the progress text                                                                                |
+| `questionnaire-current` / `questionnaire-total` | Add to a `<span>` in it that holds the number                                                           |
+| `questionnaire-actions`                         | Add to the row holding the buttons                                                                      |
+| `questionnaire-previous` / `questionnaire-next` | Add to the buttons between questions                                                                    |
+| `questionnaire-skip`                            | Add to a button that skips a question without `data-sp-required`                                        |
+| `questionnaire-submit`                          | Add to the submit button, which replaces the next button at the end                                     |
+
+Add `hidden` to the buttons that the first question doesn't need.
+
+```html
+<form class="questionnaire">
+  <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">2</span></p>
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">What kind of change is this?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="fix" />
+        Bug fix
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="feature" />
+        New feature
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">How should it be reviewed?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="tests" />
+        Run the tests
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="diff" />
+        Review the diff
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+    <button type="button" class="questionnaire-next btn">Next</button>
+    <button type="submit" class="questionnaire-submit btn" hidden>Submit</button>
+  </div>
+</form>
+```
+
+## Examples
+
+### Multiple answers
+
+Use checkboxes for a question with more than one answer.
+
+```html preview preset=base
+<form id="questionnaire-multiple" class="questionnaire max-w-md" data-sp-shortcuts="letters">
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">What context should the agent inspect?</legend>
+    <p class="questionnaire-description">Select every source that may affect the implementation.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="context" value="source" />
+        Relevant source files
+        <span class="questionnaire-choice-shortcut">A</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="context" value="tests" />
+        Existing tests
+        <span class="questionnaire-choice-shortcut">B</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="context" value="docs" />
+        Architecture documentation
+        <span class="questionnaire-choice-shortcut">C</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="context" value="history" />
+        Recent commit history
+        <span class="questionnaire-choice-shortcut">D</span>
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose at least one answer.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="submit" class="questionnaire-submit btn">Share context</button>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-multiple").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Context selected", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+### Write your own answer
+
+Add an [input](/components/input) with the same `name` as the choices. Typing in it clears the picked one.
+
+```html preview preset=base
+<form id="questionnaire-freeform" class="questionnaire max-w-md" data-sp-shortcuts="letters">
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">How should the agent approach this refactor?</legend>
+    <p class="questionnaire-description">Choose a strategy or write a more specific instruction.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="approach" value="incremental" />
+        Make the smallest safe change
+        <span class="questionnaire-choice-shortcut">A</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="approach" value="module" />
+        Refactor one module at a time
+        <span class="questionnaire-choice-shortcut">B</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="approach" value="rewrite" />
+        Replace the implementation completely
+        <span class="questionnaire-choice-shortcut">C</span>
+      </label>
+      <input class="input" name="approach" aria-label="Another refactoring approach" placeholder="Describe another approach…" />
+    </div>
+    <p class="questionnaire-error">Choose or write an answer to continue.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="submit" class="questionnaire-submit btn">Use this approach</button>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-freeform").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Approach selected", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+### Skip a question
+
+Leave out `data-sp-required` and add a `questionnaire-skip` button. The question then needs an answer or a skip. A skipped one gets a `skipped` class and its answer is cleared.
+
+A cleared radio button fires no `change` event. Listen for `sp-skip` instead.
+
+```html preview preset=base
+<form id="questionnaire-skip" class="questionnaire max-w-md">
+  <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">3</span></p>
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">What kind of change is this?</legend>
+    <p class="questionnaire-description">Choose the category that best describes the work.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="feature" />
+        New feature
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="fix" />
+        Bug fix
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="refactor" />
+        Refactor
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item">
+    <legend class="questionnaire-title">Are there any implementation constraints?</legend>
+    <p class="questionnaire-description">Answer if needed, or intentionally skip this question.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="constraints" value="no-dependencies" />
+        Do not add dependencies
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="constraints" value="no-migrations" />
+        Do not change the database
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="constraints" value="preserve-api" />
+        Preserve the public API
+      </label>
+      <input class="input" name="constraints" aria-label="Another implementation constraint" placeholder="Describe another constraint…" />
+    </div>
+    <p class="questionnaire-error">Choose an answer, or skip this question.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">How should the work be reviewed?</legend>
+    <p class="questionnaire-description">Choose the checks the agent should complete before handoff.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="tests" />
+        Run the test suite
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="diff" />
+        Review the final diff
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="both" />
+        Tests and diff review
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+    <button type="button" class="questionnaire-skip btn btn-outline" hidden>Skip</button>
+    <button type="button" class="questionnaire-next btn">Next</button>
+    <button type="submit" class="questionnaire-submit btn" hidden>Submit brief</button>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-skip").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Agent brief submitted", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+### Keyboard shortcuts
+
+Set `data-sp-shortcuts` to `letters` or `numbers`, and add the key to each answer. The arrow keys and Enter move between answers and questions without it.
+
+```html preview preset=base
+<form id="questionnaire-shortcuts" class="questionnaire max-w-md" data-sp-shortcuts="numbers">
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">What should the agent do next?</legend>
+    <p class="questionnaire-description">Use the displayed shortcut or navigate with the keyboard.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="action" value="inspect" />
+        Inspect the implementation
+        <span class="questionnaire-choice-shortcut">1</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="action" value="tests" />
+        Run the relevant tests
+        <span class="questionnaire-choice-shortcut">2</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="action" value="patch" />
+        Prepare the patch
+        <span class="questionnaire-choice-shortcut">3</span>
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="submit" class="questionnaire-submit btn">Confirm action</button>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-shortcuts").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Next action selected", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+### Questionnaire validation
+
+Add `invalid` to an item for an error of your own. It goes away with the next answer.
+
+```html preview preset=base
+<form id="questionnaire-validation" class="questionnaire max-w-md">
+  <div class="card">
+    <fieldset class="questionnaire-item gap-6 active" data-sp-required>
+      <div class="card-header">
+        <h3 class="questionnaire-title">How much detail should the answer include?</h3>
+        <p class="questionnaire-description">Choose the response depth.</p>
+        <div class="card-action">
+          <p class="questionnaire-progress min-w-0"><span class="questionnaire-current">1</span> / <span class="questionnaire-total">2</span></p>
+        </div>
+      </div>
+      <div class="card-content flex flex-col gap-5">
+        <div class="questionnaire-choices">
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="detail" value="summary" />
+            Concise summary
+          </label>
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="detail" value="complete" />
+            Complete answer
+          </label>
+        </div>
+        <p class="questionnaire-error">Choose an answer to continue.</p>
+      </div>
+    </fieldset>
+    <fieldset class="questionnaire-item gap-6" data-sp-required>
+      <div class="card-header">
+        <h3 class="questionnaire-title">Who will read the answer?</h3>
+        <p class="questionnaire-description">Public answers require complete context.</p>
+        <div class="card-action">
+          <p class="questionnaire-progress min-w-0"><span class="questionnaire-current">1</span> / <span class="questionnaire-total">2</span></p>
+        </div>
+      </div>
+      <div class="card-content flex flex-col gap-5">
+        <div class="questionnaire-choices">
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="audience" value="team" />
+            My team
+          </label>
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="audience" value="public" />
+            Public audience
+          </label>
+        </div>
+        <p class="questionnaire-error">Choose an answer to continue.</p>
+      </div>
+    </fieldset>
+    <div class="card-footer">
+      <div class="questionnaire-actions">
+        <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+        <button type="button" class="questionnaire-next btn">Next</button>
+        <button type="submit" class="questionnaire-submit btn" hidden>Validate answers</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+  {
+    const form = document.getElementById("questionnaire-validation");
+    const detail = form.querySelector(".questionnaire-item");
+    const error = detail.querySelector(".questionnaire-error");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const answers = new FormData(form);
+      if (answers.get("audience") === "public" && answers.get("detail") === "summary") {
+        error.textContent = "Public answers need enough context. Choose a complete answer.";
+        detail.classList.add("invalid");
+        sp.questionnaire(form).to(detail);
+        return;
+      }
+      sp.toast("Agent response configured");
+    });
+  }
+</script>
+```
+
+### Controlled questionnaire
+
+Listen for `sp-change` to follow the current question, and call `to()` to change it.
+
+```html preview preset=base
+<div class="flex w-full max-w-md flex-col gap-6">
+  <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+    <span>Current checkpoint: <span id="questionnaire-checkpoint">Change scope</span></span>
+    <button type="button" class="btn btn-outline btn-xs ms-auto" id="questionnaire-restart">Back to start</button>
+  </div>
+  <form id="questionnaire-controlled" class="questionnaire max-w-md">
+    <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">3</span></p>
+    <fieldset class="questionnaire-item active" data-sp-required data-label="Change scope">
+      <legend class="questionnaire-title">What may the agent change?</legend>
+      <p class="questionnaire-description">Choose how far the change may reach.</p>
+      <div class="questionnaire-choices">
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="scope" value="component" />
+          Only the target component
+        </label>
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="scope" value="tests" />
+          Component and related tests
+        </label>
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="scope" value="feature" />
+          The complete feature area
+        </label>
+      </div>
+      <p class="questionnaire-error">Choose an answer to continue.</p>
+    </fieldset>
+    <fieldset class="questionnaire-item" data-sp-required data-label="Verification">
+      <legend class="questionnaire-title">Which verification level should it use?</legend>
+      <div class="questionnaire-choices">
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="checks" value="targeted" />
+          Targeted tests
+        </label>
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="checks" value="package" />
+          Package tests and typecheck
+        </label>
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="checks" value="full" />
+          Full workspace verification
+        </label>
+      </div>
+      <p class="questionnaire-error">Choose an answer to continue.</p>
+    </fieldset>
+    <fieldset class="questionnaire-item" data-sp-required data-label="Final output">
+      <legend class="questionnaire-title">What should the agent return when finished?</legend>
+      <div class="questionnaire-choices">
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="output" value="summary" />
+          Concise summary
+        </label>
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="output" value="diff" />
+          Summary with changed files
+        </label>
+        <label class="questionnaire-choice">
+          <input type="radio" class="radio" name="output" value="handoff" />
+          Detailed implementation handoff
+        </label>
+      </div>
+      <p class="questionnaire-error">Choose an answer to continue.</p>
+    </fieldset>
+    <div class="questionnaire-actions">
+      <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+      <button type="button" class="questionnaire-next btn">Next</button>
+      <button type="submit" class="questionnaire-submit btn" hidden>Save workflow</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  {
+    const form = document.getElementById("questionnaire-controlled");
+    form.addEventListener("sp-change", (e) => {
+      document.getElementById("questionnaire-checkpoint").textContent = e.detail.item.dataset.label;
+    });
+    document.getElementById("questionnaire-restart").addEventListener("click", () => {
+      sp.questionnaire(form).to(0);
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sp.toast("Agent workflow configured");
+    });
+  }
+</script>
+```
+
+### Saved answers
+
+Render saved answers with `checked` and `value`, and put `active` on the question to continue at.
+
+```html preview preset=base
+<form id="questionnaire-resume" class="questionnaire max-w-md">
+  <p class="questionnaire-progress">Question <span class="questionnaire-current">2</span> of <span class="questionnaire-total">3</span></p>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">What kind of migration is this?</legend>
+    <p class="questionnaire-description">This answer was saved during the previous session.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="change" value="incremental" checked />
+        Incremental migration
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="change" value="cutover" />
+        Single cutover
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">How should the migration be verified?</legend>
+    <p class="questionnaire-description">These checks were selected during the previous session.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="verification" value="tests" checked />
+        Run migration tests
+      </label>
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="verification" value="typecheck" checked />
+        Run the typecheck
+      </label>
+      <label class="questionnaire-choice">
+        <input type="checkbox" class="checkbox" name="verification" value="manual" />
+        Perform a manual smoke test
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose at least one answer.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item">
+    <legend class="questionnaire-title">Anything else the agent should remember?</legend>
+    <p class="questionnaire-description">This note was saved with the draft.</p>
+    <input class="input" name="notes" aria-label="Saved migration note" value="Keep the existing public API stable." />
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="reset" class="btn btn-outline col-start-2 row-start-1">Reset changes</button>
+    <button type="button" class="questionnaire-previous btn btn-outline">Previous</button>
+    <button type="button" class="questionnaire-next btn">Next</button>
+    <button type="submit" class="questionnaire-submit btn" hidden>Update draft</button>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-resume").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Draft updated", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+### Conditional question
+
+Add `disabled` to the fieldset of a question that doesn't apply to leave it out of the form.
+
+```html preview preset=base
+<form id="questionnaire-conditional" class="questionnaire max-w-md">
+  <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">2</span></p>
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">Where should the agent run?</legend>
+    <p class="questionnaire-description">Cloud runs add an environment question to this flow.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="runtime" value="local" checked />
+        Local workspace
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="runtime" value="cloud" />
+        Cloud workspace
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required disabled>
+    <legend class="questionnaire-title">Which cloud environment should it use?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="environment" value="preview" />
+        Preview
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="environment" value="staging" />
+        Staging
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="environment" value="isolated" />
+        Isolated sandbox
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">When should the agent request approval?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="approval" value="writes" />
+        Before writing files
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="approval" value="commands" />
+        Before running commands
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="approval" value="sensitive" />
+        Only for sensitive actions
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+    <button type="button" class="questionnaire-next btn">Next</button>
+    <button type="submit" class="questionnaire-submit btn" hidden>Save execution plan</button>
+  </div>
+</form>
+
+<script>
+  {
+    const form = document.getElementById("questionnaire-conditional");
+    form.addEventListener("change", () => {
+      const environment = form.querySelector("[name=environment]").closest("fieldset");
+      environment.disabled = new FormData(form).get("runtime") !== "cloud";
+    });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sp.toast("Execution plan saved");
+    });
+  }
+</script>
+```
+
+### Disabled until answered
+
+Set `disabled` on the buttons from a script until there is an answer.
+
+```html preview preset=base
+<form id="questionnaire-navigation" class="questionnaire max-w-md">
+  <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">2</span></p>
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">What may the agent modify?</legend>
+    <p class="questionnaire-description">Next is intentionally disabled until an answer is selected.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="permission" value="files" />
+        Project files
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="permission" value="tests" />
+        Project files and tests
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="permission" value="config" />
+        Files, tests, and configuration
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">What must pass before completion?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="verification" value="tests" />
+        Tests
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="verification" value="types" />
+        Tests and types
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="verification" value="all" />
+        Tests, types, and visual QA
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+    <button type="button" class="questionnaire-next btn">Next</button>
+    <button type="submit" class="questionnaire-submit btn" hidden>Save permissions</button>
+  </div>
+</form>
+
+<script>
+  {
+    const form = document.getElementById("questionnaire-navigation");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const answers = [...new FormData(form)].map(([name, value]) => `${name}: ${value}`);
+      sp.toast("Permissions saved", { description: answers.join(" · ") });
+    });
+    const update = () => {
+      const answered = form.querySelector(".questionnaire-item.active input:checked");
+      form.querySelectorAll(".questionnaire-next, .questionnaire-submit").forEach((button) => (button.disabled = !answered));
+    };
+    form.addEventListener("change", update);
+    form.addEventListener("sp-change", update);
+    update();
+  }
+</script>
+```
+
+### Custom progress
+
+Draw the progress with `--sp-questionnaire-index`, from 0, and `--sp-questionnaire-count`.
+
+```html preview preset=base
+<form id="questionnaire-progress" class="questionnaire max-w-md" style="--sp-questionnaire-index: 0">
+  <div class="questionnaire-progress w-full">
+    <div class="mb-2 flex gap-1.5" aria-hidden="true">
+      <span class="h-1.5 flex-1 rounded-full bg-primary opacity-[clamp(0.1,var(--sp-questionnaire-index)-0+1,1)]"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-primary opacity-[clamp(0.1,var(--sp-questionnaire-index)-1+1,1)]"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-primary opacity-[clamp(0.1,var(--sp-questionnaire-index)-2+1,1)]"></span>
+      <span class="h-1.5 flex-1 rounded-full bg-primary opacity-[clamp(0.1,var(--sp-questionnaire-index)-3+1,1)]"></span>
+    </div>
+    Checkpoint <span class="questionnaire-current">1</span> of <span class="questionnaire-total">4</span>
+  </div>
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title">How large is the change?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="scope" value="small" />
+        Small patch
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="scope" value="medium" />
+        Feature-sized change
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="scope" value="large" />
+        Cross-package change
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">How should commits be organized?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="strategy" value="single" />
+        Single commit
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="strategy" value="logical" />
+        Logical commits
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="strategy" value="squash" />
+        Squash before review
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">Which tests should run?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="tests" value="targeted" />
+        Targeted tests
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="tests" value="package" />
+        Package suite
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="tests" value="workspace" />
+        Full workspace
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title">How should the work be delivered?</legend>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="delivery" value="patch" />
+        Patch only
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="delivery" value="commit" />
+        Committed locally
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="delivery" value="branch" />
+        Push a review branch
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+    <button type="button" class="questionnaire-next btn">Next</button>
+    <button type="submit" class="questionnaire-submit btn" hidden>Finish plan</button>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-progress").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Pull request plan ready", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+### Animated questionnaire
+
+Animate each question with an animation utility on the item. It plays every time the item is shown.
+
+```html preview preset=base
+<form id="questionnaire-animated" class="questionnaire max-w-md">
+  <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">3</span></p>
+  <fieldset class="questionnaire-item active animate-in fade-in-0 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none" data-sp-required>
+    <legend class="questionnaire-title">What should the agent do?</legend>
+    <p class="questionnaire-description">Choose the task for this run.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="implement" />
+        Implement the requested change
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="debug" />
+        Debug the current behavior
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="review" />
+        Review the implementation
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item animate-in fade-in-0 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none" data-sp-required>
+    <legend class="questionnaire-title">How should the work be reviewed?</legend>
+    <p class="questionnaire-description">Select the verification depth.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="targeted" />
+        Targeted checks
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="complete" />
+        Complete test suite
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="manual" />
+        Tests and manual QA
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item animate-in fade-in-0 slide-in-from-bottom-2 duration-300 motion-reduce:animate-none" data-sp-required>
+    <legend class="questionnaire-title">How should the result be delivered?</legend>
+    <p class="questionnaire-description">Choose the final handoff format.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="delivery" value="summary" />
+        Concise summary
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="delivery" value="diff" />
+        Summary and changed files
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="delivery" value="handoff" />
+        Detailed review handoff
+      </label>
+    </div>
+    <p class="questionnaire-error">Choose an answer to continue.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+    <button type="button" class="questionnaire-next btn">Next</button>
+    <button type="submit" class="questionnaire-submit btn" hidden>Save workflow</button>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-animated").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Agent workflow saved", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+### Questionnaire in a card
+
+Put the items in one [card](/components/card), each with its own `card-header`.
+
+```html preview preset=base
+<form id="questionnaire-card" class="questionnaire max-w-md" data-sp-shortcuts="numbers">
+  <div class="card">
+    <fieldset class="questionnaire-item gap-6 active" data-sp-required>
+      <div class="card-header">
+        <h3 class="questionnaire-title">What should the agent work on?</h3>
+        <p class="questionnaire-description">Choose the task that should be handled next.</p>
+        <div class="card-action">
+          <p class="questionnaire-progress min-w-0">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">2</span></p>
+        </div>
+      </div>
+      <div class="card-content flex flex-col gap-5">
+        <div class="questionnaire-choices">
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="task" value="fix" />
+            Fix the failing tests
+            <span class="questionnaire-choice-shortcut">1</span>
+          </label>
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="task" value="refactor" />
+            Refactor the data layer
+            <span class="questionnaire-choice-shortcut">2</span>
+          </label>
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="task" value="docs" />
+            Update the integration guide
+            <span class="questionnaire-choice-shortcut">3</span>
+          </label>
+        </div>
+        <p class="questionnaire-error">Choose an answer to continue.</p>
+      </div>
+    </fieldset>
+    <fieldset class="questionnaire-item gap-6" data-sp-required>
+      <div class="card-header">
+        <h3 class="questionnaire-title">What should the final handoff include?</h3>
+        <p class="questionnaire-description">Pick the level of detail needed for review.</p>
+        <div class="card-action">
+          <p class="questionnaire-progress min-w-0">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">2</span></p>
+        </div>
+      </div>
+      <div class="card-content flex flex-col gap-5">
+        <div class="questionnaire-choices">
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="output" value="summary" />
+            Summary only
+            <span class="questionnaire-choice-shortcut">1</span>
+          </label>
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="output" value="files" />
+            Summary and changed files
+            <span class="questionnaire-choice-shortcut">2</span>
+          </label>
+          <label class="questionnaire-choice">
+            <input type="radio" class="radio" name="output" value="review" />
+            Full review handoff
+            <span class="questionnaire-choice-shortcut">3</span>
+          </label>
+        </div>
+        <p class="questionnaire-error">Choose an answer to continue.</p>
+      </div>
+    </fieldset>
+    <div class="card-footer">
+      <div class="questionnaire-actions">
+        <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+        <button type="button" class="questionnaire-next btn">Next</button>
+        <button type="submit" class="questionnaire-submit btn" hidden>Create task</button>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+  document.getElementById("questionnaire-card").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const answers = [...new FormData(e.target)].map(([name, value]) => `${name}: ${value}`);
+    sp.toast("Agent task created", { description: answers.join(" · ") });
+  });
+</script>
+```
+
+### Questionnaire in a dialog
+
+Put the form in a `dialog-panel` to ask before the work goes on.
+
+```html preview preset=dialog
+<button type="button" id="questionnaire-dialog-trigger" class="btn btn-outline">Open clarification</button>
+
+<dialog class="dialog" data-sp-toggle="#questionnaire-dialog-trigger" aria-label="Clarification">
+  <div class="dialog-panel">
+    <form id="questionnaire-dialog" class="questionnaire">
+      <fieldset class="questionnaire-item active" data-sp-required>
+        <div class="dialog-header">
+          <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">2</span></p>
+          <h2 class="questionnaire-title">Which files are in scope?</h2>
+          <p class="questionnaire-description">Choose how broadly the agent can update the workspace.</p>
+        </div>
+        <div class="dialog-content flex flex-col gap-5">
+          <div class="questionnaire-choices">
+            <label class="questionnaire-choice">
+              <input type="radio" class="radio" name="scope" value="component" />
+              Component only
+            </label>
+            <label class="questionnaire-choice">
+              <input type="radio" class="radio" name="scope" value="feature" />
+              Complete feature directory
+            </label>
+            <label class="questionnaire-choice">
+              <input type="radio" class="radio" name="scope" value="workspace" />
+              Any related workspace file
+            </label>
+          </div>
+          <p class="questionnaire-error">Choose an answer to continue.</p>
+        </div>
+      </fieldset>
+      <fieldset class="questionnaire-item" data-sp-required>
+        <div class="dialog-header">
+          <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">2</span></p>
+          <h2 class="questionnaire-title">How much verification is needed?</h2>
+          <p class="questionnaire-description">Choose the checks the agent should run before handoff.</p>
+        </div>
+        <div class="dialog-content flex flex-col gap-5">
+          <div class="questionnaire-choices">
+            <label class="questionnaire-choice">
+              <input type="radio" class="radio" name="tests" value="targeted" />
+              Targeted tests
+            </label>
+            <label class="questionnaire-choice">
+              <input type="radio" class="radio" name="tests" value="package" />
+              Package tests
+            </label>
+            <label class="questionnaire-choice">
+              <input type="radio" class="radio" name="tests" value="full" />
+              Full workspace verification
+            </label>
+          </div>
+          <p class="questionnaire-error">Choose an answer to continue.</p>
+        </div>
+      </fieldset>
+      <div class="dialog-footer flex-row">
+        <button type="button" class="btn btn-outline min-h-11 sm:min-h-0" data-sp-dismiss>Cancel</button>
+        <div class="questionnaire-actions">
+          <button type="button" class="questionnaire-previous btn btn-outline" hidden>Previous</button>
+          <button type="button" class="questionnaire-next btn">Next</button>
+          <button type="submit" class="questionnaire-submit btn" hidden>Send</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  {
+    const form = document.getElementById("questionnaire-dialog");
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sp.dialog(form.closest("dialog")).hide();
+      sp.toast("Clarification sent");
+    });
+    form.closest("dialog").addEventListener("sp-hidden", () => form.reset());
+  }
+</script>
+```
+
+### RTL
+
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
+
+```html preview preset=base dir=rtl
+<form id="questionnaire-rtl-demo" dir="rtl" class="questionnaire max-w-md">
+  <p class="questionnaire-progress">
+    <span data-i18n="question">السؤال</span>
+    <span class="questionnaire-current">1</span>
+    <span data-i18n="of">من</span>
+    <span class="questionnaire-total">2</span>
+  </p>
+  <fieldset class="questionnaire-item active" data-sp-required>
+    <legend class="questionnaire-title" data-i18n="task">ماذا يجب أن يفعل الوكيل؟</legend>
+    <p class="questionnaire-description" data-i18n="taskHint">اختر مهمة هذا التشغيل.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="implement" />
+        <span data-i18n="implement">تنفيذ التغيير المطلوب</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="task" value="debug" />
+        <span data-i18n="debug">تصحيح السلوك الحالي</span>
+      </label>
+    </div>
+    <p class="questionnaire-error" data-i18n="error">اختر إجابة للمتابعة.</p>
+  </fieldset>
+  <fieldset class="questionnaire-item" data-sp-required>
+    <legend class="questionnaire-title" data-i18n="review">كيف تجب مراجعة العمل؟</legend>
+    <p class="questionnaire-description" data-i18n="reviewHint">اختر عمق التحقق.</p>
+    <div class="questionnaire-choices">
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="targeted" />
+        <span data-i18n="targeted">فحوصات محددة</span>
+      </label>
+      <label class="questionnaire-choice">
+        <input type="radio" class="radio" name="review" value="complete" />
+        <span data-i18n="complete">مجموعة الاختبارات الكاملة</span>
+      </label>
+    </div>
+    <p class="questionnaire-error" data-i18n="error">اختر إجابة للمتابعة.</p>
+  </fieldset>
+  <div class="questionnaire-actions">
+    <button type="button" class="questionnaire-previous btn btn-outline" data-i18n="previous" hidden>السابق</button>
+    <button type="button" class="questionnaire-next btn" data-i18n="next">التالي</button>
+    <button type="submit" class="questionnaire-submit btn" data-i18n="save" hidden>حفظ</button>
+  </div>
+</form>
+
+<script>
+  {
+    const translations = {
+      ar: {
+        dir: "rtl",
+        question: "السؤال",
+        of: "من",
+        task: "ماذا يجب أن يفعل الوكيل؟",
+        taskHint: "اختر مهمة هذا التشغيل.",
+        implement: "تنفيذ التغيير المطلوب",
+        debug: "تصحيح السلوك الحالي",
+        review: "كيف تجب مراجعة العمل؟",
+        reviewHint: "اختر عمق التحقق.",
+        targeted: "فحوصات محددة",
+        complete: "مجموعة الاختبارات الكاملة",
+        error: "اختر إجابة للمتابعة.",
+        previous: "السابق",
+        next: "التالي",
+        save: "حفظ",
+      },
+      he: {
+        dir: "rtl",
+        question: "שאלה",
+        of: "מתוך",
+        task: "מה הסוכן צריך לעשות?",
+        taskHint: "בחרו את המשימה להרצה הזו.",
+        implement: "ליישם את השינוי המבוקש",
+        debug: "לנפות את ההתנהגות הנוכחית",
+        review: "איך לבדוק את העבודה?",
+        reviewHint: "בחרו את עומק הבדיקה.",
+        targeted: "בדיקות ממוקדות",
+        complete: "חבילת הבדיקות המלאה",
+        error: "בחרו תשובה כדי להמשיך.",
+        previous: "הקודם",
+        next: "הבא",
+        save: "שמירה",
+      },
+      en: {
+        dir: "ltr",
+        question: "Question",
+        of: "of",
+        task: "What should the agent do?",
+        taskHint: "Choose the task for this run.",
+        implement: "Implement the requested change",
+        debug: "Debug the current behavior",
+        review: "How should the work be reviewed?",
+        reviewHint: "Select the verification depth.",
+        targeted: "Targeted checks",
+        complete: "Complete test suite",
+        error: "Choose an answer to continue.",
+        previous: "Previous",
+        next: "Next",
+        save: "Save",
+      },
+    };
+    window.addEventListener("message", (e) => {
+      const t = translations[e.data?.lang];
+      if (e.data?.type !== "sp-language" || !t) return;
+      document.getElementById("questionnaire-rtl-demo").dir = t.dir;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t[el.dataset.i18n];
+      });
+    });
+    document.getElementById("questionnaire-rtl-demo").addEventListener("submit", (e) => {
+      e.preventDefault();
+    });
+  }
+</script>
+```
+
+## Options
+
+### Questionnaire
+
+Set the option on the `questionnaire` element.
+
+| Attribute           | Values                 | Default |
+| ------------------- | ---------------------- | ------- |
+| `data-sp-shortcuts` | `letters` \| `numbers` | None    |
+
+### Questionnaire item
+
+Set the option on a `questionnaire-item`.
+
+| Attribute          | Values  | Default |
+| ------------------ | ------- | ------- |
+| `data-sp-required` | Boolean | `false` |
+
+```html
+<form class="questionnaire" data-sp-shortcuts="letters">
+  <fieldset class="questionnaire-item active" data-sp-required>...</fieldset>
+</form>
+```
+
+## JavaScript
+
+The `submit` event only reaches your code once no question needs an answer. Add `formnovalidate` to a submit button to skip that, like for a draft.
+
+Fields are also checked by their type, like `email`. Add `novalidate` to the form to turn that off.
+
+### Events
+
+| Event             | When                                            |
+| ----------------- | ----------------------------------------------- |
+| `sp-beforechange` | Before another question is shown (cancelable)   |
+| `sp-change`       | Another question is shown                       |
+| `sp-skip`         | A question is skipped and its answer is cleared |
+
+```js
+document.querySelector(".questionnaire").addEventListener("sp-change", (e) => {
+  console.log(e.detail.item, e.detail.index, e.detail.count);
+});
+```
+
+The other two carry `item` and `index`.
+
+### Methods
+
+Get the instance with `sp.questionnaire(el)`, then call its methods:
+
+| Method      | Description                                                                |
+| ----------- | -------------------------------------------------------------------------- |
+| `next()`    | Check the answer and go to the next question                               |
+| `prev()`    | Go to the previous question                                                |
+| `skip()`    | Clear the answer and go to the next question, or submit after the last one |
+| `to(index)` | Go to a question by index or element                                       |
+| `index()`   | The current question index                                                 |
+| `count()`   | The number of questions                                                    |
+
+```js
+const questionnaire = sp.questionnaire(document.querySelector(".questionnaire"));
+
+questionnaire.next();
+```

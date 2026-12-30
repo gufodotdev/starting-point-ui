@@ -81,3 +81,33 @@ for (const handle of ["", '<div class="resizable-handle"></div>']) {
     }
   });
 }
+
+test("a questionnaire starts with its first question", async ({ page }) => {
+  const item = (name: string, classes = "") => `
+    <fieldset class="questionnaire-item ${classes}" data-sp-required>
+      <legend class="questionnaire-title">Question ${name}</legend>
+      <div class="questionnaire-choices">
+        ${["a", "b"].map((value) => `<label class="questionnaire-choice"><input type="radio" class="radio" name="${name}" value="${value}" /> Choice<span class="questionnaire-choice-shortcut">A</span></label>`).join("")}
+      </div>
+      <p class="questionnaire-error">Choose an answer</p>
+    </fieldset>`;
+  await paint(
+    page,
+    `<form class="questionnaire" data-sp-shortcuts="letters">
+      <p class="questionnaire-progress">Question <span class="questionnaire-current">1</span> of <span class="questionnaire-total">2</span></p>
+      ${item("one", "active")}${item("two")}
+      <div class="questionnaire-actions">
+        <button type="button" class="btn questionnaire-previous" hidden>Previous</button>
+        <button type="button" class="btn questionnaire-next">Next</button>
+        <button type="submit" class="btn questionnaire-submit" hidden>Send</button>
+      </div>
+    </form>`,
+  );
+  const parts = ".questionnaire, .questionnaire-item, .questionnaire-choice, .btn";
+  await expect(page.locator(".questionnaire-item").first()).toBeVisible();
+  await expect(page.locator(".questionnaire-item").last()).toBeHidden();
+  const before = await boxes(page, parts);
+  await start(page);
+  await expect(page.locator(".questionnaire-item").first()).toHaveAttribute("aria-labelledby");
+  expect(await boxes(page, parts)).toEqual(before);
+});

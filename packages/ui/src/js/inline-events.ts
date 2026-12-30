@@ -25,6 +25,7 @@ const EVENTS = [
   "select",
   "show",
   "shown",
+  "skip",
 ];
 
 type Handler = (this: HTMLElement, event: Event, el: HTMLElement) => void;

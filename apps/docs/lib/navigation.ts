@@ -79,6 +79,7 @@ export const docsNav: NavGroup[] = [
       { title: "Pagination", href: "/components/pagination" },
       { title: "Popover", href: "/components/popover" },
       { title: "Progress", href: "/components/progress" },
+      { title: "Questionnaire", href: "/components/questionnaire" },
       { title: "Radio Group", href: "/components/radio-group" },
       { title: "Resizable", href: "/components/resizable" },
       { title: "Scroll Fade", href: "/components/scroll-fade" },

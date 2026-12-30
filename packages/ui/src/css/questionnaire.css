@@ -1,0 +1,111 @@
+@utility questionnaire {
+  @layer l1.l2 {
+    @apply flex w-full min-w-0 flex-col gap-6;
+  }
+}
+
+@utility questionnaire-progress {
+  @layer l1.l2 {
+    @apply min-h-lh w-fit min-w-[14ch] text-xs font-medium text-muted-foreground tabular-nums;
+  }
+}
+
+@utility questionnaire-item {
+  @layer l1.l2 {
+    @apply hidden min-w-0 flex-col gap-5 outline-none;
+
+    &.active {
+      @apply flex;
+    }
+  }
+}
+
+@utility questionnaire-title {
+  @layer l1.l2 {
+    @apply text-base font-semibold text-pretty wrap-anywhere;
+
+    /* The gap around a legend is not part of the fieldset's flex layout. */
+    &:is(legend):not(:has(~ .questionnaire-description)) {
+      @apply mb-5;
+    }
+  }
+}
+
+@utility questionnaire-description {
+  @layer l1.l2 {
+    @apply text-sm text-pretty wrap-break-word text-muted-foreground;
+  }
+}
+
+@utility questionnaire-choices {
+  @layer l1.l2 {
+    @apply grid min-w-0 gap-3 [&>.input]:min-h-11 sm:[&>.input]:min-h-0;
+  }
+}
+
+@utility questionnaire-choice {
+  @layer l1.l2 {
+    @apply relative flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-input px-4 py-3.5 text-start text-sm leading-snug wrap-anywhere shadow-xs transition-colors select-none hover:bg-muted/50 dark:bg-input/20 dark:hover:bg-input/30;
+    @apply has-[>input:focus-visible]:border-ring has-[>input:focus-visible]:ring-3 has-[>input:focus-visible]:ring-ring/50;
+    @apply has-[>input:checked]:border-primary/40 has-[>input:checked]:bg-muted dark:has-[>input:checked]:bg-muted;
+    @apply has-[>input:disabled]:pointer-events-none has-[>input:disabled]:opacity-50;
+
+    .questionnaire-item.invalid & {
+      @apply border-destructive;
+    }
+  }
+
+  /* The card shows the focus and the error instead. */
+  @layer l1 {
+    & > input {
+      @apply translate-y-[--spacing(0.45)] ring-0 not-checked:border-input disabled:opacity-100;
+    }
+    &:has(.questionnaire-choice-description) > input {
+      @apply translate-y-0.5;
+    }
+  }
+}
+
+@utility questionnaire-choice-content {
+  @layer l1.l2 {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+}
+
+@utility questionnaire-choice-description {
+  @layer l1.l2 {
+    @apply text-muted-foreground;
+  }
+}
+
+@utility questionnaire-choice-shortcut {
+  @layer l1.l2 {
+    @apply pointer-events-none ms-auto inline-flex size-5 shrink-0 items-center justify-center rounded-md border border-input bg-background font-mono text-[0.625rem] leading-none font-medium text-muted-foreground shadow-xs;
+  }
+}
+
+@utility questionnaire-error {
+  @layer l1.l2 {
+    @apply hidden text-sm text-destructive;
+
+    .questionnaire-item.invalid & {
+      @apply block;
+    }
+  }
+}
+
+@utility questionnaire-actions {
+  @layer l1.l2 {
+    @apply grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-9 [&>.btn]:min-h-11 sm:[&>.btn]:min-h-0;
+
+    & > .questionnaire-previous {
+      @apply col-start-1 row-start-1 justify-self-start;
+    }
+    & > .questionnaire-skip {
+      @apply col-start-2 row-start-1;
+    }
+    & > :is(.questionnaire-next, .questionnaire-submit) {
+      @apply col-start-3 row-start-1;
+    }
+  }
+}

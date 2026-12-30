@@ -15,6 +15,14 @@ for (const [name, html] of [
     "attachment group in a sent message",
     `<div class="message message-end"><div class="message-content"><div class="attachment-group"><div class="attachment"><div class="attachment-content"><span class="attachment-title">${LONG}</span></div></div></div></div></div>`,
   ],
+  [
+    "questionnaire",
+    `<form class="questionnaire"><fieldset class="questionnaire-item active">
+      <legend class="questionnaire-title">${LONG}</legend>
+      <p class="questionnaire-description">${LONG}</p>
+      <div class="questionnaire-choices"><label class="questionnaire-choice"><input type="radio" class="radio" name="a" />${LONG}</label></div>
+    </fieldset></form>`,
+  ],
 ]) {
   test(`${name} stays inside its container`, async ({ page }) => {
     await page.goto("/styled.html");

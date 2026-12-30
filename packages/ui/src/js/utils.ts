@@ -209,8 +209,11 @@ const natives = new Map<Watched, PropertyDescriptor>();
 
 // Sets a value for an input event to report. React puts its own value property on
 // inputs and ignores events for a value that was written through it.
-export function setInputValue(input: HTMLInputElement, value: string): void {
-  const { set } = natives.get("value") ?? Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+export function setInputValue(input: HTMLInputElement | HTMLTextAreaElement, value: string): void {
+  const { set } =
+    input instanceof HTMLTextAreaElement
+      ? Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!
+      : (natives.get("value") ?? Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!);
   set!.call(input, value);
 }
 
