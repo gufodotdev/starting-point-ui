@@ -1,0 +1,826 @@
+---
+title: Agent Trace
+description: Beautiful, modern agent trace component for Tailwind CSS. Use it to show what an AI agent is doing, like its thinking and tool calls. Easily customizable.
+---
+
+Lines for the work behind an AI reply, like thinking, tool calls, and web searches. For notes between messages in a chat, use a [marker](/components/marker).
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Why does pnpm install fail in CI?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="trace-demo-thought" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Thought for 5s</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#trace-demo-thought">
+            <div class="trace-content">
+              CI installs with a frozen lockfile, so the install stops when package.json and pnpm-lock.yaml disagree. I should check what the last commit changed, then reproduce the install.
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="trace-demo-version" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Ran pnpm --version</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#trace-demo-version">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>10.18.0</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="trace-demo-diff" class="trace-line" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <span class="trace-title">Ran git diff --stat HEAD~1 -- package.json pnpm-lock.yaml</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#trace-demo-diff">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code> package.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="trace-demo-install" class="trace-line trace-line-error">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></span>
+            <span class="trace-title">Failed to run pnpm install --frozen-lockfile</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#trace-demo-install">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap code-block-destructive">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with "frozen-lockfile" because pnpm-lock.yaml is not up to date with package.json</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="trace-demo-sources" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+            <span class="trace-title">Used 2 sources</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#trace-demo-sources">
+            <div class="trace-content">
+              <div class="trace">
+                <a href="https://pnpm.io/cli/install#--frozen-lockfile" target="_blank" rel="noreferrer" class="trace-line">
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+                  <span class="trace-title">
+                    pnpm install | pnpm.io
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </span>
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+                </a>
+                <a href="https://pnpm.io/continuous-integration" target="_blank" rel="noreferrer" class="trace-line">
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+                  <span class="trace-title">
+                    Continuous Integration | pnpm.io
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </span>
+                  <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>The last commit bumped a version in package.json without updating pnpm-lock.yaml, so the frozen install fails. Run pnpm install locally and commit the lockfile.</p>
+    </div>
+  </div>
+</div>
+```
+
+## Usage
+
+Add a `trace-line` for each step to a `trace`. To open a panel, make the line a `<button>`, wrap both in a `trace-item`, and point a [collapsible](/components/collapsible) at the button.
+
+| Class                | Description                                                        |
+| -------------------- | ------------------------------------------------------------------ |
+| `trace`              | Add to the container stacking the lines                            |
+| `trace-item`         | Add to a wrapper around a line and the panel it opens              |
+| `trace-line`         | Add to each line, on an `<a>` or `<button>` when it does something |
+| `trace-line-running` | Add to `trace-line` while the step is in progress                  |
+| `trace-line-error`   | Add to `trace-line` when the step failed                           |
+| `trace-line-pending` | Add to `trace-line` for a step that hasn't started                 |
+| `trace-icon`         | Add to a decorative icon wrapper, with `aria-hidden`               |
+| `trace-chevron`      | Add to a `trace-icon` to turn it when the panel is open            |
+| `trace-title`        | Add to the element holding the text                                |
+| `trace-description`  | Add to short details after the title, like a duration              |
+| `trace-content`      | Add to a wrapper inside the `collapsible`                          |
+
+```html
+<div class="trace">
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true">...</span>
+    <span class="trace-title">Ran pnpm install</span>
+  </div>
+  <div class="trace-item">
+    <button type="button" id="my-trigger" class="trace-line">
+      <span class="trace-icon" aria-hidden="true">...</span>
+      <span class="trace-title">Thought for 5s</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true">...</span>
+    </button>
+    <div class="collapsible" data-sp-toggle="#my-trigger">
+      <div class="trace-content">
+        Hidden until expanded.
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+## Examples
+
+### Trace line
+
+A `trace-line` is an icon and a title. Leave out the button for a step with nothing to open.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/></svg></span>
+    <span class="trace-title">Created branch fix/frozen-lockfile</span>
+  </div>
+</div>
+```
+
+### Trace status
+
+Add `trace-line-running`, `trace-line-error`, or `trace-line-pending` to show the state.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <span class="trace-title">Ran pnpm install</span>
+  </div>
+  <div class="trace-line trace-line-error">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></span>
+    <span class="trace-title">Failed to run pnpm lint</span>
+  </div>
+  <div class="trace-line trace-line-running">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+    <span class="trace-title">Running pnpm build</span>
+  </div>
+  <div class="trace-line trace-line-pending">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg></span>
+    <span class="trace-title">Run pnpm test</span>
+  </div>
+</div>
+```
+
+### Trace with a description
+
+Put a duration or a count in a `trace-description`. It stays visible when a long title is cut off.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg></span>
+    <span class="trace-title">Edited components/settings/notification-preferences-form.tsx</span>
+    <span class="trace-description font-mono">+48 −12</span>
+  </div>
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+    <span class="trace-title">Ran pnpm test</span>
+    <span class="trace-description">14s</span>
+  </div>
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span>
+    <span class="trace-title">Searched for useChat</span>
+    <span class="trace-description">8 results</span>
+  </div>
+</div>
+```
+
+### Collapsible trace
+
+Point a `collapsible` at the line with `data-sp-toggle` and put the details in a `trace-content`.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="trace-collapsible" class="trace-line">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">Ran node --version</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible" data-sp-toggle="#trace-collapsible">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+          <pre class="code-block-content max-h-64" tabindex="0"><code>$ node --version
+v24.18.0</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Initially open
+
+Add `expanded` to the panel and `aria-expanded="true"` to its line to render it open on load.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="trace-open-node" class="trace-line" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">Ran node --version</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#trace-open-node">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+          <pre class="code-block-content max-h-64" tabindex="0"><code>$ node --version
+v24.18.0</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="trace-item">
+    <button type="button" id="trace-open-pnpm" class="trace-line">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+      <span class="trace-title">Ran pnpm --version</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible" data-sp-toggle="#trace-open-pnpm">
+      <div class="trace-content">
+        <div class="code-block code-block-muted code-block-sm code-block-wrap">
+          <pre class="code-block-content max-h-64" tabindex="0"><code>$ pnpm --version
+10.33.4</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Trace links
+
+Add `trace-line` to an `<a>` for a step that leads somewhere, with a trailing arrow icon.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <a href="#trace-links" class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+    <span class="trace-title">Read lib/docs.ts</span>
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+  </a>
+  <a href="https://docs.astro.build/en/install-and-setup/" target="_blank" rel="noreferrer" class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+    <span class="trace-title">
+      Install Astro | docs.astro.build
+      <span class="sr-only">(opens in a new tab)</span>
+    </span>
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+  </a>
+</div>
+```
+
+### Trace with a dialog
+
+Point a [dialog](/components/dialog) at the line for details that need more room.
+
+```html preview preset=base
+<div class="trace max-w-sm">
+  <button type="button" id="trace-dialog" class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+    <span class="trace-title">Searched the web for cache keys</span>
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+  </button>
+</div>
+
+<dialog class="dialog" data-sp-toggle="#trace-dialog">
+  <div class="dialog-panel">
+    <button type="button" class="btn btn-ghost btn-xs btn-icon absolute top-3 right-3" aria-label="Close" data-sp-dismiss>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <div class="dialog-header">
+      <h2 class="dialog-title">Searched the web for cache keys</h2>
+      <p class="dialog-description">Three results were used in the response.</p>
+    </div>
+    <div class="dialog-content">
+      <div class="trace">
+        <a href="https://nextjs.org/docs/app/guides/caching" target="_blank" rel="noreferrer" class="trace-line">
+          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+          <span class="trace-title">
+            Caching build outputs
+            <span class="sr-only">(opens in a new tab)</span>
+          </span>
+          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+        </a>
+        <a href="https://nextjs.org/docs/app/api-reference/components/image" target="_blank" rel="noreferrer" class="trace-line">
+          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+          <span class="trace-title">
+            Image optimization reference
+            <span class="sr-only">(opens in a new tab)</span>
+          </span>
+          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+        </a>
+        <a href="https://vercel.com/docs/deploy-hooks" target="_blank" rel="noreferrer" class="trace-line">
+          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+          <span class="trace-title">
+            Deploy hooks and cache keys
+            <span class="sr-only">(opens in a new tab)</span>
+          </span>
+          <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
+```
+
+### Trace with a sheet
+
+Point a [sheet](/components/sheet) at the line to keep the conversation in view.
+
+```html preview preset=base
+<div class="trace max-w-sm">
+  <button type="button" id="trace-sheet" class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1"/><path d="m21 21-1.9-1.9"/><circle cx="17" cy="17" r="3"/></svg></span>
+    <span class="trace-title">Explored 4 files</span>
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+  </button>
+</div>
+
+<dialog class="sheet" data-sp-toggle="#trace-sheet">
+  <div class="sheet-panel">
+    <button type="button" class="btn btn-ghost btn-xs btn-icon absolute top-3 right-3" aria-label="Close" data-sp-dismiss>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <div class="sheet-header">
+      <h2 class="sheet-title">Explored 4 files</h2>
+      <p class="sheet-description">Files read while preparing the response.</p>
+    </div>
+    <ul class="sheet-content flex flex-col gap-2 font-mono text-xs">
+      <li>lib/docs.ts</li>
+      <li>lib/components.ts</li>
+      <li>next.config.mjs</li>
+      <li>package.json</li>
+    </ul>
+  </div>
+</dialog>
+```
+
+### Trace group
+
+Stack the lines of consecutive steps in one `trace`.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span>
+    <span class="trace-title">Searched for minimumReleaseAge</span>
+  </div>
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+    <span class="trace-title">Read pnpm-workspace.yaml</span>
+  </div>
+  <div class="trace-line">
+    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+    <span class="trace-title">Ran pnpm install</span>
+  </div>
+</div>
+```
+
+### Trace sources
+
+List the links in a `trace` inside the panel. The [sources](/examples/ai/sources) example has a full reply.
+
+```html preview preset=sm
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="trace-sources" class="trace-line" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+      <span class="trace-title">Used 3 sources</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#trace-sources">
+      <div class="trace-content">
+        <div class="trace">
+          <a href="https://docs.astro.build/en/install-and-setup/" target="_blank" rel="noreferrer" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+            <span class="trace-title">
+              Install Astro | docs.astro.build
+              <span class="sr-only">(opens in a new tab)</span>
+            </span>
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+          </a>
+          <a href="https://www.npmjs.com/package/create-astro" target="_blank" rel="noreferrer" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+            <span class="trace-title">
+              create-astro | npmjs.com
+              <span class="sr-only">(opens in a new tab)</span>
+            </span>
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+          </a>
+          <a href="https://pnpm.io/settings#minimumreleaseage" target="_blank" rel="noreferrer" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
+            <span class="trace-title">
+              Settings: minimumReleaseAge | pnpm.io
+              <span class="sr-only">(opens in a new tab)</span>
+            </span>
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Trace steps
+
+Nest a `trace` in a panel for a chain of steps. The [chain of thought](/examples/ai/chain-of-thought) example has a full reply.
+
+```html preview preset=base
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="trace-steps" class="trace-line trace-line-running" aria-expanded="true">
+      <span class="trace-title">Looking into the slow deploy</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#trace-steps">
+      <div class="trace-content">
+        <div class="trace">
+          <div class="trace-item">
+            <button type="button" id="trace-steps-log" class="trace-line">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span>
+              <span class="trace-title">Searched for the checkout build log</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible" data-sp-toggle="#trace-steps-log">
+              <div class="trace-content flex flex-wrap gap-1.5">
+                <span class="badge badge-secondary">vercel.com</span>
+                <span class="badge badge-secondary">github.com</span>
+              </div>
+            </div>
+          </div>
+          <a href="#trace-steps" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+            <span class="trace-title">Read the last twelve deploys</span>
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+          <div class="trace-item">
+            <button type="button" id="trace-steps-cache" class="trace-line trace-line-running">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span>
+              <span class="trace-title">Searching for the cache key</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible" data-sp-toggle="#trace-steps-cache">
+              <div class="trace-content">
+                <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                  <pre class="code-block-content max-h-64" tabindex="0"><code>cache key image optimization</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Trace commit
+
+Open the diff of a file in a sheet with a [code block](/components/code-block).
+
+```html preview preset=base
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="trace-commit" class="trace-line" aria-expanded="true">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg></span>
+      <span class="trace-title">Committed a1b2c3: Fix the login redirect</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#trace-commit">
+      <div class="trace-content">
+        <div class="trace">
+          <button type="button" id="trace-commit-page" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg></span>
+            <span class="trace-title">Edited app/login/page.tsx</span>
+            <span class="trace-description font-mono">+2 −2</span>
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <button type="button" id="trace-commit-redirect" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg></span>
+            <span class="trace-title">Added lib/auth/redirect.ts</span>
+            <span class="trace-description font-mono">+7 −0</span>
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<dialog class="sheet" data-sp-toggle="#trace-commit-page">
+  <div class="sheet-panel">
+    <button type="button" class="btn btn-ghost btn-xs btn-icon absolute top-3 right-3" aria-label="Close" data-sp-dismiss>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <div class="sheet-header">
+      <h2 class="sheet-title font-mono">app/login/page.tsx</h2>
+      <p class="sheet-description">2 additions, 2 deletions</p>
+    </div>
+    <div class="sheet-content">
+      <div class="code-block">
+        <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line text-muted-foreground!">@@ -14,7 +14,7 @@ export default async function LoginPage({</span>
+<span class="code-block-line">  <span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">searchParams</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}) {</span></span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">next</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">await</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> searchParams</span></span>
+<span class="code-block-line code-block-line-removed">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">redirectTo</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span></span>
+<span class="code-block-line code-block-line-removed"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">    next </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">&amp;&amp;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> next.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">startsWith</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">?</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> next </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/"</span></span>
+<span class="code-block-line code-block-line-added">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">const</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">redirectTo</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">safeRedirect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(next)</span></span>
+<span class="code-block-line code-block-line-added">
+</span>
+<span class="code-block-line">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> &lt;</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">LoginForm</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">redirectTo</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">{redirectTo} /&gt;</span></span>
+<span class="code-block-line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" data-sp-toggle="#trace-commit-redirect">
+  <div class="sheet-panel">
+    <button type="button" class="btn btn-ghost btn-xs btn-icon absolute top-3 right-3" aria-label="Close" data-sp-dismiss>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <div class="sheet-header">
+      <h2 class="sheet-title font-mono">lib/auth/redirect.ts</h2>
+      <p class="sheet-description">7 additions, 0 deletions</p>
+    </div>
+    <div class="sheet-content">
+      <div class="code-block">
+        <pre class="code-block-content [&_span]:text-(color:--shiki-light) dark:[&_span]:text-(color:--shiki-dark)" tabindex="0"><code><span class="code-block-line text-muted-foreground!">@@ -0,0 +1,7 @@</span>
+<span class="code-block-line code-block-line-added"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">export</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">function</span> <span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">safeRedirect</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70">next</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">:</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">string</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">|</span> <span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">undefined</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) {</span></span>
+<span class="code-block-line code-block-line-added">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">next </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">||</span> <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">next.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">startsWith</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">||</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> next.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">startsWith</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"//"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)) {</span></span>
+<span class="code-block-line code-block-line-added">    <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span> <span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/"</span></span>
+<span class="code-block-line code-block-line-added"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">  }</span></span>
+<span class="code-block-line code-block-line-added">
+</span>
+<span class="code-block-line code-block-line-added">  <span style="--shiki-light:#D73A49;--shiki-dark:#F97583">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> next</span></span>
+<span class="code-block-line code-block-line-added"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">}</span></span></code></pre>
+      </div>
+    </div>
+  </div>
+</dialog>
+```
+
+### Whole turn
+
+Mix lines, text, and nested panels to fold a whole turn into one line.
+
+```html preview preset=base
+<div class="trace max-w-sm">
+  <div class="trace-item">
+    <button type="button" id="trace-turn" class="trace-line trace-line-error" aria-expanded="true">
+      <span class="trace-title">Worked for 2m 4s, 1 command failed</span>
+      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+    </button>
+    <div class="collapsible expanded" data-sp-toggle="#trace-turn">
+      <div class="trace-content flex flex-col gap-2">
+        <div class="trace">
+          <div class="trace-item">
+            <button type="button" id="trace-turn-thought" class="trace-line">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span>
+              <span class="trace-title">Thought</span>
+              <span class="trace-description">12s</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible" data-sp-toggle="#trace-turn-thought">
+              <div class="trace-content">
+                I should check which package managers are installed before I scaffold anything.
+              </div>
+            </div>
+          </div>
+          <div class="trace-item">
+            <button type="button" id="trace-turn-commands" class="trace-line trace-line-error" aria-expanded="true">
+              <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+              <span class="trace-title">Ran 2 commands, 1 failed</span>
+              <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+            </button>
+            <div class="collapsible expanded" data-sp-toggle="#trace-turn-commands">
+              <div class="trace-content">
+                <div class="trace">
+                  <div class="trace-line">
+                    <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+                    <span class="trace-title">Ran node --version</span>
+                  </div>
+                  <div class="trace-item">
+                    <button type="button" id="trace-turn-pnpm" class="trace-line trace-line-error">
+                      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+                      <span class="trace-title">Failed to run pnpm --version</span>
+                      <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+                    </button>
+                    <div class="collapsible" data-sp-toggle="#trace-turn-pnpm">
+                      <div class="trace-content">
+                        <div class="code-block code-block-muted code-block-sm code-block-wrap code-block-destructive">
+                          <pre class="code-block-content max-h-64" tabindex="0"><code>command not found: pnpm</code></pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p>Node is installed and pnpm is not. Reading the docs config.</p>
+        <div class="trace">
+          <a href="#whole-turn" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg></span>
+            <span class="trace-title">Read lib/docs.ts</span>
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Trace reasoning
+
+Add `trace-line-running` while the model thinks. The [reasoning](/examples/ai/reasoning) example has the finished state.
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Why is the checkout deploy so slow?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="trace-thinking" class="trace-line trace-line-running" aria-expanded="true">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></svg></span>
+            <span class="trace-title">Thinking</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible expanded" data-sp-toggle="#trace-thinking">
+            <div class="trace-content">
+              The build log shows install and compile finish in under a minute. Image optimization takes almost four, and it reruns on every deploy because the cache key includes the commit hash.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Trace tool calls
+
+Use one line per tool call, with its output in the panel. The [tool](/examples/ai/tool) example has every state.
+
+```html preview preset=base
+<div class="flex w-full max-w-sm flex-col gap-4 text-sm">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">Which package managers are installed?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content gap-4">
+      <div class="trace">
+        <div class="trace-item">
+          <button type="button" id="trace-tool-node" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran node --version</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#trace-tool-node">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>v24.18.0</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="trace-tool-npm" class="trace-line">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Ran npm --version</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#trace-tool-npm">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>11.6.2</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="trace-item">
+          <button type="button" id="trace-tool-pnpm" class="trace-line trace-line-error">
+            <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/><path d="m4 17 6-6-6-6"/></svg></span>
+            <span class="trace-title">Failed to run pnpm --version</span>
+            <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+          </button>
+          <div class="collapsible" data-sp-toggle="#trace-tool-pnpm">
+            <div class="trace-content">
+              <div class="code-block code-block-muted code-block-sm code-block-wrap code-block-destructive">
+                <pre class="code-block-content max-h-64" tabindex="0"><code>command not found: pnpm</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p>Node 24 and npm 11 are installed. pnpm is not.</p>
+    </div>
+  </div>
+</div>
+```
+
+### RTL
+
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
+
+```html preview preset=sm dir=rtl
+<div id="trace-rtl-demo" dir="rtl" class="w-full max-w-sm">
+  <div class="trace">
+    <div class="trace-item">
+      <button type="button" id="trace-rtl-thought" class="trace-line" aria-expanded="true">
+        <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <span class="trace-title" data-i18n="thought">فكّر لمدة 5 ثوانٍ</span>
+        <span class="trace-icon trace-chevron" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></span>
+      </button>
+      <div class="collapsible expanded" data-sp-toggle="#trace-rtl-thought">
+        <div class="trace-content" data-i18n="reasoning">يجب أن أتحقق مما غيّره آخر إيداع.</div>
+      </div>
+    </div>
+    <div class="trace-line">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <span class="trace-title" data-i18n="ran">شغّل الاختبارات</span>
+    </div>
+    <div class="trace-line trace-line-running">
+      <span class="trace-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>
+      <span class="trace-title" data-i18n="running">جارٍ بناء التطبيق</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  {
+    const translations = {
+      ar: {
+        dir: "rtl",
+        thought: "فكّر لمدة 5 ثوانٍ",
+        reasoning: "يجب أن أتحقق مما غيّره آخر إيداع.",
+        ran: "شغّل الاختبارات",
+        running: "جارٍ بناء التطبيق",
+      },
+      he: {
+        dir: "rtl",
+        thought: "חשב במשך 5 שניות",
+        reasoning: "כדאי לבדוק מה השתנה בקומיט האחרון.",
+        ran: "הריץ את הבדיקות",
+        running: "בונה את האפליקציה",
+      },
+      en: {
+        dir: "ltr",
+        thought: "Thought for 5s",
+        reasoning: "I should check what the last commit changed.",
+        ran: "Ran the tests",
+        running: "Building the app",
+      },
+    };
+    window.addEventListener("message", (e) => {
+      const t = translations[e.data?.lang];
+      if (e.data?.type !== "sp-language" || !t) return;
+      document.getElementById("trace-rtl-demo").dir = t.dir;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t[el.dataset.i18n];
+      });
+    });
+  }
+</script>
+```

@@ -4,6 +4,7 @@ import { test, expect, mount } from "./fixtures";
 const LONG = `https://example.com/${"pathwithoutaspace".repeat(14)}`;
 
 for (const [name, html] of [
+  ["trace link", `<a class="trace-line" href="#x"><span class="trace-title">${LONG} <span class="sr-only">(opens in a new tab)</span></span></a>`],
   [
     "marker separator with a button",
     `<div class="marker marker-separator"><div class="marker-content inline-flex items-center gap-2">Replaced the cookie session with signed tokens everywhere <button class="btn btn-xs">Restore</button></div></div>`,

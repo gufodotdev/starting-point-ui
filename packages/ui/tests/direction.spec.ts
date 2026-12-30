@@ -35,6 +35,7 @@ const CASES: Case[] = [
   ["end sidebar opening on a phone", `<aside class="sidebar sidebar-end show" style="display: block; width: 200px"></aside>`, ".sidebar", "", "transform", "matrix(1, 0, 0, 1, 20, 0)", "matrix(1, 0, 0, 1, -20, 0)", 500],
   ["navbar opening on a phone", `<nav class="navbar"><div class="navbar-collapse show" style="width: 200px"></div></nav>`, ".navbar-collapse", "", "transform", "matrix(1, 0, 0, 1, 20, 0)", "matrix(1, 0, 0, 1, -20, 0)", 500],
   ["calendar arrow", `<button class="calendar-next"><svg></svg></button>`, "svg", "", "rotate", "0deg", "180deg"],
+  ["trace chevron", `<button class="trace-line"><span class="trace-icon trace-chevron"></span></button>`, ".trace-chevron", "", "rotate", "0deg", "180deg"],
   ["sidebar submenu", `<ul class="sidebar-menu-sub"></ul>`, ".sidebar-menu-sub", "", "translate", "1px", "-1px"],
 ];
 

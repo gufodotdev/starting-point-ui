@@ -59,6 +59,7 @@
 @import "./toast.css";
 @import "./toc.css";
 @import "./tooltip.css";
+@import "./trace.css";
 @import "./tray.css";
 
 @custom-variant dark (&:is(.dark, .dark *));

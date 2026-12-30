@@ -1,0 +1,81 @@
+@utility trace {
+  @layer l1.l2 {
+    @apply flex w-full min-w-0 flex-col gap-2;
+  }
+}
+
+@utility trace-item {
+  @layer l1.l2 {
+    @apply flex w-full min-w-0 flex-col;
+  }
+}
+
+@utility trace-line {
+  @layer l1.l2 {
+    @apply flex w-fit max-w-full min-w-0 items-center gap-2 text-start text-sm text-muted-foreground transition-colors;
+
+    &:is(a, button) {
+      @apply cursor-pointer rounded-md outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-hidden;
+    }
+  }
+}
+
+@utility trace-line-running {
+  @layer l1 {
+    & > .trace-title {
+      @apply shimmer;
+    }
+  }
+}
+
+@utility trace-line-error {
+  @layer l1 {
+    @apply text-destructive;
+
+    &:is(a, button) {
+      @apply hover:text-destructive;
+    }
+  }
+}
+
+@utility trace-line-pending {
+  @layer l1 {
+    @apply opacity-60;
+  }
+}
+
+@utility trace-icon {
+  @layer l1.l2 {
+    @apply flex size-4 shrink-0 items-center justify-center [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4;
+    @apply [.trace-title~&]:-ms-1;
+  }
+}
+
+@utility trace-chevron {
+  @layer l1 {
+    @apply transition-transform;
+    rotate: calc(90deg * (1 - var(--sp-dir, 1)));
+
+    [aria-expanded="true"] > & {
+      rotate: 90deg;
+    }
+  }
+}
+
+@utility trace-title {
+  @layer l1.l2 {
+    @apply relative min-w-0 truncate;
+  }
+}
+
+@utility trace-description {
+  @layer l1.l2 {
+    @apply shrink-0 text-muted-foreground tabular-nums;
+  }
+}
+
+@utility trace-content {
+  @layer l1.l2 {
+    @apply ms-[calc(--spacing(2)-1px)] mt-2 mb-1 min-w-0 border-s ps-4 pe-1 text-sm leading-relaxed wrap-break-word text-muted-foreground;
+  }
+}
