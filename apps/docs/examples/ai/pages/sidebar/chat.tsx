@@ -1,144 +1,34 @@
-import type { ReactNode } from "react";
-import {
-  AgentMessage,
-  Item,
-  Logo,
-  PromptInput,
-  Scroller,
-  Suggestions,
-  Templates,
-  Thought,
-  UserMessage,
-} from "../../components/chat";
 import {
   Check,
   ChevronDown,
-  ChevronsUpDown,
   Copy,
   FileText,
-  Library,
   PanelLeft,
-  Search,
   Share,
   SquarePen,
-} from "../../components/icons";
-import { ChatScript } from "../../components/script";
+} from "lucide-react";
+import { ChatScript } from "../../components/chat-script";
+import { ChatTemplates } from "../../components/chat-templates";
+import { AgentMessage, UserMessage } from "../../components/message";
+import { PromptInput } from "../../components/prompt-input";
+import { Item, Scroller } from "../../components/scroller";
+import { Sidebar } from "../../components/sidebar";
+import { Suggestions } from "../../components/suggestions";
+import { Thought } from "../../components/trace";
 
 export const title = "AI chat with a sidebar";
 
-const history = {
-  Today: ["Sign-ups in November", "Names for the new plan", "Reply to a supplier"],
-  Yesterday: ["Agenda for the team day", "Explain our refund policy", "Weekly report outline"],
-  "Last 7 days": [
-    "Interview questions for a designer",
-    "Compare three booking tools",
-    "Shorten the onboarding email",
-    "Budget for the spring fair",
-  ],
-};
-
-function MenuButton({
-  id,
-  icon,
-  children,
-}: {
-  id?: string;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="sidebar-menu-item">
-      <button
-        type="button"
-        className="sidebar-menu-button"
-        data-new={id === "new" ? "" : undefined}
-      >
-        {icon}
-        <span>{children}</span>
-      </button>
-    </div>
-  );
-}
-
-function Sidebar() {
-  return (
-    <aside className="sidebar" aria-label="Chats" data-sp-toggle="#sidebar-trigger">
-      <header className="sidebar-header">
-        <a href="#" className="flex h-10 w-fit items-center gap-2 px-2 font-medium">
-          <Logo className="h-5" />
-          Keystone
-        </a>
-      </header>
-      <div className="sidebar-content">
-        <div className="sidebar-group">
-          <nav className="sidebar-menu" aria-label="Main">
-            <MenuButton id="new" icon={<SquarePen />}>
-              New chat
-            </MenuButton>
-            <MenuButton icon={<Search />}>Search chats</MenuButton>
-            <MenuButton icon={<Library />}>Library</MenuButton>
-          </nav>
-        </div>
-        {Object.entries(history).map(([label, chats]) => (
-          <div className="sidebar-group" key={label}>
-            <span className="sidebar-group-label">{label}</span>
-            <nav className="sidebar-menu" aria-label={label}>
-              {chats.map((chat, i) => {
-                const active = label === "Today" && i === 0;
-                return (
-                  <div className="sidebar-menu-item" key={chat}>
-                    <a
-                      href="#"
-                      className={`sidebar-menu-button${active ? " active" : ""}`}
-                      aria-current={active ? "page" : undefined}
-                    >
-                      <span>{chat}</span>
-                    </a>
-                  </div>
-                );
-              })}
-            </nav>
-          </div>
-        ))}
-      </div>
-      <footer className="sidebar-footer">
-        <button
-          type="button"
-          id="user-trigger"
-          className="sidebar-menu-button sidebar-menu-button-lg"
-        >
-          <span className="avatar size-8">
-            <img
-              className="avatar-image"
-              src="https://images.unsplash.com/photo-1750390200282-bf7f669a9946?w=640&h=640&fit=facearea&facepad=3.2&auto=format&q=100"
-              alt=""
-            />
-          </span>
-          <span className="grid flex-1 text-start leading-tight">
-            <span className="truncate font-medium">Leila Navarro</span>
-            <span className="truncate text-xs">leila@example.com</span>
-          </span>
-          <ChevronsUpDown className="ms-auto" />
-        </button>
-        <div
-          className="dropdown min-w-56"
-          data-sp-toggle="#user-trigger"
-          data-sp-placement="top-start"
-        >
-          <a href="#" className="dropdown-item">Account</a>
-          <a href="#" className="dropdown-item">Billing</a>
-          <a href="#" className="dropdown-item">Settings</a>
-          <div className="dropdown-separator"></div>
-          <a href="#" className="dropdown-item">Log out</a>
-        </div>
-      </footer>
-    </aside>
-  );
-}
-
 const models = [
-  { value: "fast", name: "Fast", description: "Quick answers to everyday questions" },
-  { value: "thinking", name: "Thinking", description: "Takes longer on hard questions" },
+  {
+    value: "fast",
+    name: "Fast",
+    description: "Quick answers to everyday questions",
+  },
+  {
+    value: "thinking",
+    name: "Thinking",
+    description: "Takes longer on hard questions",
+  },
 ];
 
 function Header() {
@@ -175,8 +65,12 @@ function Header() {
               defaultChecked={value === "thinking"}
             />
             <span className="grid gap-0.5">
-              <span className="font-medium" data-name="">{name}</span>
-              <span className="text-xs text-muted-foreground">{description}</span>
+              <span className="font-medium" data-name="">
+                {name}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {description}
+              </span>
             </span>
           </div>
         ))}
@@ -195,7 +89,9 @@ function Header() {
         >
           <SquarePen />
         </button>
-        <div className="tooltip" data-sp-toggle="#new-chat">New chat</div>
+        <div className="tooltip" data-sp-toggle="#new-chat">
+          New chat
+        </div>
       </div>
     </header>
   );
@@ -211,7 +107,9 @@ function Conversation() {
   return (
     <Scroller className="mx-auto w-full max-w-3xl gap-8 px-4 py-6 md:px-6">
       <Item anchor>
-        <UserMessage file={{ name: "sign-ups.csv", description: "CSV · 18 KB" }}>
+        <UserMessage
+          file={{ name: "sign-ups.csv", description: "CSV · 18 KB" }}
+        >
           What stands out in our sign-ups this month?
         </UserMessage>
       </Item>
@@ -235,17 +133,27 @@ function Conversation() {
             <table className="table">
               <thead className="table-header">
                 <tr className="table-row">
-                  <th scope="col" className="table-head ps-0">Channel</th>
-                  <th scope="col" className="table-head text-end">Sign-ups</th>
-                  <th scope="col" className="table-head pe-0 text-end">Since October</th>
+                  <th scope="col" className="table-head ps-0">
+                    Channel
+                  </th>
+                  <th scope="col" className="table-head text-end">
+                    Sign-ups
+                  </th>
+                  <th scope="col" className="table-head pe-0 text-end">
+                    Since October
+                  </th>
                 </tr>
               </thead>
               <tbody className="table-body">
                 {channels.map(([channel, count, change]) => (
                   <tr className="table-row" key={channel}>
                     <td className="table-cell ps-0">{channel}</td>
-                    <td className="table-cell text-end tabular-nums">{count}</td>
-                    <td className="table-cell pe-0 text-end tabular-nums">{change}</td>
+                    <td className="table-cell text-end tabular-nums">
+                      {count}
+                    </td>
+                    <td className="table-cell pe-0 text-end tabular-nums">
+                      {change}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -254,11 +162,15 @@ function Conversation() {
           <p>Two things are worth a closer look:</p>
           <ul className="flex list-disc flex-col gap-2 ps-5">
             <li>
-              <strong className="font-medium">Search picked up on November 12.</strong>{" "}
+              <strong className="font-medium">
+                Search picked up on November 12.
+              </strong>{" "}
               That is the day the new pricing page went live.
             </li>
             <li>
-              <strong className="font-medium">Partners dropped after the first week.</strong>{" "}
+              <strong className="font-medium">
+                Partners dropped after the first week.
+              </strong>{" "}
               Two of the five partner links stopped sending people.
             </li>
           </ul>
@@ -301,7 +213,11 @@ export default function SidebarChat() {
             <Suggestions
               greeting
               className="max-w-lg justify-center"
-              items={["Plan a team lunch", "Write a welcome email", "Explain a spreadsheet formula"]}
+              items={[
+                "Plan a team lunch",
+                "Write a welcome email",
+                "Explain a spreadsheet formula",
+              ]}
             />
           </div>
         </div>
@@ -312,13 +228,15 @@ export default function SidebarChat() {
           </p>
         </div>
       </main>
-      <Templates files actions>
+      <ChatTemplates files actions>
         <template data-reply="Plan a team lunch">
           <p>Here is a simple plan for a lunch with ten people:</p>
           <ol className="flex list-decimal flex-col gap-2 ps-5">
             <li>Pick a day two weeks ahead and send the invite today.</li>
             <li>Ask about allergies in the invite, so you only ask once.</li>
-            <li>Book a table for twelve. Two seats extra saves a phone call.</li>
+            <li>
+              Book a table for twelve. Two seats extra saves a phone call.
+            </li>
           </ol>
           <p>Do you want me to write the invite?</p>
         </template>
@@ -359,7 +277,7 @@ export default function SidebarChat() {
             column D on the same rows.
           </p>
         </template>
-      </Templates>
+      </ChatTemplates>
       <ChatScript
         withActions
         withFiles

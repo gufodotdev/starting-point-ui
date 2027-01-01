@@ -1,15 +1,11 @@
-import {
-  AgentMessage,
-  Item,
-  PromptInput,
-  Scroller,
-  Suggestions,
-  Templates,
-  Thought,
-  UserMessage,
-} from "../../components/chat";
-import { Sparkles, SquarePen, Table2, X } from "../../components/icons";
-import { ChatScript } from "../../components/script";
+import { Sparkles, SquarePen, Table2, X } from "lucide-react";
+import { ChatScript } from "../../components/chat-script";
+import { ChatTemplates } from "../../components/chat-templates";
+import { AgentMessage, UserMessage } from "../../components/message";
+import { PromptInput } from "../../components/prompt-input";
+import { Item, Scroller } from "../../components/scroller";
+import { Suggestions } from "../../components/suggestions";
+import { Thought } from "../../components/trace";
 
 export const title = "AI chat in a sheet";
 
@@ -24,7 +20,7 @@ const invoices = [
   ["INV-1041", "Marlow Interiors", "Nov 11", "Overdue", "$850.00"],
 ];
 
-const badges: Record<string, string> = {
+const badgeClasses: Record<string, string> = {
   Paid: "badge badge-secondary",
   Open: "badge badge-outline",
   Overdue: "badge badge-destructive",
@@ -49,11 +45,21 @@ function InvoicesPage() {
         <table className="table">
           <thead className="table-header">
             <tr className="table-row">
-              <th scope="col" className="table-head ps-4">Invoice</th>
-              <th scope="col" className="table-head">Customer</th>
-              <th scope="col" className="table-head">Sent</th>
-              <th scope="col" className="table-head">Status</th>
-              <th scope="col" className="table-head pe-4 text-end">Amount</th>
+              <th scope="col" className="table-head ps-4">
+                Invoice
+              </th>
+              <th scope="col" className="table-head">
+                Customer
+              </th>
+              <th scope="col" className="table-head">
+                Sent
+              </th>
+              <th scope="col" className="table-head">
+                Status
+              </th>
+              <th scope="col" className="table-head pe-4 text-end">
+                Amount
+              </th>
             </tr>
           </thead>
           <tbody className="table-body">
@@ -63,9 +69,11 @@ function InvoicesPage() {
                 <td className="table-cell">{customer}</td>
                 <td className="table-cell text-muted-foreground">{date}</td>
                 <td className="table-cell">
-                  <span className={badges[status]}>{status}</span>
+                  <span className={badgeClasses[status]}>{status}</span>
                 </td>
-                <td className="table-cell pe-4 text-end tabular-nums">{amount}</td>
+                <td className="table-cell pe-4 text-end tabular-nums">
+                  {amount}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -79,10 +87,19 @@ export default function SheetChat() {
   return (
     <>
       <InvoicesPage />
-      <dialog className="sheet" data-sp-toggle="#ask-ai" aria-labelledby="chat-title">
-        <div className="sheet-panel w-full max-w-none gap-0 sm:max-w-md" id="chat">
+      <dialog
+        className="sheet"
+        data-sp-toggle="#ask-ai"
+        aria-labelledby="chat-title"
+      >
+        <div
+          className="sheet-panel w-full max-w-none gap-0 sm:max-w-md"
+          id="chat"
+        >
           <div className="sheet-header flex-row items-center gap-1 border-b py-2.5">
-            <h2 className="sheet-title me-auto" id="chat-title">Ask AI</h2>
+            <h2 className="sheet-title me-auto" id="chat-title">
+              Ask AI
+            </h2>
             <button
               type="button"
               className="btn btn-ghost btn-icon btn-sm"
@@ -108,7 +125,11 @@ export default function SheetChat() {
               <Item>
                 <AgentMessage>
                   <div className="trace">
-                    <Thought id="looked-up" title="Looked through 8 invoices" icon={<Table2 />}>
+                    <Thought
+                      id="looked-up"
+                      title="Looked through 8 invoices"
+                      icon={<Table2 />}
+                    >
                       Three invoices are past their due date. The others are
                       paid or not due yet.
                     </Thought>
@@ -119,16 +140,13 @@ export default function SheetChat() {
                   </p>
                   <ul className="flex list-disc flex-col gap-1.5 ps-5 [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4">
                     <li>
-                      <a href="#">INV-1045</a>{" "}
-                      Birch &amp; Co, $1,980.00
+                      <a href="#">INV-1045</a> Birch &amp; Co, $1,980.00
                     </li>
                     <li>
-                      <a href="#">INV-1043</a>{" "}
-                      Oak Street Bikes, $1,450.00
+                      <a href="#">INV-1043</a> Oak Street Bikes, $1,450.00
                     </li>
                     <li>
-                      <a href="#">INV-1041</a>{" "}
-                      Marlow Interiors, $850.00
+                      <a href="#">INV-1041</a> Marlow Interiors, $850.00
                     </li>
                   </ul>
                   <p>Marlow Interiors has waited the longest.</p>
@@ -138,9 +156,13 @@ export default function SheetChat() {
           </div>
           <div className="flex shrink-0 flex-col gap-3 p-4 pt-2">
             <Suggestions items={["Write a reminder", "Who pays on time?"]} />
-            <PromptInput autoFocus id="message" placeholder="Ask about your invoices" />
+            <PromptInput
+              autoFocus
+              id="message"
+              placeholder="Ask about your invoices"
+            />
           </div>
-          <Templates>
+          <ChatTemplates>
             <template data-reply="Write a reminder">
               <p>Here is a friendly one for Marlow Interiors:</p>
               <blockquote className="border-s-2 ps-4">
@@ -156,7 +178,7 @@ export default function SheetChat() {
                 and Field Notes Press also paid theirs before the due date.
               </p>
             </template>
-          </Templates>
+          </ChatTemplates>
           <ChatScript withNew />
         </div>
       </dialog>

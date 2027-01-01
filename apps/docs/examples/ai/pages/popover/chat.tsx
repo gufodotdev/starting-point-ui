@@ -1,15 +1,4 @@
 import {
-  AgentMessage,
-  Item,
-  Logo,
-  PromptInput,
-  Scroller,
-  Sources,
-  Suggestions,
-  Templates,
-  UserMessage,
-} from "../../components/chat";
-import {
   CreditCard,
   MessageCircle,
   Package,
@@ -19,16 +8,31 @@ import {
   Truck,
   Users,
   X,
-} from "../../components/icons";
-import { ChatScript } from "../../components/script";
+} from "lucide-react";
+import { Logo } from "@/examples/shared/components/logo";
+import { ChatScript } from "../../components/chat-script";
+import { ChatTemplates } from "../../components/chat-templates";
+import { AgentMessage, UserMessage } from "../../components/message";
+import { PromptInput } from "../../components/prompt-input";
+import { Item, Scroller } from "../../components/scroller";
+import { Suggestions } from "../../components/suggestions";
+import { Sources } from "../../components/trace";
 
 export const title = "AI support chat";
 
 const topics = [
-  { icon: <Package />, name: "Orders", text: "Change, cancel or find an order" },
+  {
+    icon: <Package />,
+    name: "Orders",
+    text: "Change, cancel or find an order",
+  },
   { icon: <Truck />, name: "Delivery", text: "Times, costs and tracking" },
   { icon: <RotateCcw />, name: "Returns", text: "Send something back" },
-  { icon: <CreditCard />, name: "Payments", text: "Cards, receipts and refunds" },
+  {
+    icon: <CreditCard />,
+    name: "Payments",
+    text: "Cards, receipts and refunds",
+  },
   { icon: <Users />, name: "Account", text: "Email, password and team" },
   { icon: <ShieldCheck />, name: "Privacy", text: "How we handle your data" },
 ];
@@ -37,7 +41,9 @@ function HelpPage() {
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-4xl flex-col gap-10 px-6 py-16 md:py-24">
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight">How can we help?</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">
+          How can we help?
+        </h1>
         <div className="input-group">
           <input
             type="search"
@@ -92,7 +98,9 @@ export default function PopoverChat() {
             <Logo className="h-4" />
           </div>
           <div className="grid leading-tight">
-            <h2 className="font-medium" id="chat-title">Keystone support</h2>
+            <h2 className="font-medium" id="chat-title">
+              Keystone support
+            </h2>
             <p className="text-xs text-muted-foreground">
               AI assistant, answers right away
             </p>
@@ -106,7 +114,10 @@ export default function PopoverChat() {
               </AgentMessage>
             </Item>
             <Item anchor>
-              <UserMessage bubble="bubble">Can I still return a jacket I bought in November? It's a bit too small.</UserMessage>
+              <UserMessage bubble="bubble">
+                Can I still return a jacket I bought in November? It's a bit too
+                small.
+              </UserMessage>
             </Item>
             <Item>
               <AgentMessage>
@@ -115,7 +126,10 @@ export default function PopoverChat() {
                   from the day it arrived, and the return is free. The tags need
                   to be on it.
                 </p>
-                <Sources id="sources-1" links={["Returns and refunds", "Print a return label"]} />
+                <Sources
+                  id="sources-1"
+                  links={["Returns and refunds", "Print a return label"]}
+                />
               </AgentMessage>
             </Item>
           </Scroller>
@@ -124,7 +138,7 @@ export default function PopoverChat() {
           <Suggestions items={["Start a return", "Talk to a person"]} />
           <PromptInput autoFocus id="message" placeholder="Write a message" />
         </div>
-        <Templates bubble="bubble">
+        <ChatTemplates bubble="bubble">
           <template data-reply="Start a return">
             <p>Let's do it. You need three things:</p>
             <ol className="flex list-decimal flex-col gap-1.5 ps-5">
@@ -140,7 +154,7 @@ export default function PopoverChat() {
               the team writes back within a day.
             </p>
           </template>
-        </Templates>
+        </ChatTemplates>
         <ChatScript />
       </div>
     </>

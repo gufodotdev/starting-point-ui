@@ -182,8 +182,16 @@ export function ChatScript({
 }) {
   const code = [
     base
-      .replace("%ACTIONS%", withActions ? `      else message.append(chat.querySelector("template[data-actions]").content.cloneNode(true));\n` : "")
-      .replace("%SUBMIT%", withFiles ? `      const chips = [...list.children];\n` : "")
+      .replace(
+        "%ACTIONS%",
+        withActions
+          ? `      else message.append(chat.querySelector("template[data-actions]").content.cloneNode(true));\n`
+          : "",
+      )
+      .replace(
+        "%SUBMIT%",
+        withFiles ? `      const chips = [...list.children];\n` : "",
+      )
       .replace(
         "%SENT%",
         withFiles
