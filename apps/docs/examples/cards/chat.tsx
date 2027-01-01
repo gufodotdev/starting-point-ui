@@ -1,4 +1,4 @@
-export default function Assistant() {
+export function ChatCard({ children }: { children?: React.ReactNode }) {
   return (
     <div className="card h-140 w-full max-w-sm gap-0">
       <div className="card-header border-b">
@@ -69,9 +69,12 @@ export default function Assistant() {
           </button>
         </div>
       </div>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `
+      {children}
+    </div>
+  );
+}
+
+export const chatScript = `
   const chatContent = document.querySelector("#chat-content");
   const chatForm = document.querySelector("#chat-form");
   const chatInput = document.querySelector("#chat-input");
@@ -186,9 +189,12 @@ export default function Assistant() {
       });
     }, 900);
   });
-`,
-        }}
-      />
-    </div>
+`;
+
+export default function Assistant() {
+  return (
+    <ChatCard>
+      <script dangerouslySetInnerHTML={{ __html: chatScript }} />
+    </ChatCard>
   );
 }

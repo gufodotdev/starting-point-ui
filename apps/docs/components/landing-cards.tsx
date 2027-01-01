@@ -1,4 +1,4 @@
-import Chat from "@/examples/cards/chat";
+import { LandingChat } from "@/components/landing-chat";
 import {
   SkeletonAccountAccess,
   SkeletonAnalytics,
@@ -842,7 +842,7 @@ export function LandingCards() {
         </div>
         <div className="hidden flex-col gap-(--gap) md:flex">
           <QrConnect />
-          <Chat />
+          <LandingChat />
           <Payments />
         </div>
         <div className="hidden flex-col gap-(--gap) min-[1900px]:flex">
