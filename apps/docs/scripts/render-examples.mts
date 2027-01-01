@@ -79,7 +79,11 @@ async function prettify(html: string): Promise<string> {
 
 const validator = new HtmlValidate({
   extends: ["html-validate:recommended"],
-  rules: { "void-style": ["error", { style: "selfclose" }] },
+  rules: {
+    "void-style": ["error", { style: "selfclose" }],
+    // The colors of highlighted code.
+    "no-inline-style": ["error", { allowedProperties: ["--shiki-light", "--shiki-dark"] }],
+  },
 });
 
 type Page = { default: ComponentType; title: string; styles?: string[]; style?: string };

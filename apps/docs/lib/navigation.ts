@@ -142,4 +142,10 @@ export const docsNav: NavGroup[] = [
       { title: "Two-Factor Setup", href: "/examples/auth/two-factor-setup" },
     ],
   },
+  {
+    title: "Content Examples",
+    items: [
+      { title: "Documentation", href: "/examples/docs/documentation" },
+    ],
+  },
 ];
