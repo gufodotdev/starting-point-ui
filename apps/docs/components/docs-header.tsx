@@ -11,7 +11,7 @@ export function DocsHeader() {
   const page = group?.items.find((item) => item.href === pathname);
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-linear-to-b from-background from-50% to-transparent px-4 sidebar:top-2 sidebar:before:pointer-events-none sidebar:before:absolute sidebar:before:inset-x-0 sidebar:before:top-0 sidebar:before:h-[calc(100dvh-1rem)] sidebar:before:rounded-xl sidebar:before:shadow-[var(--shadow-sm),0_0_0_--spacing(2)_var(--color-sidebar)]">
+    <header className="sticky top-0 z-10 flex h-14 items-center gap-2 bg-linear-to-b from-background from-50% to-transparent px-4 sidebar:top-2 sidebar:before:pointer-events-none sidebar:before:absolute sidebar:before:inset-x-0 sidebar:before:top-0 sidebar:before:h-[calc(100dvh-1rem)] sidebar:before:rounded-xl sidebar:before:shadow-[var(--shadow-sm),0_0_0_--spacing(5)_var(--sidebar)] sidebar:before:[clip-path:inset(--spacing(-2))]">
       <button type="button" id="sidebar-trigger" className="btn btn-ghost btn-sm btn-icon" aria-label="Toggle sidebar">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /></svg>
       </button>
