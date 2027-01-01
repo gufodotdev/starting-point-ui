@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
-import { TextField } from "../../shared/components/fields";
-import { AuthFooter, AuthHeader, PageLink } from "../components/components";
+import { TextField } from "@/examples/shared/components/text-field";
+import { AuthFooter } from "../components/auth-footer";
+import { AuthHeader } from "../components/auth-header";
+import { PageLink } from "../components/page-link";
 import { AuthPage } from "../layouts/auth";
 
 export { styles } from "../layouts/auth";

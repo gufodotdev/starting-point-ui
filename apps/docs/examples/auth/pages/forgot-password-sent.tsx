@@ -1,4 +1,4 @@
-import { Alert } from "../../shared/components/alert";
+import { Alert } from "@/examples/shared/components/alert";
 import ForgotPassword from "./forgot-password";
 
 export const styles = ["simple"];

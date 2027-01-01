@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 export function Alert({
@@ -17,25 +18,7 @@ export function Alert({
       }
       role={destructive ? "alert" : undefined}
     >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="10" />
-        {destructive ? (
-          <>
-            <line x1="12" x2="12" y1="8" y2="12" />
-            <line x1="12" x2="12.01" y1="16" y2="16" />
-          </>
-        ) : (
-          <path d="m9 12 2 2 4-4" />
-        )}
-      </svg>
+      {destructive ? <CircleAlert /> : <CircleCheck />}
       <div className="alert-title">{children}</div>
     </div>
   );

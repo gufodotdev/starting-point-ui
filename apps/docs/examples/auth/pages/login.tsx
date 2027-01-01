@@ -1,16 +1,12 @@
 import type { ReactNode } from "react";
-import {
-  PasswordField,
-  PasswordToggleScript,
-  TextField,
-} from "../../shared/components/fields";
-import {
-  AuthFooter,
-  AuthHeader,
-  PageLink,
-  Separator,
-  SocialButtons,
-} from "../components/components";
+import { PasswordField } from "@/examples/shared/components/password-field";
+import { Script } from "@/examples/shared/components/script";
+import { TextField } from "@/examples/shared/components/text-field";
+import { AuthFooter } from "../components/auth-footer";
+import { AuthHeader } from "../components/auth-header";
+import { PageLink } from "../components/page-link";
+import { Separator } from "../components/separator";
+import { SocialButtons } from "../components/social-buttons";
 import { AuthPage } from "../layouts/auth";
 
 export { styles } from "../layouts/auth";
@@ -57,7 +53,7 @@ export default function Login({
         <button type="submit" className="btn">
           Sign in
         </button>
-        <PasswordToggleScript />
+        <Script src="shared/scripts/password-toggle.js" />
       </form>
       <Separator>Or</Separator>
       <SocialButtons />

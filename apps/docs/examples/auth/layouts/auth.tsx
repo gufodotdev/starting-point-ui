@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useStyle } from "../../shared/lib/page";
+import { useStyle } from "@/examples/shared/lib/page";
 
 export const styles = ["simple", "card", "split"];
 

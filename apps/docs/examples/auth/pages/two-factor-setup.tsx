@@ -1,12 +1,11 @@
-import { OtpInput } from "../../shared/components/fields";
-import {
-  AuthHeader,
-  linkStyles,
-  Separator,
-  SignOutForm,
-} from "../components/components";
-import { AuthPage } from "../layouts/auth";
+import { X } from "lucide-react";
+import { OtpInput } from "@/examples/shared/components/otp-input";
+import { AuthHeader } from "../components/auth-header";
 import { QrCode } from "../components/qr-code";
+import { Separator } from "../components/separator";
+import { SignOutForm } from "../components/sign-out-form";
+import { AuthPage } from "../layouts/auth";
+import { linkClasses } from "../lib/classes";
 
 export { styles } from "../layouts/auth";
 export const title = "Set up two-factor authentication";
@@ -24,7 +23,7 @@ export default function TwoFactorSetup({
       <div className="grid gap-4">
         <div className="grid gap-2 text-sm">
           <h2 className="font-medium">Scan the QR code</h2>
-          <p className={`text-muted-foreground ${linkStyles}`}>
+          <p className={`text-muted-foreground ${linkClasses}`}>
             Use an authenticator app like{" "}
             <a href="https://1password.com">1Password</a>,{" "}
             <a href="https://support.google.com/accounts/answer/1066447">
@@ -61,7 +60,7 @@ export default function TwoFactorSetup({
             aria-label="Close"
             data-sp-dismiss=""
           >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            <X className="size-4" />
           </button>
           <div className="dialog-header">
             <h2 className="dialog-title">Your setup key</h2>

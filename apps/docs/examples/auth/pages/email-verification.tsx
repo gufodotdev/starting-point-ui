@@ -1,5 +1,6 @@
-import { OtpInput } from "../../shared/components/fields";
-import { AuthHeader, SignOutForm } from "../components/components";
+import { OtpInput } from "@/examples/shared/components/otp-input";
+import { AuthHeader } from "../components/auth-header";
+import { SignOutForm } from "../components/sign-out-form";
 import { AuthPage } from "../layouts/auth";
 
 export { styles } from "../layouts/auth";

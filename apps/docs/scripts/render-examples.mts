@@ -12,6 +12,15 @@ const output = path.resolve("content/examples");
 
 const lowercased = ["autoComplete", "maxLength", "inputMode", "srcSet", "fetchPriority"];
 
+// Lucide marks its icons with classes, a fixed size and aria-hidden, which the
+// components don't need.
+function cleanIcon(svg: string): string {
+  return svg
+    .replace(/lucide[^\s"]*\s/g, "")
+    .replace(/\sclass="lucide[^"\s]*"/, "")
+    .replace(/\s(width="24"|height="24"|aria-hidden="true")/g, "");
+}
+
 // React writes no whitespace between tags, closes empty svg shapes with an end
 // tag, escapes & and > inside class attributes (hiding variants like
 // [&_a]:underline), renders apostrophes and no-break spaces as entities the
@@ -24,6 +33,7 @@ function clean(html: string): string {
     .replace(/<([a-z0-9]+)\b([^>]*)>\n<\/\1>/g, "<$1$2></$1>")
     .replace(/<\/svg>(?=[^\s<])/g, "</svg>\n")
     .replace(/<link rel="preload"[^>]*\/>/g, "")
+    .replace(/<svg\b[^>]*\sclass="lucide[^>]*>/g, cleanIcon)
     .replace(new RegExp(`\\s(${lowercased.join("|")})=`, "g"), (match) => match.toLowerCase())
     .replace(/\sclass="([^"]*)"/g, (_, value: string) => ` class="${value.replace(/&amp;/g, "&").replace(/&gt;/g, ">").replace(/&lt;/g, "<")}"`)
     .replace(/\s(?!value=|alt=)([a-z-]+)=""/g, " $1")

@@ -1,8 +1,8 @@
-import {
-  PasswordField,
-  PasswordToggleScript,
-} from "../../shared/components/fields";
-import { AuthFooter, AuthHeader, PageLink } from "../components/components";
+import { PasswordField } from "@/examples/shared/components/password-field";
+import { Script } from "@/examples/shared/components/script";
+import { AuthFooter } from "../components/auth-footer";
+import { AuthHeader } from "../components/auth-header";
+import { PageLink } from "../components/page-link";
 import { AuthPage } from "../layouts/auth";
 
 export { styles } from "../layouts/auth";
@@ -43,7 +43,7 @@ export default function ResetPassword({
         <button type="submit" className="btn">
           Reset password
         </button>
-        <PasswordToggleScript />
+        <Script src="shared/scripts/password-toggle.js" />
       </form>
       <AuthFooter>
         Remembered it? <PageLink page="login">Sign in</PageLink>

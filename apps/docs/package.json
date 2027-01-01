@@ -9,7 +9,7 @@
     "build": "next build",
     "generate-search": "tsx scripts/generate-search-index.ts",
     "examples": "tsx scripts/render-examples.mts",
-    "examples:watch": "tsx watch --clear-screen=false scripts/render-examples.mts",
+    "examples:watch": "tsx watch --clear-screen=false --include \"examples/**/*.js\" scripts/render-examples.mts",
     "start": "next start",
     "lint": "eslint"
   },

@@ -1,16 +1,12 @@
-import {
-  PasswordField,
-  PasswordToggleScript,
-  TextField,
-} from "../../shared/components/fields";
-import {
-  AuthFooter,
-  AuthHeader,
-  LegalNote,
-  PageLink,
-  Separator,
-  SocialButtons,
-} from "../components/components";
+import { PasswordField } from "@/examples/shared/components/password-field";
+import { Script } from "@/examples/shared/components/script";
+import { TextField } from "@/examples/shared/components/text-field";
+import { AuthFooter } from "../components/auth-footer";
+import { AuthHeader } from "../components/auth-header";
+import { LegalNote } from "../components/legal-note";
+import { PageLink } from "../components/page-link";
+import { Separator } from "../components/separator";
+import { SocialButtons } from "../components/social-buttons";
 import { AuthPage } from "../layouts/auth";
 
 export { styles } from "../layouts/auth";
@@ -68,7 +64,7 @@ export default function SignUp({
         <button type="submit" className="btn">
           Create account
         </button>
-        <PasswordToggleScript />
+        <Script src="shared/scripts/password-toggle.js" />
       </form>
       <Separator>Or</Separator>
       <SocialButtons />
