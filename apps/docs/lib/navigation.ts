@@ -100,6 +100,7 @@ export const docsNav: NavGroup[] = [
       { title: "Tooltip", href: "/components/tooltip" },
       { title: "Trace", href: "/components/trace" },
       { title: "Tray", href: "/components/tray" },
+      { title: "Typeset", href: "/components/typeset" },
     ],
   },
   {

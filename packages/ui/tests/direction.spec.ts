@@ -36,6 +36,7 @@ const CASES: Case[] = [
   ["navbar opening on a phone", `<nav class="navbar"><div class="navbar-collapse show" style="width: 200px"></div></nav>`, ".navbar-collapse", "", "transform", "matrix(1, 0, 0, 1, 20, 0)", "matrix(1, 0, 0, 1, -20, 0)", 500],
   ["calendar arrow", `<button class="calendar-next"><svg></svg></button>`, "svg", "", "rotate", "0deg", "180deg"],
   ["trace chevron", `<button class="trace-line"><span class="trace-icon trace-chevron"></span></button>`, ".trace-chevron", "", "rotate", "0deg", "180deg"],
+  ["typeset code", `<div class="typeset"><pre>npm test</pre></div>`, "pre", "", "direction", "ltr", "ltr"],
   ["sidebar submenu", `<ul class="sidebar-menu-sub"></ul>`, ".sidebar-menu-sub", "", "translate", "1px", "-1px"],
 ];
 

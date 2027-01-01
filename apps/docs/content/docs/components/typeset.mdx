@@ -1,0 +1,312 @@
+---
+title: Typeset Typography
+description: Beautiful, modern typography component for Tailwind CSS. Use it to style plain HTML and rendered Markdown, like articles, docs, or AI replies. Easily customizable.
+---
+
+Use the typeset component to style plain HTML and rendered Markdown, like an article, a docs page, or an AI reply. For code with a title or a copy button, add a [code block](/components/code-block).
+
+```html preview preset=base
+<article class="typeset w-full max-w-lg">
+  <h2>Moving to a new home</h2>
+  <p>Start <strong>eight weeks before</strong> the move. Most of the work is small, and it is easier to do a little every week. The <a href="#">full checklist</a> has every step.</p>
+  <h3>What to do first</h3>
+  <ul>
+    <li>Book the movers, as weekends fill up early.</li>
+    <li>Tell your bank, your doctor, and your school.</li>
+    <li>Pack the rooms you use the least.</li>
+  </ul>
+  <blockquote>
+    <p>Label every box on the side, not the top. You can't read the top once they are stacked.</p>
+  </blockquote>
+  <h3>What it costs</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Home</th>
+        <th>Movers</th>
+        <th align="right">Price</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>One bedroom</td>
+        <td>Two</td>
+        <td align="right">$480</td>
+      </tr>
+      <tr>
+        <td>Three bedrooms</td>
+        <td>Four</td>
+        <td align="right">$1,350</td>
+      </tr>
+    </tbody>
+  </table>
+</article>
+```
+
+## Usage
+
+Add the `typeset` class to the element around your HTML. The elements inside need no classes. Set the width on the same element, with a class like `max-w-prose`.
+
+| Class             | Description                                                      |
+| ----------------- | ---------------------------------------------------------------- |
+| `typeset`         | Add to the element around the HTML                               |
+| `typeset-sm`      | Add to `typeset` for smaller text and less space, like in a chat |
+| `not-typeset`     | Add to an element inside to leave it and its content unstyled    |
+| `table-container` | Add to a `<div>` around a wide table to scroll it                |
+
+```html
+<article class="typeset max-w-prose">
+  <h1>Title</h1>
+  <p>Text with a <a href="#">link</a>.</p>
+</article>
+```
+
+[Sanitize](/guides/inline-events#security) HTML from users or AI models before you add it to the page.
+
+## Examples
+
+### Small typeset
+
+Add `typeset-sm` for smaller text and less space, like an AI reply in a chat.
+
+```html preview preset=base
+<div class="flex w-full max-w-md flex-col gap-6">
+  <div class="message message-end">
+    <div class="message-content">
+      <div class="bubble bubble-muted">
+        <div class="bubble-content">How do I run the tests?</div>
+      </div>
+    </div>
+  </div>
+  <div class="message">
+    <div class="message-content">
+      <div class="typeset typeset-sm">
+        <p>Install the packages once, then run the tests from the project folder:</p>
+        <ol>
+          <li>Install the packages:
+            <pre><code>npm install</code></pre>
+          </li>
+          <li>Run every test:
+            <pre><code>npm test</code></pre>
+          </li>
+        </ol>
+        <p>Add <code>--watch</code> to run them again when a file changes.</p>
+      </div>
+    </div>
+  </div>
+</div>
+```
+
+### Text size
+
+Set the text size with a class like `text-lg`, and the line height with `leading-8`. Headings, code, and the space between the blocks follow the text size.
+
+```html preview preset=base
+<div class="flex w-full max-w-md flex-col gap-10">
+  <div class="typeset text-sm">
+    <h3>Small</h3>
+    <p>The library opens at nine. Bring your card, or ask for a <a href="#">day pass</a> at the front desk.</p>
+  </div>
+  <div class="typeset text-lg leading-8">
+    <h3>Large</h3>
+    <p>The library opens at nine. Bring your card, or ask for a <a href="#">day pass</a> at the front desk.</p>
+  </div>
+</div>
+```
+
+### Spacing
+
+Set the space between the blocks with the `--typeset-flow` variable.
+
+```html preview preset=base
+<article class="typeset w-full max-w-md [--typeset-flow:1.75em]">
+  <h3>Before you visit</h3>
+  <p>The garden is open every day from April to October. Tickets are cheaper online.</p>
+  <ul>
+    <li>Dogs are welcome on a leash.</li>
+    <li>The paths are wide enough for a stroller.</li>
+  </ul>
+  <p>The last entry is one hour before closing.</p>
+</article>
+```
+
+### Fonts
+
+Set the font with a class like `font-serif`, or only for the headings with `--typeset-font-heading`.
+
+```html preview preset=base
+<article class="typeset w-full max-w-md [--typeset-font-heading:var(--font-serif)]">
+  <h2>A slow weekend in Lisbon</h2>
+  <p>Take the first tram in the morning, before the city wakes up. You get a seat by the window and the streets to yourself.</p>
+  <h3>Where to eat</h3>
+  <p>Walk two streets away from the square. The menus get shorter and the food gets better.</p>
+</article>
+```
+
+### Components in a typeset
+
+Components keep their own look inside a `typeset`, and get the same space around them as the text.
+
+```html preview preset=base
+<article class="typeset w-full max-w-lg">
+  <h3>Install the package</h3>
+  <p>Run this in your project folder. It takes a few seconds.</p>
+  <div class="code-block">
+    <div class="code-block-header">
+      <div class="code-block-title">Terminal</div>
+      <div class="code-block-actions">
+        <button type="button" class="code-block-copy btn btn-ghost btn-icon" aria-label="Copy">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <pre class="code-block-content" tabindex="0"><code>npm install starting-point-ui</code></pre>
+  </div>
+  <p>Then import the styles in your main CSS file.</p>
+  <a class="btn" href="#">Read the guide</a>
+</article>
+```
+
+Add `typeset` again inside a component to style the text in it, like in an [accordion](/components/accordion) panel.
+
+### Unstyled content
+
+Add `not-typeset` to an element to leave it and its content unstyled.
+
+```html preview preset=base
+<article class="typeset w-full max-w-md">
+  <p>The new plan starts on March 1. Your price stays the same until then.</p>
+  <div class="not-typeset rounded-lg bg-muted p-4">
+    <h4 class="text-sm font-medium">Your plan</h4>
+    <p class="text-sm text-muted-foreground">Team, 12 seats</p>
+  </div>
+  <p>You can change your plan at any time in the settings.</p>
+</article>
+```
+
+### Wide tables
+
+A table fits the width of the text. Put one with many columns or long words in a `table-container` to scroll it instead.
+
+```html preview preset=base
+<article class="typeset w-full max-w-md">
+  <p>Every ticket includes the main exhibition.</p>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Ticket</th>
+          <th>Who it is for</th>
+          <th>Guided tour</th>
+          <th>Audio guide</th>
+          <th align="right">Price</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Adult</td>
+          <td>Everyone from 18 years</td>
+          <td>Every hour</td>
+          <td>Included</td>
+          <td align="right">$24</td>
+        </tr>
+        <tr>
+          <td>Student</td>
+          <td>Anyone with a student card</td>
+          <td>Every hour</td>
+          <td>$5</td>
+          <td align="right">$12</td>
+        </tr>
+        <tr>
+          <td>Family</td>
+          <td>Two adults and up to three children</td>
+          <td>At 11:00 and 14:00</td>
+          <td>Included</td>
+          <td align="right">$56</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+```
+
+### Task lists
+
+A checkbox at the start of a list item takes the place of its bullet, as in GitHub Markdown.
+
+```html preview preset=sm
+<div class="typeset w-full max-w-sm">
+  <ul>
+    <li><input type="checkbox" checked disabled aria-label="Done"> Book the venue</li>
+    <li><input type="checkbox" checked disabled aria-label="Done"> Send the invites</li>
+    <li><input type="checkbox" disabled aria-label="To do"> Order the food and ask about allergies</li>
+  </ul>
+</div>
+```
+
+### RTL
+
+Add `dir="rtl"` to a parent to render [right-to-left](/guides/rtl).
+
+```html preview preset=base dir=rtl
+<article id="typeset-rtl-demo" dir="rtl" class="typeset w-full max-w-md">
+  <h3 data-i18n="title">الانتقال إلى منزل جديد</h3>
+  <p data-i18n="text">ابدأ قبل ثمانية أسابيع من موعد الانتقال. معظم العمل بسيط.</p>
+  <ul>
+    <li data-i18n="movers">احجز شركة النقل مبكرًا.</li>
+    <li data-i18n="bank">أبلغ البنك والمدرسة.</li>
+    <li data-i18n="pack">ابدأ بالغرف الأقل استخدامًا.</li>
+  </ul>
+  <blockquote>
+    <p data-i18n="quote">اكتب محتوى كل صندوق على جانبه.</p>
+  </blockquote>
+</article>
+
+<script>
+  const translations = {
+  ar: {
+    dir: "rtl",
+    title: "الانتقال إلى منزل جديد",
+    text: "ابدأ قبل ثمانية أسابيع من موعد الانتقال. معظم العمل بسيط.",
+    movers: "احجز شركة النقل مبكرًا.",
+    bank: "أبلغ البنك والمدرسة.",
+    pack: "ابدأ بالغرف الأقل استخدامًا.",
+    quote: "اكتب محتوى كل صندوق على جانبه.",
+  },
+  he: {
+    dir: "rtl",
+    title: "מעבר לבית חדש",
+    text: "התחילו שמונה שבועות לפני המעבר. רוב העבודה קטנה.",
+    movers: "הזמינו חברת הובלות מוקדם.",
+    bank: "עדכנו את הבנק ואת בית הספר.",
+    pack: "התחילו בחדרים שבהם משתמשים הכי פחות.",
+    quote: "כתבו על הצד של כל ארגז מה יש בו.",
+  },
+  en: {
+    dir: "ltr",
+    title: "Moving to a new home",
+    text: "Start eight weeks before the move. Most of the work is small.",
+    movers: "Book the movers early.",
+    bank: "Tell your bank and your school.",
+    pack: "Start with the rooms you use the least.",
+    quote: "Write what is in every box on its side.",
+  },
+};
+window.addEventListener("message", (e) => {
+  const t = translations[e.data?.lang];
+  if (e.data?.type !== "sp-language" || !t) return;
+  document.getElementById("typeset-rtl-demo").dir = t.dir;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t[el.dataset.i18n];
+  });
+});
+</script>
+```
+
+## CSS variables
+
+| Variable                 | Default       | Description                  |
+| ------------------------ | ------------- | ---------------------------- |
+| `--typeset-flow`         | `1.25em`      | Space between the blocks     |
+| `--typeset-font-heading` | the text font | Font family for the headings |
