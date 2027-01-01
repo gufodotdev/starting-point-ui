@@ -35,7 +35,7 @@ function MenuButton({
       <button
         type="button"
         className="sidebar-menu-button"
-        data-new={newChat ? "" : undefined}
+        data-new-chat={newChat ? "" : undefined}
       >
         {icon}
         <span>{children}</span>

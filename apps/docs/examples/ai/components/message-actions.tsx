@@ -7,6 +7,7 @@ export function MessageActions() {
         type="button"
         className="group btn btn-ghost btn-icon btn-sm"
         aria-label="Copy"
+        data-copy=""
       >
         <Copy className="group-data-copied:hidden" />
         <Check className="hidden group-data-copied:block" />

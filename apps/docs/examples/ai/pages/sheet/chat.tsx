@@ -1,5 +1,5 @@
 import { Sparkles, SquarePen, Table2, X } from "lucide-react";
-import { ChatScript } from "../../components/chat-script";
+import { Script } from "@/examples/shared/components/script";
 import { ChatTemplates } from "../../components/chat-templates";
 import { AgentMessage, UserMessage } from "../../components/message";
 import { PromptInput } from "../../components/prompt-input";
@@ -104,7 +104,7 @@ export default function SheetChat() {
               type="button"
               className="btn btn-ghost btn-icon btn-sm"
               aria-label="New chat"
-              data-new=""
+              data-new-chat=""
             >
               <SquarePen />
             </button>
@@ -179,7 +179,7 @@ export default function SheetChat() {
               </p>
             </template>
           </ChatTemplates>
-          <ChatScript withNew />
+          <Script src="ai/scripts/chat.js" />
         </div>
       </dialog>
     </>

@@ -7,7 +7,7 @@ import {
   Share,
   SquarePen,
 } from "lucide-react";
-import { ChatScript } from "../../components/chat-script";
+import { Script } from "@/examples/shared/components/script";
 import { ChatTemplates } from "../../components/chat-templates";
 import { AgentMessage, UserMessage } from "../../components/message";
 import { PromptInput } from "../../components/prompt-input";
@@ -85,7 +85,7 @@ function Header() {
           id="new-chat"
           className="btn btn-ghost btn-icon"
           aria-label="New chat"
-          data-new=""
+          data-new-chat=""
         >
           <SquarePen />
         </button>
@@ -278,26 +278,9 @@ export default function SidebarChat() {
           </p>
         </template>
       </ChatTemplates>
-      <ChatScript
-        withActions
-        withFiles
-        withNew
-        onNew={`        chat.querySelector(".sidebar .active")?.classList.remove("active");
-        show([]);
-        const sidebar = chat.querySelector(".sidebar");
-        if (sidebar.matches(".show, .shown")) sidebar.addEventListener("sp-hidden", () => text.focus(), { once: true });
-        sp.sidebar(sidebar).hide();
-`}
-        extra={`
-    const models = document.getElementById("model-menu");
-    models.addEventListener("click", (e) => {
-      const item = e.target.closest(".dropdown-item");
-      if (!item) return;
-      chat.querySelector("[data-model]").textContent = item.querySelector("[data-name]").textContent;
-      sp.dropdown(models).hide();
-    });
-`}
-      />
+      <Script src="ai/scripts/chat.js" />
+      <Script src="ai/scripts/message-actions.js" />
+      <Script src="ai/scripts/chat-sidebar.js" />
     </div>
   );
 }

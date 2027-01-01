@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/examples/shared/components/logo";
-import { ChatScript } from "../../components/chat-script";
+import { Script } from "@/examples/shared/components/script";
 import { ChatTemplates } from "../../components/chat-templates";
 import { AgentMessage, UserMessage } from "../../components/message";
 import { PromptInput } from "../../components/prompt-input";
@@ -155,7 +155,7 @@ export default function PopoverChat() {
             </p>
           </template>
         </ChatTemplates>
-        <ChatScript />
+        <Script src="ai/scripts/chat.js" />
       </div>
     </>
   );
