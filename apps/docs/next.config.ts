@@ -3,7 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   staticPageGenerationTimeout: 300,
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Over the WebSocket, dev navigations hang on "Rendering..." once a tab loses the connection.
+    reactDebugChannel: false,
+  },
   turbopack: { rules: { "*": { condition: { query: "?raw" }, type: "text" } } },
   serverExternalPackages: ["@tailwindcss/node", "@tailwindcss/oxide", "lightningcss"],
   async headers() {
