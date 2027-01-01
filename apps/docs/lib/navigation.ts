@@ -130,7 +130,7 @@ export const docsNav: NavGroup[] = [
     ],
   },
   {
-    title: "Auth Pages",
+    title: "Auth Examples",
     items: [
       { title: "Login", href: "/examples/auth/login" },
       { title: "Sign Up", href: "/examples/auth/sign-up" },
