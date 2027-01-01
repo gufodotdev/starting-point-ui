@@ -11,7 +11,7 @@ export function OtpInput({
 }) {
   return (
     <>
-      <label className="input-otp input-otp-separated text-base [--input-otp-gap:--spacing(3)] [--input-otp-size:--spacing(11.75)]">
+      <label className="input-otp input-otp-separated text-base [--input-otp-gap:--spacing(3)] [--input-otp-size:min(--spacing(11.75),(100vw-6.75rem)/6)]">
         <span></span>
         <span></span>
         <span></span>
