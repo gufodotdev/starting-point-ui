@@ -25,9 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = doc.metadata.seoTitle ?? doc.metadata.title;
   const description = doc.metadata.description;
   const url = `/${slug.join("/")}`;
-  const cardDescription = description.replace(/\s*Easily customizable\.$/, "");
   const cardTitle = slug[0] === "components" ? doc.metadata.title.replace(/^Tailwind CSS /, "") : doc.metadata.title;
-  const image = `/og?title=${encodeURIComponent(cardTitle)}&description=${encodeURIComponent(cardDescription)}`;
+  const image = `/og?title=${encodeURIComponent(cardTitle)}&description=${encodeURIComponent(description)}`;
 
   return {
     title,
