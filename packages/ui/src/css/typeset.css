@@ -17,28 +17,28 @@
   /* The space above a block, also for the components in the text. Lowest, so
      the reset at the end of the next layer goes back to it. */
   @layer l1.l2.l3.l4 {
-    & > :where(* + *:not(dialog, [popover])) {
+    & > :where(* + :not(dialog, [popover])) {
       margin-block-start: var(--typeset-flow, 1.25em);
     }
-    & > :where(:is(h1, h2, h3, h4, h5, h6) + *:not(dialog, [popover])) {
+    & > :where(:is(h1, h2, h3, h4, h5, h6) + :not(dialog, [popover])) {
       margin-block-start: 1em;
     }
     &
       :where(
         :is(blockquote, dd, details, section)
           > *
-          + :is(.code-block, .table-container)
+          + :is(.alert, .code-block, .table-container),
+        :not(div) + :is(.alert, .code-block, .table-container)
       ) {
       margin-block-start: var(--sp-typeset-gap, var(--typeset-flow, 1.25em));
     }
-    & :where(li > :is(.code-block, .table-container)) {
+    & :where(li > :is(.alert, .code-block, .table-container)) {
       margin-block-start: var(--sp-typeset-gap, 0.5em);
     }
   }
 
-  /* Below every component, so their classes win. Space goes above a block only
-     and no rule looks ahead, so text that streams in never moves what is
-     already there. */
+  /* Below every component, so their classes win. Space goes above a block only,
+     so a block that streams in never moves the ones before it. */
   @layer l1.l2.l3 {
     &
       :where(
@@ -59,8 +59,8 @@
 
     & :where(h1, h2, h3, h4, h5, h6) {
       margin-block-start: var(--typeset-flow, 1.25em);
-      font-family: var(--typeset-font-heading, inherit);
-      @apply font-semibold;
+      font-family: var(--typeset-font-heading, revert-layer);
+      @apply font-semibold print:break-after-avoid;
     }
     & :where(h1) {
       font-size: 1.75em;
@@ -87,9 +87,11 @@
       @apply font-medium;
     }
     & :where(h6) {
+      margin-block-start: calc(var(--typeset-flow, 1.25em) / 0.8125);
+      font-size: 0.8125em;
       @apply tracking-[0.08em] uppercase;
     }
-    & :where(:is(h1, h2, h3, h4, h5, h6, li)[id]) {
+    & :where([id]) {
       scroll-margin-block-start: var(--typeset-flow, 1.25em);
     }
 
@@ -103,13 +105,18 @@
     & :where(strong, b) {
       @apply font-semibold;
     }
-    & :where(:is(h1, h2, h3, h4, h5, h6) :is(a, strong, b)) {
+    &
+      :where(
+        :is(h1, h2, h3, h4, h5, h6) a,
+        :is(h1, h2, h3, h4) :is(strong, b)
+      ) {
       font-weight: inherit;
     }
     & :where(mark) {
       border-radius: 0.2em;
       padding: 0.05em 0.15em;
-      @apply bg-yellow-400/40 text-inherit;
+      background-color: oklch(0.86 0.17 95 / 40%);
+      @apply text-inherit;
     }
     & :where(abbr[title]) {
       @apply cursor-help;
@@ -121,10 +128,8 @@
       @apply no-underline;
     }
 
-    & :where(ul, ol) {
-      padding-inline-start: 1.5em;
-    }
     & :where(ul) {
+      padding-inline-start: 1.5em;
       list-style-type: disc;
     }
     & :where(ul ul) {
@@ -133,7 +138,9 @@
     & :where(ul ul ul) {
       list-style-type: square;
     }
+    /* Room for two digits, also in Safari. */
     & :where(ol) {
+      padding-inline-start: 2.1em;
       list-style-type: decimal;
     }
     /* Chrome and Safari can't tell the case apart, and stay with lower case. */
@@ -162,17 +169,20 @@
       ) {
       margin-block-start: 0.5em;
     }
-    /* The box takes the place of the bullet. */
     &
       :where(
         li:has(
           > input[type="checkbox"]:first-child,
-          > p:first-child > input[type="checkbox"]:first-child
+          > :is(p, label):first-child > input[type="checkbox"]:first-child
         )
       ) {
       list-style-type: none;
     }
-    & :where(:is(li, li > p:first-child) > input[type="checkbox"]:first-child) {
+    &
+      :where(
+        :is(li, li > :is(p, label):first-child)
+          > input[type="checkbox"]:first-child
+      ) {
       width: 1em;
       height: 1em;
       margin-inline: -1.5em 0.25em;
@@ -181,8 +191,10 @@
     }
 
     & :where(dt) {
-      margin-block-start: 1em;
       @apply font-medium;
+    }
+    & :where(dd + dt, dl:not([class]) > div + div) {
+      margin-block-start: 1em;
     }
     & :where(dt + dt, dd) {
       margin-block-start: 0.25em;
@@ -210,7 +222,7 @@
       margin-block-start: calc(var(--typeset-flow, 1.25em) * 2.4);
       border-color: var(--sp-typeset-border);
     }
-    & :where(hr + :is(h1, h2, h3, h4)) {
+    & :where(hr + h2) {
       margin-block-start: var(--typeset-flow, 1.25em);
     }
 
@@ -236,7 +248,6 @@
       font-size: 0.875em;
       line-height: 1.5;
       tab-size: 2;
-      /* Code reads left to right on every page. */
       direction: ltr;
       @apply overflow-x-auto font-mono forced-colors:border;
     }
@@ -250,10 +261,17 @@
       @apply forced-colors:border-0;
     }
 
+    & :where(pre, tr, figure) {
+      @apply print:break-inside-avoid;
+    }
+
     & :where(img, video) {
       @apply rounded-lg;
     }
-    & :where(p img, figure img, figure > *) {
+    & :where(iframe) {
+      @apply max-w-full;
+    }
+    & :where(p img, li a img, figure img, figure > *) {
       margin-block-start: 0;
     }
     & :where(figcaption, caption) {
@@ -335,8 +353,8 @@
     & > :where(:first-child) > :where(:first-child:not(caption)),
     &
       :where(
-        :is(li, dt):first-child,
-        li > p:first-child,
+        li:first-child,
+        li > :is(p, h1, h2, h3, h4, h5, h6):first-child,
         :is(blockquote, td, th, dd, figure) > :first-child
       ) {
       margin-block-start: 0;
@@ -425,13 +443,14 @@
       ) {
       &,
       & :not(:where(.typeset .typeset *)),
-      &:where(.typeset .typeset *) * {
+      &:where(.typeset .typeset *) :not(:where(.typeset .typeset .typeset *)),
+      &:where(.typeset .typeset .typeset *) * {
+        /* Used by the markers, which a reset of the element doesn't reach. */
         --sp-typeset-muted: currentcolor;
         all: revert-layer;
         direction: revert-layer;
       }
-      & :not(:where(.typeset .typeset *)),
-      &:where(.typeset .typeset *) * {
+      &:not(.typeset) > * {
         --sp-typeset-gap: 0px;
       }
     }

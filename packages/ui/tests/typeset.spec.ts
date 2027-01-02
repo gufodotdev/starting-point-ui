@@ -11,13 +11,15 @@ const BLOCKS = `
   <hr /><h4>Notes</h4><div class="code-block"><pre class="code-block-content"><code>npm test</code></pre></div><p>End</p>`;
 
 // Every style of every element, without the ones that only follow the page's size.
+const SIZES = /^(width|height|(inline|block)-size|(perspective|transform)-origin)$|^inset|^(top|right|bottom|left)$|^--/;
 const styles = (page: Page, selector: string) =>
-  page.locator(selector).evaluateAll((elements) =>
+  page.locator(selector).evaluateAll((elements, sizes) =>
     elements.map((el) => {
       const style = getComputedStyle(el);
-      const kept = [...style].filter((name) => !/size|width|height|origin|^inset|^(top|right|bottom|left)$|^--/.test(name) || name === "font-size" || name === "line-height");
+      const kept = [...style].filter((name) => !new RegExp(sizes).test(name));
       return `${el.tagName} ${kept.map((name) => `${name}:${style.getPropertyValue(name)}`).join(";")}`;
     }),
+    SIZES.source,
   );
 
 test.beforeEach(async ({ page }) => {
@@ -75,6 +77,34 @@ test("a typeset inside a component styles its text, but not the components in it
   await expect(page.locator("#button")).toHaveCSS("text-decoration-line", "none");
 });
 
+test("a component that is also a typeset spaces the code blocks in it", async ({ page }) => {
+  const code = `<div class="code-block"></div>`;
+  await mount(page, `<div class="typeset"><div class="card typeset"><p>Text</p>${code}<blockquote><p>Quote</p>${code}</blockquote></div></div>`);
+  for (const block of await page.locator(".code-block").all()) await expect(block).toHaveCSS("margin-top", "17.5px");
+});
+
+test("a typeset keeps its styles three levels deep", async ({ page }) => {
+  const level = (content: string) => `<div class="card"><p class="outside">Text <a href="#">Link</a></p><div class="typeset">${content}</div></div>`;
+  await mount(page, `<div class="typeset">${level(level(`<ul><li>One</li></ul><a id="link" href="#">Link</a><section><p>Text</p><div class="code-block"></div></section>`))}</div>`);
+  await expect(page.locator("ul")).toHaveCSS("list-style-type", "disc");
+  await expect(page.locator("#link")).toHaveCSS("text-decoration-line", "underline");
+  await expect(page.locator(".code-block")).toHaveCSS("margin-top", "17.5px");
+  for (const link of await page.locator(".outside a").all()) await expect(link).toHaveCSS("text-decoration-line", "none");
+});
+
+test("headings keep the font of the app until they get their own", async ({ page }) => {
+  await mount(page, `<div class="typeset"><h2>Title</h2></div><div class="typeset" style="--typeset-font-heading: Courier"><h2>Title</h2></div>`);
+  await page.addStyleTag({ content: "@layer base { h2 { font-family: Georgia; } }" });
+  await expect(page.locator("h2").first()).toHaveCSS("font-family", "Georgia");
+  await expect(page.locator("h2").last()).toHaveCSS("font-family", "Courier");
+});
+
+test("bold text stands out in every heading", async ({ page }) => {
+  await mount(page, `<div class="typeset">${[1, 2, 3, 4, 5, 6].map((n) => `<h${n}>Title <b>bold</b></h${n}>`).join("")}</div>`);
+  const weights = await page.locator("b").evaluateAll((elements) => elements.map((el) => getComputedStyle(el).fontWeight));
+  expect(new Set(weights)).toEqual(new Set(["600"]));
+});
+
 test("utility classes win", async ({ page }) => {
   await mount(page, `<div class="typeset text-sm"><p>Text</p><p id="text" class="mt-0 text-lg">Text</p><a class="no-underline" href="#">Link</a></div>`);
   await expect(page.locator("#text")).toHaveCSS("margin-top", "0px");
@@ -119,6 +149,23 @@ test("code blocks keep their space deeper in the text", async ({ page }) => {
   expect(spaces).toEqual(["7px", "17.5px", "17.5px"]);
 });
 
+test("components have space after the text in a wrapper", async ({ page }) => {
+  await mount(
+    page,
+    `<div class="typeset"><div><p>Text</p><div class="code-block"></div><ul><li>One</li></ul><div class="alert"></div><h3>Title</h3><div class="code-block"></div></div><div class="grid grid-cols-2"><div class="code-block" id="first"></div><div class="code-block" id="second"></div></div></div>`,
+  );
+  for (const block of await page.locator(":is(p, h3) + .code-block").all()) await expect(block).toHaveCSS("margin-top", "17.5px");
+  await expect(page.locator(".alert")).toHaveCSS("margin-top", "17.5px");
+  await expect(page.locator("#first")).toHaveCSS("margin-top", "0px");
+  await expect(page.locator("#second")).toHaveCSS("margin-top", "0px");
+});
+
+test("terms have space between them, also in groups", async ({ page }) => {
+  await mount(page, `<div class="typeset"><dl><dt>One</dt><dd>1</dd><dt class="next">Two</dt><dd>2</dd></dl><dl><div><dt>One</dt><dd>1</dd></div><div class="next"><dt>Two</dt><dd>2</dd></div></dl><dl class="grid grid-cols-2"><div><dt>One</dt></div><div id="column"><dt>Two</dt></div></dl></div>`);
+  for (const next of await page.locator(".next").all()) await expect(next).toHaveCSS("margin-top", "16px");
+  await expect(page.locator("#column")).toHaveCSS("margin-top", "0px");
+});
+
 test("nothing in an opted out block or a component gets space", async ({ page }) => {
   const code = `<div class="code-block"></div>`;
   const inside = `<ul><li>Run this:${code}</li></ul><section><p>Text</p>${code}</section><details open><summary>More</summary><div class="table-container"></div></details>`;
@@ -146,7 +193,10 @@ for (const html of [
   "<h2>Title</h2>",
   "<ul><li>One</li></ul>",
   "<ol><li><p>One</p></li></ol>",
+  "<ol><li><h3>One</h3></li></ol>",
+  `<ul><li><a href="#"><img alt="" /></a></li></ul>`,
   "<dl><dt>One</dt></dl>",
+  "<dl><div><dt>One</dt></div></dl>",
   "<div><p>Text</p></div>",
   "<section><h2>Title</h2></section>",
   "<div><ul><li>One</li></ul></div>",
@@ -188,9 +238,22 @@ test("a list with a letter type has letters", async ({ page }) => {
 });
 
 test("a task has a box in place of its bullet", async ({ page }) => {
-  await mount(page, `<div class="typeset"><ul><li>One</li><li><input type="checkbox" /> Two</li><li><p><input type="checkbox" /> Three</p></li></ul></div>`);
+  await mount(page, `<div class="typeset"><ul><li>One</li><li><input type="checkbox" /> Two</li><li><p><input type="checkbox" /> Three</p></li><li><label><input type="checkbox" /> Four</label></li></ul></div>`);
   const bullets = await page.locator("li").evaluateAll((items) => items.map((item) => getComputedStyle(item).listStyleType));
-  expect(bullets).toEqual(["disc", "none", "none"]);
+  expect(bullets).toEqual(["disc", "none", "none", "none"]);
+});
+
+test("two digit numbers fit in the indent of a list", async ({ page }) => {
+  await mount(page, `<div class="ms-10 typeset typeset-sm" style="font-family: Arial"><ol start="88"><li>One</li></ol></div>`);
+  const clip = { x: 0, y: 0, width: 40, height: 40 };
+  const numbers = await page.screenshot({ clip });
+  await page.locator("ol").evaluate((el) => (el.style.listStyle = "none"));
+  expect(numbers.equals(await page.screenshot({ clip }))).toBe(true);
+});
+
+test("an embed fits a phone", async ({ page }) => {
+  await mount(page, `<div class="typeset" style="width: 351px"><iframe title="Video" width="560" height="315"></iframe></div>`);
+  await expect(page.locator("iframe")).toHaveCSS("width", "351px");
 });
 
 test("a wide table scrolls in its container", async ({ page }) => {
