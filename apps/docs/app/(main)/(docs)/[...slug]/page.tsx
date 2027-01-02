@@ -22,11 +22,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const doc = await getDocBySlug(slug);
   if (!doc) return {};
 
-  const title = doc.metadata.seoTitle ?? (slug[0] === "components" ? `Tailwind CSS ${doc.metadata.title}` : doc.metadata.title);
+  const title = doc.metadata.seoTitle ?? doc.metadata.title;
   const description = doc.metadata.description;
   const url = `/${slug.join("/")}`;
   const cardDescription = description.replace(/\s*Easily customizable\.$/, "");
-  const image = `/og?title=${encodeURIComponent(doc.metadata.title)}&description=${encodeURIComponent(cardDescription)}`;
+  const cardTitle = slug[0] === "components" ? doc.metadata.title.replace(/^Tailwind CSS /, "") : doc.metadata.title;
+  const image = `/og?title=${encodeURIComponent(cardTitle)}&description=${encodeURIComponent(cardDescription)}`;
 
   return {
     title,
