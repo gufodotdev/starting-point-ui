@@ -45,7 +45,7 @@ Use the typeset component to style plain HTML and rendered Markdown, like an art
 
 ## Usage
 
-Add the `typeset` class to the element around your HTML. The elements inside need no classes. Set the width on the same element, with a class like `max-w-prose`.
+Add the `typeset` class to the element directly around your HTML. The elements inside need no classes. Set the width on the same element, with a class like `max-w-prose`.
 
 | Class             | Description                                                      |
 | ----------------- | ---------------------------------------------------------------- |
@@ -145,10 +145,10 @@ Set the font with a class like `font-serif`, or only for the headings with `--ty
 
 ### Custom elements
 
-Change one kind of element with a variant, like `[&_h3]` for the headings or `[&_p_a]` for the links in the text.
+Change one kind of element with a variant, like `[&_h3]` for the headings or `[&_a:not(.btn)]` for the links.
 
 ```html preview preset=base
-<article class="typeset w-full max-w-md [&_h3]:text-2xl [&_p_a]:text-blue-600 dark:[&_p_a]:text-blue-400">
+<article class="typeset w-full max-w-md [&_h3]:text-2xl [&_a:not(.btn)]:text-blue-600 dark:[&_a:not(.btn)]:text-blue-400">
   <h3>Opening hours</h3>
   <p>The café is open every day except Monday. See the <a href="#">menu</a> or <a href="#">book a table</a> for larger groups.</p>
 </article>
@@ -156,7 +156,7 @@ Change one kind of element with a variant, like `[&_h3]` for the headings or `[&
 
 ### Components in a typeset
 
-Components keep their own look inside a `typeset`, with the same space above them as the text.
+Components keep their own look inside a `typeset`, and get space above them like the text.
 
 ```html preview preset=base
 <article class="typeset w-full max-w-lg">
@@ -179,7 +179,7 @@ Components keep their own look inside a `typeset`, with the same space above the
 </article>
 ```
 
-To style the text in a component or a box of your own, add `typeset` to it again, like in an [accordion](/components/accordion) panel.
+To style the text in a component or a box of your own, add `typeset` to it again.
 
 ### Unstyled content
 
