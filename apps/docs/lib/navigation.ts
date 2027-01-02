@@ -106,7 +106,6 @@ export const docsNav: NavGroup[] = [
   {
     title: "AI Examples",
     items: [
-      { title: "Chat", href: "/examples/ai/chat" },
       { title: "Chain of Thought", href: "/examples/ai/chain-of-thought" },
       { title: "Checkpoint", href: "/examples/ai/checkpoint" },
       { title: "Confirmation", href: "/examples/ai/confirmation" },
@@ -128,6 +127,12 @@ export const docsNav: NavGroup[] = [
       { title: "Terminal", href: "/examples/ai/terminal" },
       { title: "Test Results", href: "/examples/ai/test-results" },
       { title: "Tool", href: "/examples/ai/tool" },
+    ],
+  },
+  {
+    title: "Chat Examples",
+    items: [
+      { title: "AI Chat", href: "/examples/chat/ai-chat" },
     ],
   },
   {

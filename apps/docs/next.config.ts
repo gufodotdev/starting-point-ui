@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       { source: "/examples/:page(login|sign-up|forgot-password|reset-password|two-factor)", destination: "/examples/auth/:page", permanent: true },
       { source: "/examples/verify-email", destination: "/examples/auth/email-verification", permanent: true },
       { source: "/examples/confirm-password", destination: "/examples/auth/login", permanent: true },
+      { source: "/examples/ai/chat", destination: "/examples/chat/ai-chat", permanent: true },
       { source: "/examples/cards/:path*", destination: "/components/card", permanent: true },
       { source: "/examples/dialogs/:path*", destination: "/components/dialog", permanent: true },
       { source: "/examples/dropdowns/:path*", destination: "/components/dropdown", permanent: true },
