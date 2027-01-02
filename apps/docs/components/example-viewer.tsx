@@ -19,6 +19,8 @@ export function ExampleViewer({
   style,
   page,
   open,
+  id,
+  heading,
   code,
   html,
 }: {
@@ -26,6 +28,8 @@ export function ExampleViewer({
   style: string;
   page: Page;
   open?: string;
+  id: string;
+  heading: string;
   code: string;
   html: string;
 }) {
@@ -76,8 +80,8 @@ export function ExampleViewer({
   const height = page.height ?? DEFAULT_HEIGHT;
 
   return (
-    <div ref={rootRef} className="@container">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+    <div ref={rootRef} className="example-viewer @container">
+      <div className="mb-3 flex flex-wrap items-center gap-3">
         <div className="tab-list h-8 rounded-md" aria-label="View">
           {(["preview", "code"] as const).map((item) => (
             <button
@@ -91,7 +95,17 @@ export function ExampleViewer({
           ))}
         </div>
 
-        <div className="btn-group" role="group" aria-label="Preview options">
+        <div className="separator separator-vertical mx-1 hidden h-4 self-center @min-[640px]:block" />
+        <h2
+          id={id}
+          className="order-first w-full scroll-mt-24 text-sm font-medium text-foreground @min-[640px]:order-none @min-[640px]:w-auto @min-[640px]:min-w-0 @min-[640px]:flex-1 @min-[640px]:truncate"
+        >
+          <a href={`#${id}`} className="underline-offset-2 hover:underline">
+            {heading}
+          </a>
+        </h2>
+
+        <div className="btn-group ms-auto" role="group" aria-label="Preview options">
           <a
             href={previewUrl}
             target="_blank"

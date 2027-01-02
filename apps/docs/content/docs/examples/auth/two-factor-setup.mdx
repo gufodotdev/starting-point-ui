@@ -1,30 +1,27 @@
 ---
-title: Tailwind CSS Two-Factor Setup Page
-description: A two-factor setup page for Tailwind CSS. Use it to link an authenticator app, like from security settings or after sign up.
+title: Free Tailwind CSS Two-Factor Setup Page
+description: A free two-factor setup page template for Tailwind CSS. Copy a responsive 2FA form with a QR code and a setup key, in a simple, card or split layout.
 ---
 
-Use the two-factor setup page to link an authenticator app to an account, like from the security settings or right after sign up. After setup, people sign in through the [two-factor page](/examples/auth/two-factor).
+A responsive Tailwind CSS two-factor setup page with a QR code and a setup key, in a simple, card or split layout. Copy the HTML into any project with [Starting Point UI](/guides/installation).
 
-## Simple two-factor setup page
+<Example heading="Simple two-factor setup page" category="auth" style="simple" page="two-factor-setup" />
 
-The form centered on the page.
+<Example heading="Card two-factor setup page" category="auth" style="card" page="two-factor-setup" />
 
-<Example category="auth" style="simple" page="two-factor-setup" />
+<Example heading="Split two-factor setup page" category="auth" style="split" page="two-factor-setup" />
 
-## Card two-factor setup page
+<Example heading="Two-factor setup code error" category="auth" style="simple" page="two-factor-setup-error" />
 
-The form in a card, flat on small screens.
+## Two-factor setup page features
 
-<Example category="auth" style="card" page="two-factor-setup" />
+- Three styles: simple, card and split
+- Responsive from phone to desktop
+- Light and dark mode
+- Error messages
+- Accessible markup
+- Free and open source, with an MIT license
 
-## Split two-factor setup page
+## Related examples
 
-The form next to an image, which hides on small screens.
-
-<Example category="auth" style="split" page="two-factor-setup" />
-
-## Two-factor setup code error
-
-Add `aria-invalid` to the code input and put the message in a `field-error` below it.
-
-<Example category="auth" style="simple" page="two-factor-setup-error" />
+<RelatedExamples group="Auth Examples" except="two-factor-setup" />

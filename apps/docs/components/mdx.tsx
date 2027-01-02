@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { slug } from "github-slugger";
 import { MDXRemote, type MDXRemoteProps } from "next-mdx-remote/rsc";
-import { docsNav } from "@/lib/navigation";
+import { navItems } from "@/lib/navigation";
 import { getDocBySlug } from "@/lib/mdx";
 import { ExampleViewer } from "@/components/example-viewer";
 import { highlightExample, readExampleFile } from "@/lib/examples";
@@ -82,7 +83,7 @@ async function NavGroupList({
   group: string;
   transformBlurb?: (blurb: string) => string;
 }) {
-  const items = docsNav.find((entry) => entry.title === group)?.items ?? [];
+  const items = navItems(group);
   const docs = await Promise.all(
     items.map((item) => getDocBySlug(item.href.slice(1).split("/"))),
   );
@@ -108,8 +109,17 @@ async function NavGroupList({
   );
 }
 
+function shortTitle(title: string) {
+  const short = title.replace(/^(Free )?Tailwind CSS /, "").toLowerCase();
+  return short.charAt(0).toUpperCase() + short.slice(1);
+}
+
 function dropUseIt(blurb: string) {
   return blurb.replace(/^Use (it|them) to /, "").replace(/^./, (c) => c.toUpperCase());
+}
+
+function dropLayouts(blurb: string) {
+  return blurb.replace(/^Copy a responsive /, "").replace(/, in a simple, card or split layout/, "");
 }
 
 function ComponentsList() {
@@ -117,10 +127,38 @@ function ComponentsList() {
 }
 
 function ExamplesList({ group }: { group: string }) {
-  return <NavGroupList group={group} transformBlurb={dropUseIt} />;
+  return <NavGroupList group={group} transformBlurb={(blurb) => dropUseIt(dropLayouts(blurb))} />;
 }
 
-async function Example({ category, style, page, height, open }: { category: string; style: string; page: string; height?: string; open?: string }) {
+async function RelatedExamples({ group, except }: { group: string; except: string }) {
+  const items = navItems(group, except);
+  const docs = await Promise.all(items.map((item) => getDocBySlug(item.href.slice(1).split("/"))));
+  return (
+    <ul>
+      {items.map((item, index) => (
+        <li key={item.href}>
+          <Link href={item.href}>{shortTitle(docs[index]?.metadata.title ?? item.title)}</Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function Example({
+  heading,
+  category,
+  style,
+  page,
+  height,
+  open,
+}: {
+  heading: string;
+  category: string;
+  style: string;
+  page: string;
+  height?: string;
+  open?: string;
+}) {
   const code = readExampleFile(category, style, page);
   if (code === null) throw new Error(`Missing example ${category}/${style}/${page}, run npm run examples`);
   return (
@@ -129,6 +167,8 @@ async function Example({ category, style, page, height, open }: { category: stri
       style={style}
       page={{ slug: page, name: page.replaceAll("-", " "), height: height ? Number(height) : undefined }}
       open={open}
+      id={slug(heading)}
+      heading={heading}
       code={code}
       html={await highlightExample(code)}
     />
@@ -144,6 +184,7 @@ const components = {
   ComponentsList,
   Example,
   ExamplesList,
+  RelatedExamples,
   ResourcesList,
   AvatarsList,
   h2: ({ children, ...props }: React.ComponentProps<"h2">) => (

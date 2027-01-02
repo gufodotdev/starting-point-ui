@@ -149,3 +149,8 @@ export const docsNav: NavGroup[] = [
     ],
   },
 ];
+
+export function navItems(group: string, except?: string): NavItem[] {
+  const items = docsNav.find((entry) => entry.title === group)?.items ?? [];
+  return except ? items.filter((item) => !item.href.endsWith(`/${except}`)) : items;
+}

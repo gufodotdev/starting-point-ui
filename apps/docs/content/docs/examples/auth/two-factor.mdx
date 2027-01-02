@@ -1,30 +1,27 @@
 ---
-title: Tailwind CSS Two-Factor Authentication Page
-description: A two-factor authentication page for Tailwind CSS. Use it to ask for an authenticator code, like from 1Password or Authy.
+title: Free Tailwind CSS Two-Factor Authentication Page
+description: A free two-factor authentication page template for Tailwind CSS. Copy a responsive 2FA form for authenticator codes, in a simple, card or split layout.
 ---
 
-Use the two-factor authentication page to ask for a second code after sign in, like one from 1Password, Authy or Google Authenticator. To turn it on, use the [two-factor setup page](/examples/auth/two-factor-setup).
+A responsive Tailwind CSS two-factor authentication page for codes from an authenticator app, in a simple, card or split layout. Copy the HTML into any project with [Starting Point UI](/guides/installation).
 
-## Simple two-factor page
+<Example heading="Simple two-factor page" category="auth" style="simple" page="two-factor" />
 
-The form centered on the page.
+<Example heading="Card two-factor page" category="auth" style="card" page="two-factor" />
 
-<Example category="auth" style="simple" page="two-factor" />
+<Example heading="Split two-factor page" category="auth" style="split" page="two-factor" />
 
-## Card two-factor page
+<Example heading="Two-factor code error" category="auth" style="simple" page="two-factor-error" />
 
-The form in a card, flat on small screens.
+## Two-factor page features
 
-<Example category="auth" style="card" page="two-factor" />
+- Three styles: simple, card and split
+- Responsive from phone to desktop
+- Light and dark mode
+- Error messages
+- Accessible markup
+- Free and open source, with an MIT license
 
-## Split two-factor page
+## Related examples
 
-The form next to an image, which hides on small screens.
-
-<Example category="auth" style="split" page="two-factor" />
-
-## Two-factor code error
-
-Add `aria-invalid` to the code input and put the message in a `field-error` below it.
-
-<Example category="auth" style="simple" page="two-factor-error" />
+<RelatedExamples group="Auth Examples" except="two-factor" />

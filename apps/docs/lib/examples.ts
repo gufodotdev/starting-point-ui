@@ -32,9 +32,9 @@ export function getExampleFiles() {
 }
 
 export function expandExamples(content: string): string {
-  return content.replace(/<Example category="([a-z0-9-]+)" style="([a-z0-9-]+)" page="([a-z0-9-]+)"[^>]*\/>/g, (tag, category, style, page) => {
+  return content.replace(/<Example heading="([^"]+)" category="([a-z0-9-]+)" style="([a-z0-9-]+)" page="([a-z0-9-]+)"[^>]*\/>/g, (tag, heading, category, style, page) => {
     const code = readExampleFile(category, style, page);
-    return code === null ? tag : `\`\`\`html\n${code.trim()}\n\`\`\``;
+    return code === null ? tag : `## ${heading}\n\n\`\`\`html\n${code.trim()}\n\`\`\``;
   });
 }
 

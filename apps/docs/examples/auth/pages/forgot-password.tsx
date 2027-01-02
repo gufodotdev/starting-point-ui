@@ -11,9 +11,11 @@ export const title = "Forgot password";
 export default function ForgotPassword({
   alert,
   email,
+  error,
 }: {
   alert?: ReactNode;
   email?: string;
+  error?: string;
 }) {
   return (
     <AuthPage>
@@ -28,6 +30,7 @@ export default function ForgotPassword({
           autoComplete="email"
           autoFocus={!alert}
           value={email}
+          error={error}
         />
         <button type="submit" className="btn">
           Send reset instructions
