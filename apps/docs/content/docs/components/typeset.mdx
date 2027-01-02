@@ -61,7 +61,7 @@ Add the `typeset` class to the element around your HTML. The elements inside nee
 </article>
 ```
 
-[Sanitize](/guides/inline-events#security) HTML from users or AI models before you add it to the page.
+Sanitize HTML from users or AI models before you add it to the page.
 
 ## Examples
 
@@ -143,9 +143,20 @@ Set the font with a class like `font-serif`, or only for the headings with `--ty
 </article>
 ```
 
+### Custom elements
+
+Change one kind of element with a variant, like `[&_h3]` for the headings or `[&_p_a]` for the links in the text.
+
+```html preview preset=base
+<article class="typeset w-full max-w-md [&_h3]:text-2xl [&_p_a]:text-blue-600 dark:[&_p_a]:text-blue-400">
+  <h3>Opening hours</h3>
+  <p>The café is open every day except Monday. See the <a href="#">menu</a> or <a href="#">book a table</a> for larger groups.</p>
+</article>
+```
+
 ### Components in a typeset
 
-Components keep their own look inside a `typeset`, and get the same space around them as the text.
+Components keep their own look inside a `typeset`, with the same space above them as the text.
 
 ```html preview preset=base
 <article class="typeset w-full max-w-lg">
@@ -168,7 +179,7 @@ Components keep their own look inside a `typeset`, and get the same space around
 </article>
 ```
 
-Add `typeset` again inside a component to style the text in it, like in an [accordion](/components/accordion) panel.
+To style the text in a component or a box of your own, add `typeset` to it again, like in an [accordion](/components/accordion) panel.
 
 ### Unstyled content
 
@@ -187,7 +198,7 @@ Add `not-typeset` to an element to leave it and its content unstyled.
 
 ### Wide tables
 
-A table fits the width of the text. Put one with many columns or long words in a `table-container` to scroll it instead.
+A table wraps its text to fit the width. Put one with many columns or long words in a `table-container` to scroll it instead.
 
 ```html preview preset=base
 <article class="typeset w-full max-w-md">
@@ -229,6 +240,14 @@ A table fits the width of the text. Put one with many columns or long words in a
     </table>
   </div>
 </article>
+```
+
+For rendered Markdown, add the container to the HTML, here with [marked](https://marked.js.org):
+
+```js
+const html = marked
+  .parse(markdown)
+  .replace(/<table>[\s\S]*?<\/table>/g, '<div class="table-container">$&</div>');
 ```
 
 ### Task lists
