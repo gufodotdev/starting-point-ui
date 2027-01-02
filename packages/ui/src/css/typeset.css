@@ -233,6 +233,8 @@
     }
     & :where(code) {
       background-color: var(--sp-typeset-surface);
+      direction: ltr;
+      unicode-bidi: isolate;
       @apply font-mono forced-colors:border;
     }
     & :where(kbd) {
@@ -249,7 +251,7 @@
       line-height: 1.5;
       tab-size: 2;
       direction: ltr;
-      @apply overflow-x-auto font-mono forced-colors:border;
+      @apply overflow-x-auto font-mono print:whitespace-pre-wrap forced-colors:border;
     }
     & :where(li > pre) {
       margin-block-start: calc(0.5em / 0.875);
@@ -267,6 +269,10 @@
 
     & :where(img, video) {
       @apply rounded-lg;
+    }
+    & :where(p img) {
+      border-radius: min(var(--radius-lg), 10%);
+      @apply inline;
     }
     & :where(iframe) {
       @apply max-w-full;
@@ -296,16 +302,20 @@
       width: max-content;
       min-width: 100%;
       margin-block-start: 0;
+      @apply print:w-full;
     }
     & :where(.table-container > table :is(th, td)) {
       max-width: 24rem;
     }
     & :where(th, td) {
       padding: 0.75em 1em;
-      @apply text-start align-top;
+      @apply align-top;
     }
     & :where(th) {
       @apply font-medium;
+    }
+    & :where(th:not([align])) {
+      @apply text-start;
     }
     & :where(thead th) {
       padding-block: 0.65em;
@@ -322,12 +332,6 @@
     }
     & :where(tr > :last-child) {
       padding-inline-end: 0;
-    }
-    & :where(tr > [align="center"]) {
-      @apply text-center;
-    }
-    & :where(tr > [align="right"]) {
-      @apply text-end;
     }
 
     & :where(math[display="block"]) {
@@ -449,6 +453,7 @@
         --sp-typeset-muted: currentcolor;
         all: revert-layer;
         direction: revert-layer;
+        unicode-bidi: revert-layer;
       }
       &:not(.typeset) > * {
         --sp-typeset-gap: 0px;

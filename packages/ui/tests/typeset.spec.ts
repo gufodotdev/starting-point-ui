@@ -181,6 +181,31 @@ test("code in an opted out block follows the direction of the page", async ({ pa
   await expect(page.locator("#opted")).toHaveCSS("direction", "rtl");
 });
 
+test("inline code reads left to right in right to left text", async ({ page }) => {
+  await mount(page, `<div class="typeset" dir="rtl"><p>\u0627\u0643\u062a\u0628 <code id="text">--watch</code></p><p class="not-typeset"><code id="opted">--watch</code></p></div>`);
+  const left = (id: string) => page.locator(id).evaluate((el) => {
+    const range = document.createRange();
+    range.setStart(el.firstChild!, 0);
+    range.setEnd(el.firstChild!, 1);
+    return range.getBoundingClientRect().left - el.getBoundingClientRect().left;
+  });
+  expect(await left("#text")).toBeLessThan(8);
+  expect(await left("#opted")).toBeGreaterThan(20);
+});
+
+test("an image in a sentence stays on its line", async ({ page }) => {
+  await mount(page, `<div class="typeset"><p>Click the <img alt="" width="16" height="16" /> icon</p></div>`);
+  await expect(page.locator("p")).toHaveCSS("height", "28px");
+});
+
+test("long code and wide tables fit on paper", async ({ page }) => {
+  await mount(page, `<div class="typeset w-80"><pre>${"npm install ".repeat(20)}</pre><div class="table-container"><table><tr>${"<td>Some words in a cell</td>".repeat(4)}</tr></table></div></div>`);
+  const fits = () => page.locator("pre, .table-container").evaluateAll((boxes) => boxes.map((box) => box.scrollWidth <= box.clientWidth));
+  expect(await fits()).toEqual([false, false]);
+  await page.emulateMedia({ media: "print" });
+  expect(await fits()).toEqual([true, true]);
+});
+
 test("a caption has space on the side of its figure", async ({ page }) => {
   await mount(page, `<div class="typeset"><figure><figcaption id="above">file.js</figcaption><pre>npm test</pre></figure><figure><img alt="" /><figcaption id="below">A photo</figcaption></figure></div>`);
   await expect(page.locator("#above")).toHaveCSS("margin-top", "0px");
@@ -219,6 +244,14 @@ test("a table without a container fits a phone", async ({ page }) => {
     `<div class="typeset" style="width: 351px"><table><thead>${row("th", ["Provider", "Input price", "Output price", "Context window"])}</thead><tbody>${row("td", ["Acme", "$3", "$15", "200k"])}</tbody></table></div>`,
   );
   expect(await page.locator("table").evaluate((el) => el.getBoundingClientRect().width)).toBeLessThanOrEqual(351);
+});
+
+test("cells follow their align attribute on every page", async ({ page }) => {
+  const cells = (tag: string) => `<tr><${tag}>One</${tag}>${["left", "center", "right"].map((align) => `<${tag} align="${align}">One</${tag}>`).join("")}</tr>`;
+  await mount(page, `<div class="typeset" dir="rtl"><table><thead>${cells("th")}</thead><tbody>${cells("td")}</tbody></table></div>`);
+  const aligned = await page.locator("tr > *").evaluateAll((elements) => elements.map((el) => getComputedStyle(el).textAlign.replace("-webkit-", "")));
+  const row = ["start", "left", "center", "right"];
+  expect(aligned).toEqual([...row, ...row]);
 });
 
 test("footnotes have one line above them", async ({ page }) => {
