@@ -36,6 +36,7 @@ export default function ArticlesPage() {
               alt=""
               width={1920}
               height={1200}
+              quality={90}
               sizes="(min-width: 1024px) 464px, (min-width: 768px) 50vw, 100vw"
               preload={index < 2}
               className="w-full rounded-xl"
@@ -44,7 +45,7 @@ export default function ArticlesPage() {
               {formatDate(article.date)}
             </time>
             <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-balance underline-offset-4 group-hover:underline">{article.title}</h2>
-            <p className="mt-2 text-pretty text-muted-foreground">{article.description}</p>
+            <p className="mt-2 text-balance text-muted-foreground">{article.description}</p>
           </Link>
         ))}
       </div>

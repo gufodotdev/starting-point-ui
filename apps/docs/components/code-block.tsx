@@ -59,7 +59,7 @@ export function CodeBlock(props: CodeBlockProps) {
   const commands = language === "bash" ? commandVariants(code) : null;
 
   return (
-    <figure className="relative rounded-xl border bg-code p-1 text-sm/[1.75]">
+    <figure className="not-typeset relative rounded-xl border bg-code p-1 text-sm/[1.75]">
       {commands ? (
         <CodeBlockCommand commands={commands} />
       ) : (
