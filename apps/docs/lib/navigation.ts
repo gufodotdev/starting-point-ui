@@ -150,7 +150,7 @@ export const docsNav: NavGroup[] = [
   {
     title: "Content Examples",
     items: [
-      { title: "Documentation", href: "/examples/docs/documentation" },
+      { title: "Documentation", href: "/examples/content/documentation" },
     ],
   },
 ];
