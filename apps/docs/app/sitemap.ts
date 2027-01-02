@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
+import { getArticleFile, getArticles } from "@/lib/articles";
 import { getAllDocSlugs, getDocsDirectory } from "@/lib/mdx";
 
 function git(...args: string[]): string {
@@ -40,6 +41,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     };
   });
 
+  const articles = getArticles().map(({ slug }) => ({
+    url: `${baseUrl}/articles/${slug}`,
+    lastModified: lastCommitDate(getArticleFile(slug)),
+    changeFrequency: "monthly" as const,
+    priority: 1,
+  }));
+
   return [
     {
       url: baseUrl,
@@ -47,6 +55,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 1,
     },
+    {
+      url: `${baseUrl}/articles`,
+      lastModified: lastCommitDate(path.join(process.cwd(), "content", "articles")),
+      changeFrequency: "monthly",
+      priority: 1,
+    },
+    ...articles,
     ...docUrls,
   ];
 }

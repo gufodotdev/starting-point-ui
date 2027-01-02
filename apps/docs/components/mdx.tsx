@@ -278,11 +278,7 @@ const components = {
   ),
 };
 
-type CustomMDXProps = Omit<MDXRemoteProps, "components"> & {
-  components?: Partial<typeof components>;
-};
-
-export function CustomMDX(props: CustomMDXProps) {
+export function CustomMDX(props: MDXRemoteProps) {
   return (
     <MDXRemote
       {...props}

@@ -74,7 +74,7 @@ export function SiteHeader() {
         data-sp-static
         className="popover scrollbar-none inset-x-0 top-(--navbar-height) bottom-0 h-auto w-auto gap-12 overflow-y-auto rounded-none bg-background/90 p-6 shadow-none ring-0 backdrop-blur lg:hidden [&.show]:zoom-in-100 [&.hide]:zoom-out-100"
       >
-        {docsNav.map((group) => (
+        {[{ title: "Menu", items: mainNav }, ...docsNav].map((group) => (
           <div key={group.title} className="flex flex-col gap-4">
             <div className="text-sm font-medium text-muted-foreground">
               {group.title}

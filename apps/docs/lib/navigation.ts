@@ -13,6 +13,7 @@ export const discordUrl = "https://discord.gg/EFqGKyQ3tQ";
 export const mainNav: NavItem[] = [
   { title: "Documentation", href: "/guides/introduction" },
   { title: "Examples", href: "/examples" },
+  { title: "Articles", href: "/articles" },
 ];
 
 export const docsNav: NavGroup[] = [

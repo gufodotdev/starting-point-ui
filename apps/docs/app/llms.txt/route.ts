@@ -1,4 +1,5 @@
 import { docsNav } from "@/lib/navigation";
+import { getArticles } from "@/lib/articles";
 import { getDocBySlug } from "@/lib/mdx";
 
 export const dynamic = "force-static";
@@ -21,12 +22,18 @@ export async function GET() {
     }),
   );
 
+  const articles = getArticles().map(({ slug, title, description }) => `- [${title}](${baseUrl}/articles/${slug}.md): ${description}`);
+
   const body = [
     "# Starting Point UI",
     "",
     "> Starting Point UI is a free, open-source Tailwind CSS component library that brings the shadcn/ui design system to any web stack, no React required. Beautiful, accessible components as simple semantic classes, with a small vanilla JavaScript module driving the interactive ones.",
     "",
     sections.join("\n\n"),
+    "",
+    "## Articles",
+    "",
+    ...articles,
     "",
   ].join("\n");
 
